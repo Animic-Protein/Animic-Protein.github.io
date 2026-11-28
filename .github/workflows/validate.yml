@@ -99,3 +99,12 @@ jobs:
         env:
           NAVIGATOR_MATRIX_BROWSER: webkit
         run: node codex-creature/navigator-matrix-iphone.browser.test.mjs
+
+  deploy:
+    needs: [validate, validate-webkit]
+    if: ${{ success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
