@@ -99,6 +99,10 @@ jobs:
         env:
           NAVIGATOR_MATRIX_BROWSER: webkit
         run: node codex-creature/navigator-matrix-iphone.browser.test.mjs
+      - name: Travessa completa Còdex Creature · WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: node codex-creature/first-traverse.browser.test.mjs
 
   deploy:
     needs: [validate, validate-webkit]

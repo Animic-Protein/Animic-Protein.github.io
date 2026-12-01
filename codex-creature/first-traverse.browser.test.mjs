@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 
 const root=process.cwd();
 const prefix='/codex/';
@@ -22,7 +22,8 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 let tempDir;
 try {
-  browser=await chromium.launch({headless:true});
+  const browserType=process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium;
+  browser=await browserType.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
   const page=await context.newPage();
   const pageErrors=[];
@@ -47,8 +48,8 @@ try {
   assert.equal(await page.locator('.dept-grid').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length),1,'Department cards use a single mobile column');
 
   const departments=[
-    {id:'harmonia',title:'Fragment fictici · Harmonia',content:'Pedal blau'},
-    {id:'melodia',title:'Fragment fictici · Melodia',content:'Tres notes ascendents'},
+    {id:'harmonia',title:'PROVA · Pedal blau',content:'Pedal blau, sense acord final'},
+    {id:'melodia',title:'PROVA · Tres notes',content:'Tres notes ascendents; final obert'},
     {id:'ritme',title:'Fragment fictici · Ritme',content:'Pols 6/8'},
     {id:'lyrics',title:'Fragment fictici · Lyrics',content:'Quan el mar calla'},
     {id:'audiovideo',title:'Fragment fictici · Audio/Video',content:'Llum lenta'},
@@ -69,10 +70,10 @@ try {
   let fragments=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]'));
   const original=fragments.find(fragment=>fragment.id===originalId);
   const received=fragments.find(fragment=>fragment.parentId===originalId);
-  assert.equal(original.content,'Pedal blau','The original content remains intact after an approved handoff');
+  assert.equal(original.content,'Pedal blau, sense acord final','The original content remains intact after an approved handoff');
   assert.equal(original.decision,'transfer-approved','Handoff approval is recorded on the source');
   assert.equal(received.origin,'melodia');
-  assert.equal(received.content,'Pedal blau');
+  assert.equal(received.content,'Pedal blau, sense acord final');
   assert.equal(received.decision,'received-copy');
   assert.equal(received.events[0].decision,'human-approved');
 
@@ -102,11 +103,29 @@ try {
   assert.equal(arrangement.variants[0].axis,'density');
   assert.equal(arrangement.variants[0].department,'ritme');
   await page.locator('[data-arr-decision="oberta"]').first().click();
+  await page.reload();
+  assert.equal(await page.locator('#list-harmonia .fragment').count(),1,'The Harmonia fragment survives a page reload');
+  assert.equal(await page.locator('#list-melodia .fragment').count(),2,'Melodia retains its original plus the transferred copy after reload');
+  assert.equal(await page.locator('#arrangementsList .arrangement-card').count(),1,'The arrangement survives a page reload');
   arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
   assert.equal(arrangement.variants[0].decision,'oberta');
   assert.equal(arrangement.variants[0].events.at(-1).actor,'human');
   fragments=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]'));
-  assert.equal(fragments.find(fragment=>fragment.id===originalId).content,'Pedal blau','Arrangement variants do not alter the original fragment');
+  assert.equal(fragments.find(fragment=>fragment.id===originalId).content,'Pedal blau, sense acord final','Arrangement variants do not alter the original fragment');
+
+  // A failed storage write must leave the entered fields available for retry.
+  await page.evaluate(()=>{
+    const native=Storage.prototype.setItem;
+    Object.defineProperty(Storage.prototype,'setItem',{configurable:true,value:function(key,value){if(key==='codex-creature-fragments-v1')throw new DOMException('Storage full','QuotaExceededError');return native.call(this,key,value)}});
+    window.__nativeStorageSetItem=native;
+  });
+  await page.locator('#ritme-title').fill('PROVA · Error recuperable');
+  await page.locator('#ritme-content').fill('El formulari ha de continuar disponible.');
+  await page.locator('form[data-form="ritme"] button[type="submit"]').click();
+  assert.equal(await page.locator('#ritme-title').inputValue(),'PROVA · Error recuperable','A failed write preserves the title field');
+  assert.equal(await page.locator('#ritme-content').inputValue(),'El formulari ha de continuar disponible.','A failed write preserves the content field');
+  assert.equal(await page.locator('#list-ritme .fragment').count(),1,'A failed write is not presented as a saved fragment');
+  await page.evaluate(()=>Object.defineProperty(Storage.prototype,'setItem',{configurable:true,value:window.__nativeStorageSetItem}));
 
   tempDir=await mkdtemp(path.join('/tmp','codex-creature-traverse-'));
   const arrangementDownloadEvent=page.waitForEvent('download');
@@ -124,7 +143,7 @@ try {
   assert.equal(arrangementExport.format,'codex-creature-arrangements');
   assert.equal(fragmentExport.format,'codex-creature-fragments');
   assert.equal(arrangementExport.arrangements[0].variants[0].decision,'oberta');
-  assert.equal(fragmentExport.fragments.length,7,'Fragment export includes six originals and the received copy');
+  assert.equal(fragmentExport.fragments.length,7,'Fragment export includes six test fragments and the received copy');
 
   // Clearing either key must leave the other data set intact; both exports restore independently.
   page.once('dialog',dialog=>dialog.accept());
@@ -142,24 +161,63 @@ try {
   arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
   assert.equal(arrangement.variants[0].decision,'oberta','Arrangement JSON restores the human decision');
 
-  // Mobile section links remain usable; then test cached navigation after network loss.
+  // The rehearsal is resumable per tab and never replaces the creative stores.
+  const rehearsalContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const rehearsalPage=await rehearsalContext.newPage();
+  await rehearsalPage.addInitScript(()=>{
+    localStorage.setItem('codex-creature-fragments-v1',JSON.stringify([{id:'creative:keep',title:'Original creatiu',origin:'harmonia',content:'No tocar'}]));
+    localStorage.setItem('codex-creature-arrangements-v1',JSON.stringify([{id:'creative:arrangement',title:'Arranjament original'}]));
+  });
+  await rehearsalPage.goto(base+'codex-creature/?navigator-rehearsal=1');
+  assert.equal(await rehearsalPage.locator('#list-harmonia .fragment').count(),1,'The rehearsal fixture is available');
+  assert.equal(await rehearsalPage.locator('#list-melodia .fragment').count(),1,'The second synthetic test fragment is available');
+  assert.equal(await rehearsalPage.locator('#list-harmonia .fragment h3').textContent(),'PROVA · Pedal blau');
+  assert.equal(await rehearsalPage.locator('#list-melodia .fragment h3').textContent(),'PROVA · Tres notes');
+  assert.equal(await rehearsalPage.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1'))[0].id),'creative:keep','Rehearsal does not overwrite creative fragments');
+  const rehearsalSourceId=await rehearsalPage.locator('#list-harmonia [data-dest]').getAttribute('data-dest');
+  await rehearsalPage.locator(`#list-harmonia [data-action="approve"][data-id="${rehearsalSourceId}"]`).click();
+  await rehearsalPage.locator('#arrangementSourceFragment').selectOption(rehearsalSourceId);
+  await rehearsalPage.locator('#arrangementTitle').fill('Assaig aïllat');
+  await rehearsalPage.locator('#arrangementForm button[type="submit"]').click();
+  const rehearsalVariantForm=rehearsalPage.locator('form[data-arr-variant-form]').first();
+  await rehearsalVariantForm.locator('input[name="title"]').fill('Variant de densitat');
+  await rehearsalVariantForm.locator('select[name="axis"]').selectOption('density');
+  await rehearsalVariantForm.locator('button[type="submit"]').click();
+  await rehearsalPage.reload();
+  assert.equal(await rehearsalPage.locator('#list-melodia .fragment').count(),2,'The approved rehearsal handoff survives a reload beside the original Melodia test fragment');
+  assert.equal(await rehearsalPage.locator('#arrangementsList .arrangement-card').count(),1,'The rehearsal arrangement survives a reload');
+  assert.equal(await rehearsalPage.locator('.arrangement-variant').count(),1,'The density variant survives a reload');
+  assert.equal(await rehearsalPage.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1'))[0].id),'creative:arrangement','Rehearsal does not overwrite creative arrangements');
+  await rehearsalPage.locator('#navigatorRehearsalFinish').click();
+  await rehearsalPage.waitForURL('**/codex/');
+  assert.equal(await rehearsalPage.evaluate(()=>sessionStorage.getItem('codex-creature-rehearsal-fragments-v1')),null,'Finishing removes only rehearsal fragments');
+  assert.equal(await rehearsalPage.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1'))[0].id),'creative:keep','Finishing leaves creative fragments intact');
+  await rehearsalContext.close();
+
+  // Mobile section links remain usable in both engines.
   for(const id of ['harmonia','melodia','ritme','lyrics','audiovideo','misce','arranjaments']){
     const link=id==='arranjaments'?page.locator('.cross-link a[href="#arranjaments"]'):page.locator(`.dept-nav a[href="#${id}"]`);
     await link.click();
     assert.equal(new URL(page.url()).hash,`#${id}`,`Mobile navigation reaches #${id}`);
   }
-  await context.setOffline(true);
-  await page.goto(base);
-  assert.equal(await page.title(),'Anímic Protein · Còdex Viu','Canonical home remains available offline');
-  await page.locator('a[href="./codex-creature/"]').click();
-  await page.waitForURL('**/codex-creature/');
-  assert.equal(await page.title(),'Còdex Creature · Matriu escènica','Creature route remains available offline');
-  assert.equal(await page.locator('.dept-card').count(),6);
-  assert.equal(await page.locator('.workspace').count(),7);
-  arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
-  assert.equal(arrangement.variants[0].decision,'oberta','Offline reload retains local arrangement data');
   assert.deepEqual(pageErrors,[],'Creature scripts execute without browser errors');
-  console.log('Còdex Creature: six departments, human-approved handoff, independent arrangement/fragment JSON, mobile navigation and offline reload: OK');
+  if(browserType===webkit){
+    console.log('Còdex Creature (WebKit): persistence after reload, storage failure, handoff, arrangement variants, isolated rehearsal and mobile navigation: OK');
+  }else{
+    // WebKit's Playwright offline toggle returns an internal navigation error here;
+    // cached offline navigation remains covered by the Chromium run.
+    await context.setOffline(true);
+    await page.goto(base);
+    assert.equal(await page.title(),'Anímic Protein · Còdex Viu','Canonical home remains available offline');
+    await page.locator('a[href="./codex-creature/"]').click();
+    await page.waitForURL('**/codex-creature/');
+    assert.equal(await page.title(),'Còdex Creature · Matriu escènica','Creature route remains available offline');
+    assert.equal(await page.locator('.dept-card').count(),6);
+    assert.equal(await page.locator('.workspace').count(),7);
+    arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
+    assert.equal(arrangement.variants[0].decision,'oberta','Offline reload retains local arrangement data');
+    console.log('Còdex Creature (Chromium): six departments, human-approved handoff, independent arrangement/fragment JSON, mobile navigation and offline reload: OK');
+  }
 } finally {
   await browser?.close();
   if(tempDir)await rm(tempDir,{recursive:true,force:true});
