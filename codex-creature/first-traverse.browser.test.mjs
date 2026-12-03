@@ -6,11 +6,14 @@ import {chromium,webkit} from 'playwright';
 
 const root=process.cwd();
 const prefix='/codex/';
+let networkUnavailable=false;
+let refusedOfflineRequests=0;
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.pdf':'application/pdf'};
 const server=createServer(async(request,response)=>{
   try {
     const pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
     if(!pathname.startsWith(prefix))throw new Error('Outside Site');
+    if(networkUnavailable){refusedOfflineRequests++;request.socket.destroy();return;}
     const relative=pathname.slice(prefix.length);
     const file=path.resolve(root,relative,pathname.endsWith('/')?'index.html':'');
     if(!file.startsWith(root+path.sep))throw new Error('Outside Site');
@@ -201,23 +204,53 @@ try {
     assert.equal(new URL(page.url()).hash,`#${id}`,`Mobile navigation reaches #${id}`);
   }
   assert.deepEqual(pageErrors,[],'Creature scripts execute without browser errors');
-  if(browserType===webkit){
-    console.log('Còdex Creature (WebKit): persistence after reload, storage failure, handoff, arrangement variants, isolated rehearsal and mobile navigation: OK');
-  }else{
-    // WebKit's Playwright offline toggle returns an internal navigation error here;
-    // cached offline navigation remains covered by the Chromium run.
-    await context.setOffline(true);
-    await page.goto(base);
-    assert.equal(await page.title(),'Anímic Protein · Còdex Viu','Canonical home remains available offline');
-    await page.locator('a[href="./codex-creature/"]').click();
-    await page.waitForURL('**/codex-creature/');
-    assert.equal(await page.title(),'Còdex Creature · Matriu escènica','Creature route remains available offline');
-    assert.equal(await page.locator('.dept-card').count(),6);
-    assert.equal(await page.locator('.workspace').count(),7);
-    arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
-    assert.equal(arrangement.variants[0].decision,'oberta','Offline reload retains local arrangement data');
-    console.log('Còdex Creature (Chromium): six departments, human-approved handoff, independent arrangement/fragment JSON, mobile navigation and offline reload: OK');
-  }
+  const creativeStateBeforeOffline=await page.evaluate(()=>({
+    fragments:localStorage.getItem('codex-creature-fragments-v1'),
+    arrangements:localStorage.getItem('codex-creature-arrangements-v1')
+  }));
+  // The page and service worker stay alive; destroying origin sockets makes their fetches fail,
+  // so the service worker must serve its already cached response.
+  networkUnavailable=true;
+  await page.goto(base);
+  assert.equal(await page.title(),'Anímic Protein · Còdex Viu','Canonical home remains available offline');
+  await page.locator('a[href="./codex-creature/"]').click();
+  await page.waitForURL('**/codex-creature/');
+  assert.equal(await page.title(),'Còdex Creature · Matriu escènica','Creature route remains available offline');
+  assert.equal(await page.locator('.dept-card').count(),6);
+  assert.equal(await page.locator('.workspace').count(),7);
+  assert.deepEqual(await page.evaluate(()=>({
+    fragments:localStorage.getItem('codex-creature-fragments-v1'),
+    arrangements:localStorage.getItem('codex-creature-arrangements-v1')
+  })),creativeStateBeforeOffline,'Offline navigation preserves creative fragments and arrangements');
+  arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
+  assert.equal(arrangement.variants[0].decision,'oberta','Offline navigation retains arrangement variants');
+  fragments=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]'));
+  assert.equal(fragments.length,7,'Offline navigation retains all creative fragments');
+  assert.ok(refusedOfflineRequests>0,'The service worker recovered after origin connections were refused');
+
+  // Run the synthetic rehearsal through the cached route and verify its session stores
+  // remain isolated from the creative local stores, including after an offline reload.
+  await page.goto(base+'codex-creature/?navigator-rehearsal=1');
+  assert.equal(await page.locator('#list-harmonia .fragment h3').textContent(),'PROVA · Pedal blau');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('codex-navigator-rehearsal-v1')),'active');
+  assert.deepEqual(await page.evaluate(()=>({
+    fragments:localStorage.getItem('codex-creature-fragments-v1'),
+    arrangements:localStorage.getItem('codex-creature-arrangements-v1')
+  })),creativeStateBeforeOffline,'Offline synthetic rehearsal does not overwrite creative data');
+  await page.reload();
+  assert.equal(await page.locator('#list-melodia .fragment').count(),1,'Synthetic rehearsal survives an offline reload');
+  assert.deepEqual(await page.evaluate(()=>({
+    fragments:localStorage.getItem('codex-creature-fragments-v1'),
+    arrangements:localStorage.getItem('codex-creature-arrangements-v1')
+  })),creativeStateBeforeOffline,'Creative stores remain unchanged after the offline rehearsal reload');
+  await page.locator('#navigatorRehearsalFinish').click();
+  await page.waitForURL('**/codex/');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('codex-navigator-rehearsal-v1')),null,'Finishing removes the rehearsal marker');
+  assert.deepEqual(await page.evaluate(()=>({
+    fragments:localStorage.getItem('codex-creature-fragments-v1'),
+    arrangements:localStorage.getItem('codex-creature-arrangements-v1')
+  })),creativeStateBeforeOffline,'Finishing the offline rehearsal leaves creative stores intact');
+  console.log(`Còdex Creature (${browserType===webkit?'WebKit':'Chromium'}): online traversal, cached offline navigation, persisted fragments/arrangements and isolated synthetic rehearsal: OK`);
 } finally {
   await browser?.close();
   if(tempDir)await rm(tempDir,{recursive:true,force:true});
