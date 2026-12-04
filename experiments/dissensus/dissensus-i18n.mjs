@@ -277,6 +277,63 @@ messages.hi={...neutral,
   pageTitle:'DISSENSUS · आलोचनात्मक स्वतंत्रता का परीक्षण · जीवंत कोडेक्स', pageDescription:'DISSENSUS: कोडेक्स का सुझाव ठुकराने के अधिकार का मैनुअल, प्रतिवर्ती और बिना अंक वाला परीक्षण।'
 };
 
+Object.assign(messages.ca, {
+  evidenceRequestLabel:"Quina evidència concreta vols demanar? (opcional)",
+  evidenceRequestPlaceholder:"Descriu el document, dada o resultat que caldria veure.",
+  evidenceStatusLabel:"Estat de l’evidència",
+  evidenceStatusNone:"No demanada",
+  evidenceStatusRequested:"Demanada; pendent",
+  evidenceStatusReceived:"Rebuda; encara no revisada",
+  evidenceStatusReviewed:"Revisada per mi; sense verificació independent",
+  evidenceObservationLabel:"Què has pogut comprovar? (opcional)",
+  evidenceObservationPlaceholder:"Anota una observació o deixa-ho en blanc.",
+  evidenceHint:"DISSENSUS no consulta cap agent ni valida fonts. Aquesta nota és el teu registre; rebutjar la proposta continua sense requerir justificació.",
+  evidenceTerm:"Evidència demanada / observada",
+  evidenceNotIndependentlyVerified:"no verificada independentment"
+});
+Object.assign(messages.ur, {
+  evidenceRequestLabel:"آپ کون سا ٹھوس ثبوت مانگنا چاہتے ہیں؟ (اختیاری)",
+  evidenceRequestPlaceholder:"وہ دستاویز، ڈیٹا یا نتیجہ بیان کریں جو دیکھنا ضروری ہے۔",
+  evidenceStatusLabel:"شواہد کی حالت",
+  evidenceStatusNone:"درخواست نہیں کی",
+  evidenceStatusRequested:"درخواست کی؛ منتظر",
+  evidenceStatusReceived:"موصول؛ ابھی جائزہ نہیں لیا",
+  evidenceStatusReviewed:"میں نے جائزہ لیا؛ آزادانہ تصدیق نہیں",
+  evidenceObservationLabel:"آپ کیا جانچ سکے؟ (اختیاری)",
+  evidenceObservationPlaceholder:"مشاہدہ لکھیں یا خالی چھوڑ دیں۔",
+  evidenceHint:"DISSENSUS کسی ایجنٹ سے رابطہ یا ذرائع کی توثیق نہیں کرتا۔ یہ آپ کا ریکارڈ ہے؛ تجویز رد کرنے کے لیے وجہ دینا ضروری نہیں۔",
+  evidenceTerm:"مانگا گیا / دیکھا گیا ثبوت",
+  evidenceNotIndependentlyVerified:"آزادانہ تصدیق نہیں ہوئی"
+});
+Object.assign(messages.tl, {
+  evidenceRequestLabel:"Anong tiyak na ebidensiya ang gusto mong hingin? (opsyonal)",
+  evidenceRequestPlaceholder:"Ilarawan ang dokumento, datos, o resultang kailangang makita.",
+  evidenceStatusLabel:"Kalagayan ng ebidensiya",
+  evidenceStatusNone:"Hindi hiniling",
+  evidenceStatusRequested:"Hiniling; nakabinbin",
+  evidenceStatusReceived:"Natanggap; hindi pa nasusuri",
+  evidenceStatusReviewed:"Sinuri ko; walang malayang beripikasyon",
+  evidenceObservationLabel:"Ano ang napatunayan mo? (opsyonal)",
+  evidenceObservationPlaceholder:"Itala ang obserbasyon o iwanang blangko.",
+  evidenceHint:"Walang kinokonsultang ahente o beripikasyon ng sanggunian ang DISSENSUS. Tala mo ito; hindi kailangang ipaliwanag ang pagtanggi sa mungkahi.",
+  evidenceTerm:"Hiniling / naobserbahang ebidensiya",
+  evidenceNotIndependentlyVerified:"hindi malayang napatunayan"
+});
+Object.assign(messages.hi, {
+  evidenceRequestLabel:"आप कौन-सा ठोस साक्ष्य माँगना चाहते हैं? (वैकल्पिक)",
+  evidenceRequestPlaceholder:"बताएँ कि कौन-सा दस्तावेज़, डेटा या परिणाम देखना चाहिए।",
+  evidenceStatusLabel:"साक्ष्य की स्थिति",
+  evidenceStatusNone:"नहीं माँगा",
+  evidenceStatusRequested:"माँगा गया; प्रतीक्षा में",
+  evidenceStatusReceived:"मिला; अभी समीक्षा नहीं हुई",
+  evidenceStatusReviewed:"मेरी समीक्षा; स्वतंत्र सत्यापन नहीं",
+  evidenceObservationLabel:"आप क्या जाँच पाए? (वैकल्पिक)",
+  evidenceObservationPlaceholder:"अपनी टिप्पणी लिखें या खाली छोड़ें।",
+  evidenceHint:"DISSENSUS किसी एजेंट से संपर्क या स्रोतों का सत्यापन नहीं करता। यह आपका नोट है; सुझाव अस्वीकार करने के लिए कारण देना आवश्यक नहीं।",
+  evidenceTerm:"माँगा / देखा गया साक्ष्य",
+  evidenceNotIndependentlyVerified:"स्वतंत्र रूप से सत्यापित नहीं"
+});
+
 let current='ca';
 const editedFields=new Set();
 const defaults={support:'supportDefault',objection:'objectionDefault',uncertainty:'uncertaintyDefault'};
