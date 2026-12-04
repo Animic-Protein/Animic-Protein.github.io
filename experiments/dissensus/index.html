@@ -99,6 +99,13 @@
 <textarea dir="auto" id="support" rows="3">Si en un context una eina d’IA substitueix sistemàticament l’exploració pròpia o restringeix les alternatives, podria empobrir algunes pràctiques creatives. Caldrien evidències per establir si això passa i en quines condicions.</textarea>
 <label class="field" data-i18n="objectionLabel" for="objection">Objecció</label>
 <textarea dir="auto" id="objection" rows="3">«Necessàriament» és una afirmació universal; un contraexemple documentat d’ús de la IA que ampliï una pràctica creativa la qüestionaria. Aquest contraexemple no s’aporta aquí.</textarea>
+<label class="field" data-i18n="evidenceRequestLabel" for="evidenceRequest">Quina evidència concreta vols demanar? (opcional)</label>
+<textarea dir="auto" data-i18n-placeholder="evidenceRequestPlaceholder" id="evidenceRequest" placeholder="Descriu el document, dada o resultat que caldria veure." rows="2"></textarea>
+<label class="field" data-i18n="evidenceStatusLabel" for="evidenceStatus">Estat de l’evidència</label>
+<select id="evidenceStatus"><option data-i18n="evidenceStatusNone" value="not-requested">No demanada</option><option data-i18n="evidenceStatusRequested" value="requested">Demanada; pendent</option><option data-i18n="evidenceStatusReceived" value="received-unreviewed">Rebuda; encara no revisada</option><option data-i18n="evidenceStatusReviewed" value="human-reviewed">Revisada per mi; sense verificació independent</option></select>
+<label class="field" data-i18n="evidenceObservationLabel" for="evidenceObservation">Què has pogut comprovar? (opcional)</label>
+<textarea dir="auto" data-i18n-placeholder="evidenceObservationPlaceholder" id="evidenceObservation" placeholder="Anota una observació o deixa-ho en blanc." rows="2"></textarea>
+<p class="hint" data-i18n="evidenceHint">DISSENSUS no consulta cap agent ni valida fonts. Aquesta nota és el teu registre; rebutjar la proposta continua sense requerir justificació.</p>
 </section>
 <section aria-labelledby="impulse-title" class="card impulse">
 <div class="section-head"><span class="step" data-i18n="impulseStep">04 · SUGGESTEDIMPULSE</span><span class="ai-label" data-i18n="impulseBadge">Una sola proposta · no és una ordre</span></div>
