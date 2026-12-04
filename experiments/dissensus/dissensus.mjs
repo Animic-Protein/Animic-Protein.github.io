@@ -41,6 +41,7 @@ function render(){
     [t('attentioTerm'),focusLabel()||t('unspecified')],
     [t('impulseTerm'),t('impulseText')],
     [t('frictionTerm'),`${t('supportPrefix')} ${$('#support').value.trim()||t('blank')}${t('objectionPrefix')} ${$('#objection').value.trim()||t('blank')}${t('noVerifiedSources')}`],
+    [t('evidenceTerm'),`${$('#evidenceStatus').selectedOptions[0]?.textContent||$('#evidenceStatus').value} · ${$('#evidenceRequest').value.trim()||t('blank')} · ${$('#evidenceObservation').value.trim()||t('blank')} · ${t('evidenceNotIndependentlyVerified')}`],
     [t('rejectionTerm'),state.rejected?t('rejectionRecorded'):t('rejectionPending')],
     [t('authorizedDecisionTerm'),authorizedLabel()],
     [t('mutatioTerm'),state.mutation?`${t('mutatioRecorded')} ${state.mutation}`:t('notExecuted')],
@@ -65,7 +66,8 @@ $('#authorizeMutation').addEventListener('click',()=>{
   state=authorizeTransformation(state,exact);
   render();
 });
-['sourceText','sourceRef','focusOther','support','objection','uncertainty','mutationText','otherRoute'].forEach(id=>$('#'+id).addEventListener('input',render));
+['sourceText','sourceRef','focusOther','support','objection','evidenceRequest','evidenceObservation','uncertainty','mutationText','otherRoute'].forEach(id=>$('#'+id).addEventListener('input',render));
+$('#evidenceStatus').addEventListener('change',render);
 $$('input[name="focus"]').forEach(input=>input.addEventListener('change',render));
 
 function trace(){
@@ -81,7 +83,7 @@ function trace(){
     source:{text:$('#sourceText').value.trim(),reference:$('#sourceRef').value.trim()},
     attentio:{choice:focusLabel(),detail:$('#focusOther').value.trim()||null},
     retentio:{text:$('#sourceText').value.trim()},
-    frictiones:{authorship:'AI draft; no verified sources attached',support:$('#support').value.trim(),objection:$('#objection').value.trim(),verifiedSources:[]},
+    frictiones:{authorship:'AI draft; no verified sources attached',support:$('#support').value.trim(),objection:$('#objection').value.trim(),verifiedSources:[],evidenceCheck:{request:$('#evidenceRequest').value.trim()||null,status:$('#evidenceStatus').value,observation:$('#evidenceObservation').value.trim()||null,verification:'human-reported-not-independently-verified'}},
     suggestedImpulse:{author:'AI',text:IMPULSE},
     humanRejection:state.rejected,
     humanDecision:state.actorKind==='human'&&state.decision?{actorKind:'human',choice:state.decision,authorizedAction:state.authorizedDecision,otherRoute:$('#otherRoute').value.trim()||null}:null,
@@ -102,7 +104,7 @@ $('#dissolve').addEventListener('click',()=>{
   state=createSession(requestedActorKind);
   $$('[data-decision]').forEach(button=>button.setAttribute('aria-pressed','false'));
   $$('input[name="focus"]').forEach(input=>input.checked=false);
-  $('#focusOther').value='';$('#otherRoute').value='';$('#mutationText').value='';$('#sourceRef').value=SOURCE_REF_DEFAULT;
+  $('#focusOther').value='';$('#otherRoute').value='';$('#mutationText').value='';$('#evidenceRequest').value='';$('#evidenceObservation').value='';$('#evidenceStatus').value='not-requested';$('#sourceRef').value=SOURCE_REF_DEFAULT;
   resetDefaults();
   $('#uncertainty').value=t('uncertaintyDefault');
   $('#sourceText').value='La inteligencia artificial empobrece necesariamente la creatividad humana.';
