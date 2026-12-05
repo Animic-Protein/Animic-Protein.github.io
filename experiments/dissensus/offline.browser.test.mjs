@@ -2,16 +2,23 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import {messages} from './dissensus-i18n.mjs';
 
 const root=process.cwd();
 const prefix='/codex/';
+let networkUnavailable=false;
+let refusedOfflineRequests=0;
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.pdf':'application/pdf'};
 const server=createServer(async(request,response)=>{
   try {
     const pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
     if(!pathname.startsWith(prefix))throw new Error('Outside Site');
+    if(networkUnavailable){
+      refusedOfflineRequests++;
+      request.socket.destroy();
+      return;
+    }
     const relative=pathname.slice(prefix.length);
     const file=path.resolve(root,relative,pathname.endsWith('/')?'index.html':'');
     if(!file.startsWith(root+path.sep))throw new Error('Outside Site');
@@ -22,7 +29,8 @@ const server=createServer(async(request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
-  browser=await chromium.launch({headless:true});
+  const browserType=process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium;
+  browser=await browserType.launch({headless:true});
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const page=await context.newPage();
   const base=`http://127.0.0.1:${server.address().port}${prefix}`;
@@ -120,7 +128,7 @@ try {
     if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
   });
   assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL),base+'sw.js');
-  await context.setOffline(true);
+  networkUnavailable=true;
   await page.reload();
   await page.getByRole('button',{name:'Sí, començar una passada',exact:true}).click();
   await page.getByRole('button',{name:'Rebutjar-la i triar una altra ruta',exact:true}).click();
@@ -143,6 +151,7 @@ try {
     return [...new Uint8Array(await response.arrayBuffer())];
   },base+pdf);
   assert.deepEqual(Buffer.from(bytes),await readFile(path.join(root,pdf)));
+  assert.ok(refusedOfflineRequests>0,'Origin connections were refused');
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
   console.log('DISSENSUS: four languages, preserved edits/decisions, RTL, visible Fugu, reduced motion and direct offline access: OK');
 } finally {
