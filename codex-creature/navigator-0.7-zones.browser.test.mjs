@@ -33,10 +33,16 @@ try{
 
   await page.locator('#operation').selectOption('repository.read');
   await page.locator('#resource').fill('governanca/NAVIGATOR_0.7_ZONES.md');
+  await page.locator('#evidenceRequest').fill('SHA synthetic');
   await page.locator('#requestOperation').tap();
   let trace=JSON.parse(await page.locator('#json').textContent());
   assert.equal(trace.requests[0].status,'authorized-awaiting-adapter');
   assert.equal(trace.requests[0].execution,'not-executed');
+  assert.equal(trace.requests[0].details.evidenceRequested,'SHA synthetic');
+  assert.deepEqual(trace.requests[0].details.reversibilityBoundary,{execution:'not-executed',priorState:'not-captured',restoration:'not-available-through-this-adapter',completedExternalEffects:'would-require-a-separate-human-authorized-action'});
+  const exported=page.waitForEvent('download');
+  await page.locator('#exportTrace').tap();
+  assert.deepEqual(JSON.parse(await readFile(await (await exported).path(),'utf8')),trace);
 
   await page.locator('#operation').selectOption('pull-request.draft.create');
   await page.locator('#draftTitle').fill('Proposta sintètica');
@@ -60,9 +66,12 @@ try{
   trace=JSON.parse(await page.locator('#json').textContent());
   assert.equal(trace.mandate.status,'revoked');
   assert.equal(trace.requests[1].status,'revoked','revocation also closes an approved but unexecuted handoff');
+  assert.equal(trace.requests[0].details.evidenceRequested,'SHA synthetic');
   assert.equal(await page.locator('#requestOperation').isDisabled(),true);
   await page.locator('#dissolve').tap();
   assert.equal(await page.locator('#json').textContent(),'{}');
+  assert.equal(await page.locator('#exportTrace').isDisabled(),true);
+  assert.equal(await page.locator('#requests').textContent(),'');
   assert.deepEqual(externalRequests,[],'la passada no contacta amb cap servei extern');
   await context.close();
   console.log('NAVIGATOR 0.7 zones · GitHub scope, one-use approval, veto, revocation, dissolution and no external execution: OK');

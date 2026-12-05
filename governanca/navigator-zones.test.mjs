@@ -93,3 +93,18 @@ test('zone mandates expire, consume a finite request budget and reject stale rev
   assert.equal((await requestNavigatorZoneOperation(current,{operation:'repository.read',repository,resource:'README.md',details:{},at:'2026-11-20T00:03:00.000Z'})).reason,'zone-request-budget-exhausted');
   assert.equal((await requestNavigatorZoneOperation(current,{operation:'repository.read',repository,resource:'README.md',details:{},at:'2026-11-22T00:00:00.000Z'})).reason,'zone-mandate-expired');
 });
+
+
+test('evidence changes digest within same mandate',async()=>{
+ const {mandate}=await createNavigatorZoneMandate({actorKind:'human',repository,capabilities:['pull-request.draft.create'],expiresAt:new Date(Date.now()+3600000).toISOString()});
+ const reversibilityBoundary={execution:'not-executed',priorState:'not-captured',restoration:'not-available-through-this-adapter',completedExternalEffects:'would-require-a-separate-human-authorized-action'};
+ const operation={operation:'pull-request.draft.create',repository,resource:'README.md',details:{title:'Synthetic',evidenceRequested:'SHA A',reversibilityBoundary}};
+ const a=await requestNavigatorZoneOperation(mandate,operation);
+ assert.equal(a.accepted,true);
+ const b=await requestNavigatorZoneOperation(a.mandate,{...operation,details:{...operation.details,evidenceRequested:'SHA B'}});
+ assert.equal(b.accepted,true);
+ assert.notEqual(a.request.actionDigest,b.request.actionDigest);
+ assert.deepEqual(b.request.details.reversibilityBoundary,reversibilityBoundary);
+ assert.equal(b.request.execution,'not-executed');
+ assert.equal(approveNavigatorZoneRequest(b.request,{actorKind:'human',decision:'approve',actionDigest:a.request.actionDigest}).reason,'decision-action-digest-mismatch');
+});
