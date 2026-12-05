@@ -61,7 +61,12 @@ try {
   await page.locator('#support').fill('');
   await page.locator('#sourceText').fill('Fragment literal escrit per la persona');
   await page.locator('#uncertainty').fill('La meva incertesa');
+  assert.equal(await page.locator('#evidenceRequest').inputValue(),'');
   await page.locator('[data-decision="reject"]').click();
+  assert.match(await page.locator('#traceSummary').textContent(),new RegExp(messages.ca.rejectionRecorded));
+  await page.locator('#evidenceRequest').fill('Document synthetic');
+  await page.locator('#evidenceStatus').selectOption('human-reviewed');
+  await page.locator('#evidenceObservation').fill('Observation synthetic');
   await page.locator('#otherRoute').fill('Una ruta pròpia');
   await page.locator('#chooseOtherRoute').click();
   for(const lang of ['ur','tl','hi','ca']){
@@ -70,6 +75,10 @@ try {
     assert.equal(await page.locator('#sourceText').inputValue(),'Fragment literal escrit per la persona');
     assert.equal(await page.locator('#uncertainty').inputValue(),'La meva incertesa');
     assert.equal(await page.locator('#otherRoute').inputValue(),'Una ruta pròpia');
+    assert.equal(await page.locator('#evidenceRequest').inputValue(),'Document synthetic');
+    assert.equal(await page.locator('#evidenceStatus').inputValue(),'human-reviewed');
+    assert.equal(await page.locator('#evidenceObservation').inputValue(),'Observation synthetic');
+    assert.equal(await page.locator('#evidenceStatus option:checked').textContent(),messages[lang].evidenceStatusReviewed);
     assert.equal(await page.locator('#decisionStatus').textContent(),`${messages[lang].chose} ${messages[lang].decisionOtherTrace}. ${messages[lang].noTransform}`);
     assert.equal(await page.locator('#mutationSection').isVisible(),false);
     assert.match(await page.locator('#traceSummary').textContent(),new RegExp(messages[lang].rejectionRecorded));
@@ -92,8 +101,12 @@ try {
   assert.equal(trace.humanDecision.choice,'transform');
   assert.equal(trace.mutatio.exactChange,'Canvi exacte autoritzat a la prova automàtica');
   assert.equal(trace.source.text,'Fragment literal escrit per la persona');
+  assert.deepEqual(trace.frictiones.evidenceCheck,{request:'Document synthetic',status:'human-reviewed',observation:'Observation synthetic',verification:'human-reported-not-independently-verified'});
   assert.ok(trace.humanRejection,'Rejection must survive language changes');
   await page.locator('#dissolve').click();
+  assert.equal(await page.locator('#evidenceRequest').inputValue(),'');
+  assert.equal(await page.locator('#evidenceObservation').inputValue(),'');
+  assert.equal(await page.locator('#evidenceStatus').inputValue(),'not-requested');
   assert.equal(await page.locator('#support').inputValue(),messages.hi.supportDefault);
   await page.locator('[data-language="ca"]').click();
   assert.equal(await page.locator('#support').inputValue(),messages.ca.supportDefault);
@@ -111,6 +124,14 @@ try {
   await page.reload();
   await page.getByRole('button',{name:'Sí, començar una passada',exact:true}).click();
   await page.getByRole('button',{name:'Rebutjar-la i triar una altra ruta',exact:true}).click();
+  await page.locator('#evidenceRequest').fill('Offline synthetic');
+  await page.locator('#evidenceStatus').selectOption('requested');
+  const offlineDownload=page.waitForEvent('download');
+  await page.locator('#exportTrace').click();
+  const offlineTrace=JSON.parse(await readFile(await (await offlineDownload).path(),'utf8'));
+  assert.equal(offlineTrace.frictiones.evidenceCheck.request,'Offline synthetic');
+  assert.equal(offlineTrace.frictiones.evidenceCheck.status,'requested');
+  assert.ok(offlineTrace.humanRejection);
   assert.match(await page.locator('#decisionStatus').textContent(),/Rebutjar REOBSERVAR/);
   await page.getByRole('button',{name:'Aturar la prova',exact:true}).click();
   assert.equal(await page.locator('#mutationSection').isVisible(),false);
