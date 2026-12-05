@@ -104,6 +104,16 @@ jobs:
           PLAYWRIGHT_BROWSER: webkit
         run: node codex-creature/first-traverse.browser.test.mjs
 
+      - name: Permisos NAVIGATOR 0.7 · WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: node codex-creature/navigator-0.7-zones.browser.test.mjs
+
+      - name: DISSENSUS offline · WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: node experiments/dissensus/offline.browser.test.mjs
+
   deploy:
     needs: [validate, validate-webkit]
     if: ${{ success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 
 const root=process.cwd();
 const server=createServer(async(request,response)=>{
@@ -18,7 +18,8 @@ const server=createServer(async(request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
-  browser=await chromium.launch({headless:true});
+  const browserType=process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium;
+  browser=await browserType.launch({headless:true});
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const page=await context.newPage(),origin=`http://127.0.0.1:${server.address().port}`;
   const externalRequests=[];page.on('request',request=>{if(!request.url().startsWith(origin))externalRequests.push(request.url())});
