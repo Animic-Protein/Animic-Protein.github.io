@@ -47,9 +47,11 @@ try{
   assert.equal(await copyId.isDisabled(),true,'additional permission blocked');
   await page.locator('#dissolve').click();
   await page.locator('input[value="patch.prepare"]').uncheck();
+  await page.clock.install();
   await page.locator('#issueMandate').click();
   await page.locator('#requestOperation').click();
-  await page.evaluate(()=>{mandate.expiresAt=new Date(Date.now()-1000).toISOString();show()});
+  await page.clock.fastForward(16*60*1000);
+  await page.locator('#requestOperation').click();
   assert.equal(await copyId.isDisabled(),true,'expired mandate blocked');
   assert.equal(await copyJson.isDisabled(),true);
   assert.deepEqual(external,[],'no external requests');
