@@ -33,11 +33,11 @@ const repo = process.env.GITHUB_REPOSITORY;
 const ref = process.env.GITHUB_REF;
 const token = process.env.GITHUB_TOKEN;
 const actor = process.env.GITHUB_ACTOR;
-const requestId = process.env.NAVIGATOR_REQUEST_ID;
+const commit = process.env.GITHUB_SHA;
 const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 if (repo !== REPOSITORY) fail('repository mismatch');
 if (ref !== 'refs/heads/main') fail('run the adapter from main only');
-if (!token || !actor || !requestId || !summaryPath) fail('required authenticated workflow context is missing');
+if (!token || !actor || !/^[a-f0-9]{40}$/.test(commit) || !summaryPath) fail('required authenticated workflow context is missing');
 
 let trace;
 try {
@@ -50,14 +50,18 @@ if (trace?.format !== 'navigator-zone-request/v1') fail('unsupported trace forma
 if (!mandate || mandate.status !== 'active') fail('mandate is not active in the submitted trace');
 if (mandate.zone !== ZONE || mandate.repository !== REPOSITORY) fail('mandate is outside the exact repository zone');
 if (mandate.issuedBy !== 'human' || mandate.actorKind !== 'artificial') fail('human-issued mandate required');
-if (!Array.isArray(mandate.capabilities) || !mandate.capabilities.includes('repository.read')) fail('repository.read capability is missing');
+if (!Array.isArray(mandate.capabilities) || mandate.capabilities.length !== 1 || mandate.capabilities[0] !== 'repository.read') fail('only repository.read is allowed');
 if (!mandate.usage || !Number.isInteger(mandate.usage.requests) || !Number.isInteger(mandate.usage.maxRequests) ||
     mandate.usage.requests < 1 || mandate.usage.requests > mandate.usage.maxRequests || mandate.usage.maxRequests > 20) fail('mandate request budget is invalid');
 if (!mandate.expiresAt || !Number.isFinite(Date.parse(mandate.expiresAt)) || Date.parse(mandate.expiresAt) <= Date.now()) fail('mandate has expired');
 
-const matches = Array.isArray(trace.requests) ? trace.requests.filter(request => request.id === requestId) : [];
-if (matches.length !== 1) fail('request ID must identify exactly one request in the trace');
-const request = matches[0];
+if (trace.zone !== ZONE || trace.execution !== 'not-executed') fail('invalid trace scope or execution state');
+if (!Array.isArray(trace.requests) || trace.requests.length !== 1 || mandate.usage.requests !== 1) {
+  fail('exactly one request is required');
+}
+const [request] = trace.requests;
+if (typeof request?.id !== 'string' || !request.id.trim() || request.id !== request.id.trim()) fail('invalid request ID');
+if (request.resource !== '.github/workflows/validate.yml') fail('unexpected NAV-R01 resource');
 if (!Number.isInteger(mandate.revision) || !Number.isInteger(request.mandateRevision) || request.mandateRevision < 0 || request.mandateRevision >= mandate.revision) fail('mandate revision does not cover this request');
 if (request.mandateId !== mandate.id || request.zone !== ZONE || request.repository !== REPOSITORY) fail('request and mandate do not match');
 if (request.operation !== 'repository.read' || request.status !== 'authorized-awaiting-adapter' || request.execution !== 'not-executed') {
@@ -77,8 +81,9 @@ const expectedDigest = digest({
   details: request.details
 });
 if (request.actionDigest !== expectedDigest) fail('action digest does not match the exact request');
-const recorded = Array.isArray(mandate.events) && mandate.events.some(event =>
-  event.type === 'zone-operation-requested' &&
+const operations = Array.isArray(mandate.events) ? mandate.events.filter(event => event?.type === 'zone-operation-requested') : [];
+const recorded = operations.length === 1 && operations.some(event =>
+  event.execution === 'not-executed' &&
   event.requestId === request.id &&
   event.operation === request.operation &&
   event.resource === request.resource &&
@@ -87,7 +92,7 @@ const recorded = Array.isArray(mandate.events) && mandate.events.some(event =>
 if (!recorded) fail('request is not present in the mandate event ledger');
 
 const encodedPath = request.resource.split('/').map(encodeURIComponent).join('/');
-const apiUrl = 'https://api.github.com/repos/' + REPOSITORY + '/contents/' + encodedPath + '?ref=main';
+const apiUrl = 'https://api.github.com/repos/' + REPOSITORY + '/contents/' + encodedPath + '?ref=' + commit;
 let response;
 try {
   response = await fetch(apiUrl, {
@@ -122,7 +127,8 @@ const result = {
   repository: REPOSITORY,
   resource: request.resource,
   ref: 'main',
-  commit: file.commit?.sha || process.env.GITHUB_SHA,
+  commit,
+  zone: ZONE,
   blobSha: file.sha,
   authenticatedActor: actor,
   workflowRunId: process.env.GITHUB_RUN_ID || null,

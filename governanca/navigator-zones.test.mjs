@@ -108,3 +108,44 @@ test('evidence changes digest within same mandate',async()=>{
  assert.equal(b.request.execution,'not-executed');
  assert.equal(approveNavigatorZoneRequest(b.request,{actorKind:'human',decision:'approve',actionDigest:a.request.actionDigest}).reason,'decision-action-digest-mismatch');
 });
+
+test('NAV-R01.1 accepts one bound read only, without GitHub credentials or network', async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const resource='.github/workflows/validate.yml';
+  const issued=await mandate({capabilities:['repository.read']});
+  const result=await requestNavigatorZoneOperation(issued,{operation:'repository.read',repository,resource,details:{purpose:'test'}});
+  const trace={format:'navigator-zone-request/v1',zone:issued.zone,execution:'not-executed',mandate:result.mandate,requests:[result.request]};
+  const sha='a'.repeat(40);
+  const mock=`
+    globalThis.fetch=async (url,options)=>{
+      console.error('mock GET');
+      if(options.method!=='GET'||url!=='https://api.github.com/repos/${repository}/contents/${resource}?ref=${sha}') throw Error('unexpected request');
+      return {ok:true,json:async()=>({type:'file',content:'b2s=',encoding:'base64',sha:'b'.repeat(40)})};
+    };
+    await import('./scripts/navigator-zone-read-adapter.mjs');
+  `;
+  const run=value=>spawnSync(process.execPath,['--input-type=module','-e',mock],{
+    encoding:'utf8',env:{GITHUB_TOKEN:'synthetic',GITHUB_ACTOR:'test',GITHUB_STEP_SUMMARY:'/dev/null',
+      GITHUB_REPOSITORY:repository,GITHUB_REF:'refs/heads/main',GITHUB_SHA:sha,NAVIGATOR_REQUEST_JSON:JSON.stringify(value)}
+  });
+  const accepted=run(trace);
+  assert.equal(accepted.status,0,accepted.stderr);
+  assert.equal(accepted.stderr.trim(),'mock GET');
+  assert.equal(JSON.parse(accepted.stdout).requestId,result.request.id);
+  for(const mutate of [
+    t=>t.requests.push(t.requests[0]),
+    t=>t.requests[0].id='stale',
+    t=>t.requests[0].resource='github/workflows/validate.yml',
+    t=>t.requests[0].details.purpose='changed',
+    t=>t.mandate.capabilities.push('patch.prepare'),
+    t=>t.mandate.status='revoked',
+    t=>t.mandate.expiresAt='2000-01-01T00:00:00Z'
+  ]){
+    const bad=structuredClone(trace);
+    mutate(bad);
+    const rejected=run(bad);
+    assert.equal(rejected.status,1,String(mutate));
+    assert.match(rejected.stderr,/adapter refused/);
+    assert.doesNotMatch(rejected.stderr,/mock GET/);
+  }
+});
