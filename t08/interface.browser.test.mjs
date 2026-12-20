@@ -43,7 +43,12 @@ try{
   assert.equal(await page.locator('#exportBranch').isEnabled(),true);
   const branchDownload=page.waitForEvent('download');
   await page.locator('#exportBranch').click();
-  assert.equal((await branchDownload).suggestedFilename(),'t08-creature-variant.json');
+  const exportedBranch=await branchDownload;
+  assert.equal(exportedBranch.suggestedFilename(),'t08-creature-variant.json');
+  const creatureJson=JSON.parse(await readFile(await exportedBranch.path(),'utf8'));
+  assert.equal(creatureJson.format,'codex-creature-fragments');
+  assert.equal(creatureJson.fragments[0].origin,'harmonia');
+  assert.match(creatureJson.fragments[0].content,/REST/);
 
   await page.locator('#correctionText').fill('Deixa més espai abans del retorn');
   await page.locator('#adaptationForm button[type="submit"]').click();
