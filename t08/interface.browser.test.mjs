@@ -46,6 +46,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile layout has no horizontal overflow');
 
   await page.locator('#generateBranches').click();
+  await page.locator('.branch-card').first().waitFor({state:'visible'});
   assert.equal(await page.locator('.branch-card').count(),3);
   assert.match(await page.locator('#branchCount').textContent(),/3 hipòtesis/);
   await page.locator('[data-select="openSpace"]').click();
@@ -90,6 +91,7 @@ try{
   assert.match(await page.locator('#dissensusStatus').textContent(),/Cap resposta registrada/);
 
   await page.locator('#approveFixtureRead').click();
+  await page.waitForFunction(()=>document.querySelector('#navigatorStatus').textContent.includes('allowed'));
   assert.match(await page.locator('#navigatorStatus').textContent(),/allowed/);
   assert.match(await page.locator('#navigatorStatus').textContent(),/efectes externs: 0/);
   assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length,keys:Object.keys(localStorage)})),{local:1,session:0,keys:['codex-creature-fragments-v1']},'Only explicit Creature import changes local storage');
