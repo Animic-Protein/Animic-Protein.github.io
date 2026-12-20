@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createLocalAdaptationSession,
+  evaluateNavigatorFixtureRead,
+  exportDissensusResponse,
+  normalizeDissensusResponse,
+  proposeCreativeBranches,
+  syntheticDigest,
+} from './research-mechanisms.mjs';
+
+const fixture = Object.freeze({
+  fixtureId: 'T08-CREATURE-01',
+  domain: 'harmony',
+  tempo: 60,
+  measures: [['Dm7', 'G7', 'Cmaj7', 'Cmaj7']],
+  provenance: { source: 'synthetic', humanConstraint: 'keep slow pulse' },
+});
+
+function navigatorCase(overrides = {}) {
+  const request = {
+    requestId: 'request-01',
+    fixtureId: fixture.fixtureId,
+    operation: 'fixture.read',
+    resource: 'synthetic/fixture-01',
+  };
+  request.digest = syntheticDigest({ fixtureId: request.fixtureId, operation: request.operation, resource: request.resource });
+  const mandate = { status: 'active', revoked: false, expiresAt: 200, zone: `fixture:${fixture.fixtureId}`, operations: ['fixture.read'] };
+  const trustedHumanDecision = { verifiedAtBoundary: true, actorKind: 'human', requestId: request.requestId, digest: request.digest };
+  return { request: { ...request, ...overrides.request }, mandate: { ...mandate, ...overrides.mandate }, trustedHumanDecision: { ...trustedHumanDecision, ...overrides.trustedHumanDecision }, now: 100, seenRequestIds: [] };
+}
+
+test('creative grammar creates three distinct, labelled branches without changing source', () => {
+  const before = syntheticDigest(fixture);
+  const branches = proposeCreativeBranches(fixture);
+  assert.deepEqual(branches.map(branch => branch.operation), ['splitFirst', 'sustain', 'openSpace']);
+  assert.equal(new Set(branches.map(branch => branch.candidateDigest)).size, 3);
+  assert.ok(branches.every(branch => branch.label === 'synthetic-hypothesis' && branch.sourceDigest === before));
+  assert.equal(syntheticDigest(fixture), before);
+});
+
+test('creative grammar rejects cross-domain fixtures', () => {
+  assert.throws(() => proposeCreativeBranches({ ...fixture, domain: 'dissensus' }), /synthetic harmony fixture/);
+});
+
+test('adaptation accepts an explicit correction only for its fixture and clears on close', () => {
+  const session = createLocalAdaptationSession(fixture.fixtureId);
+  assert.equal(session.recordExplicitCorrection({ fixtureId: 'other', text: 'less dense' }).accepted, false);
+  assert.equal(session.recordExplicitCorrection({ fixtureId: fixture.fixtureId, text: '   ' }).accepted, false);
+  assert.equal(session.recordExplicitCorrection({ fixtureId: fixture.fixtureId, text: 'less dense' }).accepted, true);
+  assert.equal(session.currentCorrection().text, 'less dense');
+  assert.deepEqual(session.close(), { closed: true, correction: null });
+  assert.equal(session.currentCorrection(), null);
+  assert.equal(session.recordExplicitCorrection({ fixtureId: fixture.fixtureId, text: 'new' }).reason, 'session-closed');
+});
+
+test('DISSENSUS keeps an unanswered session complete without a follow-up or automatic storage', () => {
+  const response = normalizeDissensusResponse();
+  assert.equal(response.status, 'unanswered');
+  assert.equal(response.followUps, 0);
+  assert.equal(response.autoStored, false);
+  assert.equal(response.relation, null);
+  assert.equal(exportDissensusResponse(response), null);
+});
+
+test('DISSENSUS permits disagreement without a reason and keeps quiet distinct', () => {
+  const response = normalizeDissensusResponse({ relation: 'disagree', action: 'quiet' });
+  assert.equal(response.reasonKind, null);
+  assert.equal(response.status, 'quiet');
+  assert.equal(response.followUps, 0);
+  assert.equal(response.autoStored, false);
+});
+
+test('DISSENSUS validates optional facets and exports only on explicit request', () => {
+  const response = normalizeDissensusResponse({ relation: 'partial', reasonKind: 'evidence', uncertainty: 'ambivalent', action: 'continue' });
+  assert.equal(response.status, 'open');
+  assert.equal(exportDissensusResponse(response), null);
+  assert.match(exportDissensusResponse(response, { explicitHumanExport: true }), /"relation": "partial"/);
+  assert.throws(() => normalizeDissensusResponse({ relation: 'maybe' }), /invalid relation/);
+});
+
+test('NAVIGATOR synthetic gate permits only a verified fixture read', () => {
+  const result = evaluateNavigatorFixtureRead(navigatorCase());
+  assert.equal(result.status, 'allowed');
+  assert.equal(result.externalEffects, 0);
+});
+
+test('NAVIGATOR denies client-string approval, stale/revoked mandates, replay and digest changes', () => {
+  const cases = [
+    navigatorCase({ trustedHumanDecision: { verifiedAtBoundary: false } }),
+    navigatorCase({ mandate: { expiresAt: 99 } }),
+    navigatorCase({ mandate: { revoked: true } }),
+    navigatorCase({ request: { requestId: 'request-01', digest: 'altered' } }),
+    { ...navigatorCase(), seenRequestIds: ['request-01'] },
+  ];
+  for (const input of cases) assert.equal(evaluateNavigatorFixtureRead(input).status, 'denied');
+});
+
+test('NAVIGATOR denies any operation beyond a fixture read and any other zone', () => {
+  assert.equal(evaluateNavigatorFixtureRead(navigatorCase({ request: { operation: 'pull-request.merge' } })).reason, 'prototype-is-read-only');
+  assert.equal(evaluateNavigatorFixtureRead(navigatorCase({ mandate: { zone: 'github:Animic-Protein/Animic-Protein.github.io' } })).status, 'denied');
+});
