@@ -63,8 +63,8 @@ function renderBranches() {
   $('#branchCount').textContent = branches.length ? branches.length + ' hipòtesis sintètiques' : 'Encara no s’han generat variants.';
 }
 
-$('#generateBranches').addEventListener('click', () => {
-  branches = proposeCreativeBranches(fixture);
+$('#generateBranches').addEventListener('click', async () => {
+  branches = await proposeCreativeBranches(fixture);
   selectedBranch = null;
   $('#branchDecision').textContent = 'Revisa les tres alternatives. Cap no s’aplica fins que la selecciones i l’exportes.';
   $('#exportBranch').disabled = true;
@@ -126,7 +126,7 @@ $('#clearDissensus').addEventListener('click', () => {
   $('#exportDissensus').disabled = true;
 });
 
-$('#approveFixtureRead').addEventListener('click', () => {
+$('#approveFixtureRead').addEventListener('click', async () => {
   navigatorSequence += 1;
   const request = {
     requestId: 'T08-READ-' + navigatorSequence,
@@ -134,7 +134,7 @@ $('#approveFixtureRead').addEventListener('click', () => {
     operation: 'fixture.read',
     resource: 'synthetic/fixture-01',
   };
-  const expectedDigest = syntheticDigest({ fixtureId: request.fixtureId, operation: request.operation, resource: request.resource });
+  const expectedDigest = await syntheticDigest({ fixtureId: request.fixtureId, operation: request.operation, resource: request.resource });
   request.digest = expectedDigest;
   const mandate = {
     status: 'active', revoked: false, expiresAt: Date.now() + 60_000,
@@ -142,7 +142,7 @@ $('#approveFixtureRead').addEventListener('click', () => {
   };
   // This is only an in-page fixture marker after a button press, not authenticated evidence.
   const trustedHumanDecision = { verifiedAtBoundary: true, actorKind: 'human', requestId: request.requestId, digest: expectedDigest };
-  const result = evaluateNavigatorFixtureRead({ request, mandate, trustedHumanDecision, now: Date.now(), seenRequestIds: [] });
+  const result = await evaluateNavigatorFixtureRead({ request, mandate, trustedHumanDecision, now: Date.now(), seenRequestIds: [] });
   $('#navigatorStatus').textContent = 'Model sintètic: ' + result.status + ' · ' + result.operation + ' · efectes externs: ' + result.externalEffects + '. Cap servei s’ha invocat.';
 });
 
