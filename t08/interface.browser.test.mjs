@@ -45,10 +45,22 @@ try{
   await page.locator('#exportBranch').click();
   const exportedBranch=await branchDownload;
   assert.equal(exportedBranch.suggestedFilename(),'t08-creature-variant.json');
-  const creatureJson=JSON.parse(await readFile(await exportedBranch.path(),'utf8'));
+  const branchPath=await exportedBranch.path();
+  assert.ok(branchPath);
+  const creatureJson=JSON.parse(await readFile(branchPath,'utf8'));
   assert.equal(creatureJson.format,'codex-creature-fragments');
   assert.equal(creatureJson.fragments[0].origin,'harmonia');
   assert.match(creatureJson.fragments[0].content,/REST/);
+  assert.equal(await page.evaluate(()=>localStorage.length),0,'T08 does not write before the explicit Creature import');
+
+  await page.goto(base+'codex-creature/');
+  await page.locator('#importAll').setInputFiles(branchPath);
+  await page.locator('#allFragments .fragment').waitFor({state:'visible'});
+  const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]'));
+  assert.equal(imported.length,1,'The selected branch imports through Creature’s existing manual import');
+  assert.equal(imported[0].origin,'harmonia');
+  assert.match(imported[0].content,/REST/);
+  await page.goto(base+'t08/');
 
   await page.locator('#correctionText').fill('Deixa més espai abans del retorn');
   await page.locator('#adaptationForm button[type="submit"]').click();
@@ -70,7 +82,7 @@ try{
   await page.locator('#approveFixtureRead').click();
   assert.match(await page.locator('#navigatorStatus').textContent(),/allowed/);
   assert.match(await page.locator('#navigatorStatus').textContent(),/efectes externs: 0/);
-  assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length})),{local:0,session:0});
+  assert.deepEqual(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length,keys:Object.keys(localStorage)})),{local:1,session:0,keys:['codex-creature-fragments-v1']},'Only explicit Creature import changes local storage');
   assert.deepEqual(errors,[]);
   assert.deepEqual(outsideRequests,[]);
   console.log('T08 mobile interface: three mechanisms, explicit exports, local adaptation, zero storage and zero external requests: OK');
