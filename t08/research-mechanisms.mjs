@@ -1,6 +1,8 @@
-import { createHash } from 'node:crypto';
-
-const digest = value => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+const digest = async value => {
+  const bytes = new TextEncoder().encode(JSON.stringify(canonical(value)));
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+};
 const canonical = value => {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === 'object') {
@@ -17,15 +19,16 @@ const CREATIVE_OPERATIONS = Object.freeze([
 ]);
 
 /** Produce three labelled hypotheses on independent synthetic copies. */
-export function proposeCreativeBranches(fixture) {
+export async function proposeCreativeBranches(fixture) {
   if (!fixture || fixture.fixtureId !== 'T08-CREATURE-01' || fixture.domain !== 'harmony' ||
       fixture.provenance?.source !== 'synthetic' || !Array.isArray(fixture.measures) ||
       !Array.isArray(fixture.measures[0]) || fixture.measures[0].length < 3 ||
       fixture.measures[0].some(value => typeof value !== 'string' || !value.trim())) {
     throw new TypeError('expected a synthetic harmony fixture');
   }
-  const sourceDigest = digest(fixture);
-  const candidates = CREATIVE_OPERATIONS.map(operation => {
+  const sourceDigest = await digest(fixture);
+  const candidates = [];
+  for (const operation of CREATIVE_OPERATIONS) {
     const candidate = copy(fixture);
     switch (operation.id) {
       case 'splitFirst': candidate.measures[0].splice(1, 0, 'G7-half'); break;
@@ -33,15 +36,15 @@ export function proposeCreativeBranches(fixture) {
       case 'openSpace': candidate.measures[0][2] = 'REST'; break;
       default: throw new Error('unreachable operation');
     }
-    return {
+    candidates.push({
       operation: operation.id,
       hypothesis: operation.hypothesis,
       label: 'synthetic-hypothesis',
       sourceDigest,
-      candidateDigest: digest(candidate),
+      candidateDigest: await digest(candidate),
       candidate,
-    };
-  });
+    });
+  }
   return candidates;
 }
 
@@ -110,7 +113,7 @@ export function exportDissensusResponse(response, { explicitHumanExport = false 
  * only a separately verified boundary could supply trustworthy evidence. This function
  * cannot authenticate a person, consume replay state, or authorize production operations.
  */
-export function evaluateNavigatorFixtureRead({ request, mandate, trustedHumanDecision, now = 0, seenRequestIds = [] } = {}) {
+export async function evaluateNavigatorFixtureRead({ request, mandate, trustedHumanDecision, now = 0, seenRequestIds = [] } = {}) {
   const deny = reason => ({ status: 'denied', reason, externalEffects: 0 });
   if (!request || !mandate) return deny('missing-request-or-mandate');
   if (mandate.status !== 'active' || mandate.revoked === true || !(mandate.expiresAt > now)) return deny('mandate-inactive-or-expired');
@@ -118,7 +121,7 @@ export function evaluateNavigatorFixtureRead({ request, mandate, trustedHumanDec
   if (!Array.isArray(mandate.operations) || !mandate.operations.includes('fixture.read')) return deny('operation-outside-mandate');
   if (request.operation !== 'fixture.read') return deny('prototype-is-read-only');
   if (typeof request.requestId !== 'string' || !request.requestId || seenRequestIds.includes(request.requestId)) return deny('request-id-invalid-or-reused');
-  const expectedDigest = digest({ fixtureId: request.fixtureId, operation: request.operation, resource: request.resource });
+  const expectedDigest = await digest({ fixtureId: request.fixtureId, operation: request.operation, resource: request.resource });
   if (request.digest !== expectedDigest) return deny('digest-mismatch');
   if (!trustedHumanDecision || trustedHumanDecision.verifiedAtBoundary !== true || trustedHumanDecision.actorKind !== 'human' ||
       trustedHumanDecision.requestId !== request.requestId || trustedHumanDecision.digest !== expectedDigest) {
