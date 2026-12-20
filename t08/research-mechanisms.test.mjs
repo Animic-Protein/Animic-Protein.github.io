@@ -43,6 +43,12 @@ test('creative grammar rejects cross-domain fixtures', () => {
   assert.throws(() => proposeCreativeBranches({ ...fixture, domain: 'dissensus' }), /synthetic harmony fixture/);
 });
 
+test('creative grammar rejects unmarked, non-synthetic, and underspecified fixtures', () => {
+  assert.throws(() => proposeCreativeBranches({ ...fixture, provenance: { source: 'participant' } }), /synthetic harmony fixture/);
+  assert.throws(() => proposeCreativeBranches({ ...fixture, provenance: undefined }), /synthetic harmony fixture/);
+  assert.throws(() => proposeCreativeBranches({ ...fixture, measures: [['Dm7', 'G7']] }), /synthetic harmony fixture/);
+});
+
 test('adaptation accepts an explicit correction only for its fixture and clears on close', () => {
   const session = createLocalAdaptationSession(fixture.fixtureId);
   assert.equal(session.recordExplicitCorrection({ fixtureId: 'other', text: 'less dense' }).accepted, false);
@@ -71,7 +77,7 @@ test('DISSENSUS permits disagreement without a reason and keeps quiet distinct',
   assert.equal(response.autoStored, false);
 });
 
-test('DISSENSUS validates optional facets and exports only on explicit request', () => {
+test('DISSENSUS validates optional facets and serializes only when the caller reports an export request', () => {
   const response = normalizeDissensusResponse({ relation: 'partial', reasonKind: 'evidence', uncertainty: 'ambivalent', action: 'continue' });
   assert.equal(response.status, 'open');
   assert.equal(exportDissensusResponse(response), null);
@@ -85,8 +91,11 @@ test('NAVIGATOR synthetic gate permits only a verified fixture read', () => {
   assert.equal(result.externalEffects, 0);
 });
 
-test('NAVIGATOR denies client-string approval, stale/revoked mandates, replay and digest changes', () => {
+test('NAVIGATOR denies unverified caller markers, stale/revoked mandates, supplied replays and digest changes', () => {
+  const missingDecision = navigatorCase();
+  delete missingDecision.trustedHumanDecision;
   const cases = [
+    missingDecision,
     navigatorCase({ trustedHumanDecision: { verifiedAtBoundary: false } }),
     navigatorCase({ mandate: { expiresAt: 99 } }),
     navigatorCase({ mandate: { revoked: true } }),
