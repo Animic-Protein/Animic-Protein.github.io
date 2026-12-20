@@ -72,7 +72,22 @@ $('#generateBranches').addEventListener('click', () => {
 });
 $('#exportBranch').addEventListener('click', () => {
   if (!selectedBranch) return;
-  downloadJson({ format: 't08-creature-branch/v1', humanDecision: 'selected-for-export', branch: selectedBranch }, 't08-creature-variant.json');
+  const timestamp = new Date().toISOString();
+  const fragment = {
+    id: 'T08-' + selectedBranch.operation + '-' + Date.now().toString(36),
+    version: 1,
+    title: 'T08 · ' + selectedBranch.operation,
+    content: JSON.stringify(selectedBranch.candidate.measures),
+    author: 'T08 · fixture sintètica',
+    origin: 'harmonia',
+    destination: null,
+    decision: 'human-selected-hypothesis',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    file: null,
+    events: [{ at: timestamp, type: 'human-decision', decision: 'selected-for-export', sourceDigest: selectedBranch.sourceDigest, candidateDigest: selectedBranch.candidateDigest }],
+  };
+  downloadJson({ format: 'codex-creature-fragments', version: 1, exportedAt: timestamp, fragments: [fragment] }, 't08-creature-variant.json');
 });
 
 $('#adaptationForm').addEventListener('submit', event => {
