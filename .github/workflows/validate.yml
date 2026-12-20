@@ -123,6 +123,11 @@ jobs:
           PLAYWRIGHT_BROWSER: webkit
         run: node experiments/dissensus/offline.browser.test.mjs
 
+      - name: T08 · travessa d’instruments · WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: node t08/interface.browser.test.mjs
+
   deploy:
     needs: [validate, validate-webkit]
     if: ${{ success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
