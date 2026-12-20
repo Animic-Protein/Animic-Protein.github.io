@@ -20,3 +20,9 @@ Creative branching accepts only the named T08 fixture with `provenance.source: "
 The DISSENSUS export flag models a caller-reported request; this function cannot establish that a human actually selected an export control. Any interface must connect it only to an explicit human action.
 
 The NAVIGATOR function is a policy model, not an authentication boundary. Its `trustedHumanDecision` input is caller-supplied fixture evidence and its marker fields can be forged. `seenRequestIds` is also caller-supplied; the function does not consume persistent replay state. The values must come from separately verified and stateful server-side mechanisms before any future integration. The current backend is not exercised here. No creative quality claim, persistent learning, real participant data, credential, service, network call, or production effect is involved.
+
+## Instrument interface
+
+Open `/t08/` from Còdex Creature or DISSENSUS to try the local fixture branches, session-only correction, optional DISSENSUS facets, and read-only NAVIGATOR policy model. Branch selection and response export require explicit button actions. Nothing is written to browser storage; exports are local downloads. NAVIGATOR does not call the authenticated backend.
+
+The interface is included in the service-worker precache. Chromium and WebKit cover the mobile interaction path in `interface.browser.test.mjs`.
