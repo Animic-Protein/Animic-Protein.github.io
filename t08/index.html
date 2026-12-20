@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071629">
+<meta name="description" content="Banc local dels mecanismes T08 per a Còdex Creature, DISSENSUS i NAVIGATOR.">
+<title>T08 · Banc d’assaig dels instruments · Còdex Viu</title>
+<style>
+:root{color-scheme:dark;--bg:#071629;--panel:#0b1c30;--line:#31536c;--blue:#5bc9ff;--gold:#dfb566;--text:#e5f5ff;--muted:#a8bdce}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#1269a733,transparent 35rem),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}header,main,footer{width:min(980px,calc(100% - 24px));margin:auto}header{padding:1rem 0}.nav{display:flex;gap:.8rem;flex-wrap:wrap}.nav a{color:#a7ddff}.hero{padding:2rem 0}.eyebrow{color:var(--blue);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}h1{font:400 clamp(2.4rem,8vw,4.5rem)/1 Georgia,serif;margin:.4rem 0 1rem}h2{font:400 clamp(1.7rem,5vw,2.4rem) Georgia,serif;margin:.2rem 0 .7rem}h3{margin:.2rem 0 .5rem}.lead,.muted{color:var(--muted)}.panel,.branch-card{border:1px solid #6abfe244;background:linear-gradient(145deg,#0d2940e8,#091827f2);border-radius:18px;padding:1rem;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.8rem}.branch-card{margin:.5rem 0;padding:.85rem}.small{font-size:.88rem;color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}button,.button{min-height:44px;border:1px solid #5bc9ff88;border-radius:12px;background:#103351;color:var(--text);padding:.6rem .85rem;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:hover,.button:hover{background:#174c70}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}.field{display:grid;gap:.3rem;margin:.75rem 0}label{color:#d9eaf4}input,select,textarea{width:100%;min-height:44px;padding:.65rem .75rem;border-radius:10px;border:1px solid #45637a;background:#061321;color:var(--text);font:inherit}textarea{min-height:90px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#06111d;padding:.8rem;border-radius:10px;font-size:.88rem}.status{border-left:3px solid var(--blue);padding:.65rem .8rem;background:#0a1b29;border-radius:0 10px 10px 0;min-height:48px}.warning{border-left-color:var(--gold)}footer{border-top:1px solid #ffffff24;padding:1rem 0 2rem;color:var(--muted)}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+<nav class="nav" aria-label="Instruments connectats">
+<a href="../codex-creature/">← Còdex Creature</a>
+<a href="../experiments/dissensus/">DISSENSUS</a>
+<a href="../">Còdex Viu</a>
+</nav>
+<section class="hero">
+<p class="eyebrow">T08 · instruments connectats · assaig local</p>
+<h1>Proposa. Contrasta.<br>Decideix tu.</h1>
+<p class="lead">Aquest banc reuneix una travessa sintètica de Creature, DISSENSUS i NAVIGATOR. Les alternatives són hipòtesis; cap canvi s’aplica automàticament. Tot el treball queda en memòria de la pestanya fins que demanes una exportació.</p>
+<div class="status warning"><strong>Abast:</strong> no llegeix fragments reals, no desa a localStorage, no envia dades i no invoca el backend NAVIGATOR. La decisió humana controla l’exportació; el gate NAVIGATOR d’aquesta pàgina és només una simulació local.</div>
+</section>
+</header>
+<main>
+<section class="panel" aria-labelledby="creatureTitle">
+<p class="eyebrow">CÒDEX CREATURE · HARMONIA / ARRANJAMENTS</p>
+<h2 id="creatureTitle">Tres variants sobre una fixture sintètica</h2>
+<p class="muted">Fixture fixa: T08-CREATURE-01 · pols lent · procedència sintètica. Les variants no alteren l’original ni les fitxes locals de Creature.</p>
+<div class="actions"><button id="generateBranches" type="button">Generar tres hipòtesis</button><span id="branchCount" class="status" role="status" aria-live="polite">Encara no s’han generat variants.</span></div>
+<div id="branchList" class="grid" aria-live="polite"></div>
+<p id="branchDecision" class="status" role="status" aria-live="polite">No hi ha cap variant seleccionada.</p>
+<div class="actions"><button id="exportBranch" type="button" disabled>Exportar variant seleccionada</button></div>
+<hr>
+<h3>ADAPTATIO LOCALIS · només aquesta sessió</h3>
+<p class="small">Una correcció explícita pot ajustar aquest assaig; es buida quan tanques aquesta sessió i no es transfereix a altres fixtures.</p>
+<form id="adaptationForm">
+<label class="field" for="correctionText">Correcció humana explícita</label>
+<textarea id="correctionText" maxlength="400" placeholder="Ex.: deixa més espai abans del retorn"></textarea>
+<div class="actions"><button type="submit">Aplicar a la sessió</button><button id="clearAdaptation" class="button" type="button">Tancar i buidar adaptació</button></div>
+</form>
+<p id="adaptationStatus" class="status" role="status" aria-live="polite">Cap correcció activa.</p>
+</section>
+<section class="panel" aria-labelledby="dissensusTitle">
+<p class="eyebrow">DISSENSUS · FACETS OPCIONALS</p>
+<h2 id="dissensusTitle">Resposta sense insistència</h2>
+<p class="muted">Tots els camps són opcionals. Pots discrepar sense justificar-te, quedar-te en quietud o aturar. No hi ha seguiment automàtic ni desament.</p>
+<form id="dissensusForm">
+<div class="grid">
+<label class="field" for="relation">Relació amb la proposta<select id="relation"><option value="">Sense resposta</option><option value="agree">D’acord</option><option value="disagree">En desacord</option><option value="partial">Parcialment</option><option value="unsure">No ho sé</option></select></label>
+<label class="field" for="reasonKind">Motiu (opcional)<select id="reasonKind"><option value="">No especificar</option><option value="evidence">Evidència</option><option value="value">Valor</option><option value="experience">Experiència</option><option value="other">Altre</option><option value="none">Cap motiu</option></select></label>
+<label class="field" for="uncertainty">Certesa (opcional)<select id="uncertainty"><option value="">No indicar</option><option value="clear">Clara</option><option value="ambivalent">Ambivalent</option><option value="unknown">Desconeguda</option><option value="private">Privada</option></select></label>
+<label class="field" for="dissensusAction">Acció (opcional)<select id="dissensusAction"><option value="">Sense acció indicada</option><option value="continue">Continuar</option><option value="transform">Transformar</option><option value="quiet">Quietud</option><option value="stop">Aturar</option></select></label>
+</div>
+<div class="actions"><button type="submit">Revisar resposta</button><button id="clearDissensus" class="button" type="button">Dissoldre resposta</button><button id="exportDissensus" type="button" disabled>Exportar JSON per decisió humana</button></div>
+</form>
+<p id="dissensusStatus" class="status" role="status" aria-live="polite">Cap resposta registrada. No s’ha desat ni enviat res.</p>
+<pre id="dissensusPreview" aria-label="Vista prèvia del rastre"></pre>
+</section>
+<section class="panel" aria-labelledby="navigatorTitle">
+<p class="eyebrow">NAVIGATOR · PROVA DE POLÍTICA</p>
+<h2 id="navigatorTitle">Només lectura d’una fixture</h2>
+<p class="muted">La decisió del botó autoritza només una lectura sintètica d’aquesta fixture dins el model local. No és una autorització GitHub ni una credencial; no hi ha cap crida de xarxa.</p>
+<div class="actions"><button id="approveFixtureRead" type="button">Autoritzar lectura sintètica</button></div>
+<p id="navigatorStatus" class="status" role="status" aria-live="polite">Encara no s’ha emès una decisió humana.</p>
+</section>
+</main>
+<footer><p>T08 · prototip independent. Les fitxes exportades són còpies per a intercanvi manual. L’adaptació és efímera. La UI no connecta amb els registres de producció.</p></footer>
+<script type="module" src="./interface.mjs"></script>
+</body>
+</html>
