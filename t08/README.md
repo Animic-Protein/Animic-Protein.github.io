@@ -23,6 +23,6 @@ The NAVIGATOR function is a policy model, not an authentication boundary. Its `t
 
 ## Instrument interface
 
-Open `/t08/` from Còdex Creature or DISSENSUS to try the local fixture branches, session-only correction, optional DISSENSUS facets, and read-only NAVIGATOR policy model. Branch selection and response export require explicit button actions. Nothing is written to browser storage; exports are local downloads. NAVIGATOR does not call the authenticated backend.
+Open `/t08/` from Còdex Creature or DISSENSUS to try the local fixture branches, session-only correction, optional DISSENSUS facets, and read-only NAVIGATOR policy model. Branch selection and response export require explicit button actions. The selected Creature branch exports the existing `codex-creature-fragments` JSON format for manual import in Creature. Nothing is written to browser storage; exports are local downloads. NAVIGATOR does not call the authenticated backend.
 
 The interface is included in the service-worker precache. Chromium and WebKit cover the mobile interaction path in `interface.browser.test.mjs`.
