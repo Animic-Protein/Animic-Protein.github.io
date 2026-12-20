@@ -18,7 +18,10 @@ const CREATIVE_OPERATIONS = Object.freeze([
 
 /** Produce three labelled hypotheses on independent synthetic copies. */
 export function proposeCreativeBranches(fixture) {
-  if (!fixture || fixture.domain !== 'harmony' || !Array.isArray(fixture.measures) || !Array.isArray(fixture.measures[0])) {
+  if (!fixture || fixture.fixtureId !== 'T08-CREATURE-01' || fixture.domain !== 'harmony' ||
+      fixture.provenance?.source !== 'synthetic' || !Array.isArray(fixture.measures) ||
+      !Array.isArray(fixture.measures[0]) || fixture.measures[0].length < 3 ||
+      fixture.measures[0].some(value => typeof value !== 'string' || !value.trim())) {
     throw new TypeError('expected a synthetic harmony fixture');
   }
   const sourceDigest = digest(fixture);
@@ -95,7 +98,7 @@ export function normalizeDissensusResponse(input = {}) {
   });
 }
 
-/** Only an explicit user export produces a serializable trace value. */
+/** Models a caller-reported export request; the flag does not verify a human action. */
 export function exportDissensusResponse(response, { explicitHumanExport = false } = {}) {
   if (!explicitHumanExport) return null;
   return JSON.stringify(response, null, 2);
@@ -103,8 +106,9 @@ export function exportDissensusResponse(response, { explicitHumanExport = false 
 
 /**
  * Pure synthetic policy gate. It allows only a fixture read and makes no service calls.
- * trustedHumanDecision must be supplied by a separately verified boundary; this function
- * cannot authenticate a person and is not a production authorization mechanism.
+ * trustedHumanDecision is caller-supplied fixture evidence. Its marker fields can be forged;
+ * only a separately verified boundary could supply trustworthy evidence. This function
+ * cannot authenticate a person, consume replay state, or authorize production operations.
  */
 export function evaluateNavigatorFixtureRead({ request, mandate, trustedHumanDecision, now = 0, seenRequestIds = [] } = {}) {
   const deny = reason => ({ status: 'denied', reason, externalEffects: 0 });
