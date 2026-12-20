@@ -6,6 +6,16 @@ import {chromium,webkit} from 'playwright';
 
 const root=process.cwd();
 const prefix='/codex/';
+const [serviceWorker,creatureDocument,dissensusDocument]=await Promise.all([
+  readFile(path.join(root,'sw.js'),'utf8'),
+  readFile(path.join(root,'codex-creature','index.html'),'utf8'),
+  readFile(path.join(root,'experiments','dissensus','index.html'),'utf8'),
+]);
+for(const asset of ['./t08/','./t08/index.html','./t08/interface.mjs','./t08/research-mechanisms.mjs']) {
+  assert.ok(serviceWorker.includes("'"+asset+"'"),'Service worker precaches '+asset);
+}
+assert.match(creatureDocument,/href="\.\.\/t08\//,'Creature links to the T08 bench');
+assert.match(dissensusDocument,/href="\.\.\/\.\.\/t08\//,'DISSENSUS links to the T08 bench');
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.pdf':'application/pdf'};
 const server=createServer(async(request,response)=>{
   try{
