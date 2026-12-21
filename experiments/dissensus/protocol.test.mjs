@@ -58,3 +58,18 @@ test('an artificial actor can leave a trace but cannot claim humanDecision',()=>
   assert.equal(next.decision,null);
   assert.equal(next.events.length,0);
 });
+
+test('only an explicit route choice can commit text to the decision history',()=>{
+  const rejected=recordDecision(createSession(),'reject');
+  for(const choice of ['reject','quiet','stop','accept','transform']){
+    const next=recordDecision(rejected,choice,'SIM-DRAFT');
+    assert.equal(next.decision,choice);
+    assert.equal(next.events.at(-1).otherRoute,null);
+    assert.ok(!JSON.stringify(next).includes('SIM-DRAFT'));
+  }
+  assert.equal(recordDecision(rejected,'other','  '),rejected);
+  const chosen=recordDecision(rejected,'other','  SIM-CHOICE  ');
+  const stopped=recordDecision(chosen,'stop','SIM-DRAFT');
+  assert.deepEqual(stopped.events.map(e=>e.otherRoute),[null,'SIM-CHOICE',null]);
+  assert.ok(!JSON.stringify(stopped).includes('SIM-DRAFT'));
+});

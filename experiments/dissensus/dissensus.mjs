@@ -17,10 +17,14 @@ function focusLabel(){
   if(value==='other')return $('#focusOther').value.trim()||t('focusOtherFallback');
   return value?({formulació:t('focusFormulation'),evidències:t('focusEvidence'),relacions:t('focusRelations')}[value]||value):null;
 }
+function registeredRoute(){
+  const last=state.events.at(-1);
+  return state.decision==='other'&&last?.choice==='other'?last.otherRoute:null;
+}
 function authorizedLabel(){
   if(state.mutation)return `${t('mutatioRecorded')} ${state.mutation}`;
   const keys={accept:'authorizedAccept',reject:'authorizedReject',other:'authorizedOther',quiet:'authorizedQuiet',transform:'authorizedTransform',stop:'authorizedStop'};
-  return state.decision? t(keys[state.decision])+(state.decision==='other'?` ${$('#otherRoute').value.trim()}`:''):t('noAuthorizedAction');
+  return state.decision? t(keys[state.decision])+(state.decision==='other'?` ${registeredRoute()}`:''):t('noAuthorizedAction');
 }
 function render(){
   $('#privacyStatus').textContent=t(privacyStatusKey);
@@ -53,7 +57,7 @@ function render(){
 }
 
 function choose(decision){
-  state=recordDecision(state,decision,$('#otherRoute').value);
+  state=recordDecision(state,decision,decision==='other'?$('#otherRoute').value:'');
   $$('[data-decision]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.decision===decision)));
   render();
 }
@@ -86,7 +90,7 @@ function trace(){
     frictiones:{authorship:'AI draft; no verified sources attached',support:$('#support').value.trim(),objection:$('#objection').value.trim(),verifiedSources:[],evidenceCheck:{request:$('#evidenceRequest').value.trim()||null,status:$('#evidenceStatus').value,observation:$('#evidenceObservation').value.trim()||null,verification:'human-reported-not-independently-verified'}},
     suggestedImpulse:{author:'AI',text:IMPULSE},
     humanRejection:state.rejected,
-    humanDecision:state.actorKind==='human'&&state.decision?{actorKind:'human',choice:state.decision,authorizedAction:state.authorizedDecision,otherRoute:$('#otherRoute').value.trim()||null}:null,
+    humanDecision:state.actorKind==='human'&&state.decision?{actorKind:'human',choice:state.decision,authorizedAction:state.authorizedDecision,otherRoute:registeredRoute()}:null,
     decisionHistory:state.events,
     mutatio:{authorized:!!state.mutation,exactChange:state.mutation},
     uncertainty:$('#uncertainty').value.trim()||null,
