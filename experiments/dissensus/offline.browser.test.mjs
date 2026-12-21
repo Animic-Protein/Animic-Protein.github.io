@@ -65,6 +65,12 @@ try {
     assert.equal(await page.locator('#workbench').isVisible(),false,'Changing language cannot start a session');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No mobile overflow');
   }
+  async function exportTrace(){
+    const pending=page.waitForEvent('download');
+    await page.locator('#exportTrace').click();
+    const download=await pending;
+    return JSON.parse(await readFile(await download.path(),'utf8'));
+  }
   await page.locator('#beginSession').click();
   await page.locator('#support').fill('');
   await page.locator('#sourceText').fill('Fragment literal escrit per la persona');
@@ -77,6 +83,10 @@ try {
   await page.locator('#evidenceObservation').fill('Observation synthetic');
   await page.locator('#otherRoute').fill('Una ruta pròpia');
   await page.locator('#chooseOtherRoute').click();
+  const chosen=await exportTrace();
+  assert.equal(chosen.humanDecision.choice,'other');
+  assert.equal(chosen.humanDecision.otherRoute,'Una ruta pròpia');
+  assert.deepEqual(chosen.decisionHistory.map(e=>e.otherRoute),[null,'Una ruta pròpia']);
   for(const lang of ['ur','tl','hi','ca']){
     await page.locator(`[data-language="${lang}"]`).click();
     assert.equal(await page.locator('#support').inputValue(),'');
@@ -98,10 +108,9 @@ try {
   assert.equal(await page.locator('#authorizeMutation').isEnabled(),true);
   await page.locator('#authorizeMutation').click();
   await page.locator('[data-language="hi"]').click();
-  const downloadEvent=page.waitForEvent('download');
-  await page.locator('#exportTrace').click();
-  const download=await downloadEvent;
-  const trace=JSON.parse(await readFile(await download.path(),'utf8'));
+  const trace=await exportTrace();
+  assert.equal(trace.humanDecision.otherRoute,null);
+  assert.deepEqual(trace.decisionHistory.map(e=>e.otherRoute),[null,'Una ruta pròpia',null]);
   assert.equal(trace.case.validationStatus,'not-validated-empirically-with-a-participant');
   assert.equal(trace.actorKind,'human');
   assert.equal(trace.interfaceLanguage,'hi');
@@ -134,9 +143,12 @@ try {
   await page.getByRole('button',{name:'Rebutjar-la i triar una altra ruta',exact:true}).click();
   await page.locator('#evidenceRequest').fill('Offline synthetic');
   await page.locator('#evidenceStatus').selectOption('requested');
-  const offlineDownload=page.waitForEvent('download');
-  await page.locator('#exportTrace').click();
-  const offlineTrace=JSON.parse(await readFile(await (await offlineDownload).path(),'utf8'));
+  const draft='SIM-UNCONFIRMED-ROUTE';
+  await page.locator('#otherRoute').fill(draft);
+  await page.locator('[data-decision="reject"]').click();
+  const offlineTrace=await exportTrace();
+  assert.equal(offlineTrace.humanDecision.otherRoute,null);
+  assert.ok(!JSON.stringify(offlineTrace).includes(draft));
   assert.equal(offlineTrace.frictiones.evidenceCheck.request,'Offline synthetic');
   assert.equal(offlineTrace.frictiones.evidenceCheck.status,'requested');
   assert.ok(offlineTrace.humanRejection);
@@ -144,6 +156,15 @@ try {
   await page.getByRole('button',{name:'Aturar la prova',exact:true}).click();
   assert.equal(await page.locator('#mutationSection').isVisible(),false);
   assert.equal(await page.locator('#stopNotice').isVisible(),true);
+  const stopped=await exportTrace();
+  assert.equal(stopped.humanDecision.choice,'stop');
+  assert.equal(stopped.humanDecision.otherRoute,null);
+  assert.ok(!JSON.stringify(stopped).includes(draft));
+  await page.locator('#dissolve').click();
+  assert.equal(await page.locator('#otherRoute').inputValue(),'');
+  const cleared=await exportTrace();
+  assert.equal(cleared.humanDecision,null);
+  assert.deepEqual(cleared.decisionHistory,[]);
   const pdf='experiments/dissensus/DISSENSUS-guia-CAT-RU-KO-YUE-reparat.pdf';
   const bytes=await page.evaluate(async url=>{
     const response=await fetch(url);
