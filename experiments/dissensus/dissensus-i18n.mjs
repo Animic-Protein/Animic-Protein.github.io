@@ -338,7 +338,8 @@ let current='ca';
 const editedFields=new Set();
 const defaults={support:'supportDefault',objection:'objectionDefault',uncertainty:'uncertaintyDefault'};
 export const language=()=>current;
-export const t=key=>messages[current][key]??messages.ca[key]??key;
+let caseCopy={};
+export const t=key=>caseCopy[key]??messages[current][key]??messages.ca[key]??key;
 export function resetDefaults(){
   editedFields.clear();
   for(const [id,key] of Object.entries(defaults))document.getElementById(id).value=t(key);
@@ -355,7 +356,8 @@ export function setLanguage(lang){
   document.title=t('pageTitle');
   document.querySelector('meta[name="description"]').setAttribute('content',t('pageDescription'));
 }
-export function initializeLanguages(){
+export function initializeLanguages(copy={}){
+  caseCopy=copy;
   for(const id of Object.keys(defaults))document.getElementById(id).addEventListener('input',()=>editedFields.add(id));
   setLanguage('ca');
 }

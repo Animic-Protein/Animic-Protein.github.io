@@ -1,3 +1,4 @@
+import {provaSetRespostes} from '../set-respostes/travessa.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
@@ -8,7 +9,7 @@ const root=process.cwd();
 const prefix='/codex/';
 let networkUnavailable=false;
 let refusedOfflineRequests=0;
-const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.pdf':'application/pdf'};
+const mime={'.mp3':'audio/mpeg','.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.pdf':'application/pdf'};
 const server=createServer(async(request,response)=>{
   try {
     const pathname=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
@@ -210,6 +211,7 @@ try {
   }));
   // The page and service worker stay alive; destroying origin sockets makes their fetches fail,
   // so the service worker must serve its already cached response.
+  await provaSetRespostes(browser,base);
   networkUnavailable=true;
   await page.goto(base);
   assert.equal(await page.title(),'Anímic Protein · Còdex Viu','Canonical home remains available offline');

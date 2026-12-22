@@ -192,6 +192,10 @@ function panelMarkup(){
     <h2 id="matrixHeading">Mandat humà. Travessa sintètica. Retorn exacte.</h2>
     <p>Aquest espai funciona a l’iPhone i només usa un fixture separat dins la sessió d’aquesta pestanya. No llegeix ni modifica fragments o arranjaments habituals.</p>
     <div class="matrix-warning"><strong>Límit 0.1</strong> · És un assaig browser del mandat i la Retrodansa. No publica, no canonitza i no activa l’adaptador persistent sobre material real.</div>
+    <details id="matrixSetRespostes">
+      <summary style="cursor:pointer;padding:12px 0">Set respostes · Lectura de partitura sense mandat</summary>
+      <ap-set-respostes matrix></ap-set-respostes>
+    </details>
     <form id="matrixMandateForm" class="matrix-grid">
       <label class="matrix-wide">Missió humana
         <textarea name="mission" maxlength="500" required>Comprovar una variació sintètica reversible dins Còdex Creature.</textarea>

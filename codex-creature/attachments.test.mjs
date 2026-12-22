@@ -130,7 +130,7 @@ test('each attachment card exposes a local original-file download action', () =>
   assert.match(html, /accept="[^"]*\.xml/i);
   assert.match(html, /\.nam` i `\.xml` es conserven com a originals; Creature no els interpreta/);
   const scriptSources=[...html.matchAll(/<script[^>]+src="([^"]+)"/gi)].map(match=>match[1]);
-  assert.deepEqual(scriptSources,['./navigator-matrix-iphone.mjs'],'Creature only loads the reviewed local MATRIX module');
+  assert.deepEqual(scriptSources,['./navigator-matrix-iphone.mjs','../set-respostes/instrument.mjs'],'Creature only loads the reviewed local MATRIX and Set respostes modules');
 });
 
 

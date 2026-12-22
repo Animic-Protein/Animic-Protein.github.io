@@ -3,11 +3,28 @@ import {initializeLanguages,language,resetDefaults,setLanguage,t} from './dissen
 
 const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
+const musical=new URLSearchParams(location.search).get('cas')==='set-respostes';
+let caseInfo=null;
+if(musical){
+  caseInfo=await import('../../set-respostes/cas.mjs');
+  await import('../../set-respostes/instrument.mjs');
+  const panel=$('#musicalCase');
+  const aquarium=document.querySelector('.aquarium-scene');
+  if(aquarium)aquarium.hidden=true;
+  panel.innerHTML='<ap-set-respostes cas></ap-set-respostes>';
+  panel.hidden=false;
+  for(const id of ['sourceText','sourceRef']){
+    const field=$('#'+id);
+    field.readOnly=true;
+    field.value=id==='sourceText'?caseInfo.casMusical.source:caseInfo.casMusical.reference;
+    field.lang='ca';
+  }
+}
 const SOURCE_REF_DEFAULT=$('#sourceRef').value;
 
 const requestedActorKind=new URLSearchParams(location.search).get('actorKind')||'human';
 let state=createSession(requestedActorKind);
-initializeLanguages();
+initializeLanguages(caseInfo?.casMusical.copy);
 let privacyStatusKey='privacyStatus';
 const IMPULSE=t('impulseText');
 
@@ -28,7 +45,7 @@ function authorizedLabel(){
 }
 function render(){
   $('#privacyStatus').textContent=t(privacyStatusKey);
-  const source=$('#sourceText').value.trim();
+  const source=caseInfo?.casMusical.source??$('#sourceText').value.trim();
   $('#retainedQuote').textContent=source||t('notSpecified');
   $('#caseStatus').textContent=state.ended?t('caseStopped'):state.decision?t('caseDecided'):t('caseOpen');
   $('#otherRouteWrap').hidden=state.decision!=='reject';
@@ -41,7 +58,7 @@ function render(){
   const decisionText={accept:t('decisionAcceptTrace'),reject:t('decisionRejectTrace'),other:t('decisionOtherTrace'),quiet:t('decisionQuietTrace'),transform:t('decisionTransformTrace'),stop:t('decisionStopTrace')};
   $('#decisionStatus').textContent=state.decision?`${t('chose')} ${decisionText[state.decision]}. ${t('noTransform')}`:t('noDecisionRecorded');
   const rows=[
-    [t('sourceTerm'),source?`${source} — ${$('#sourceRef').value.trim()||t('notSpecified')}`:t('pendingSource')],
+    [t('sourceTerm'),source?`${source} — ${caseInfo?.casMusical.reference||$('#sourceRef').value.trim()||t('notSpecified')}`:t('pendingSource')],
     [t('attentioTerm'),focusLabel()||t('unspecified')],
     [t('impulseTerm'),t('impulseText')],
     [t('frictionTerm'),`${t('supportPrefix')} ${$('#support').value.trim()||t('blank')}${t('objectionPrefix')} ${$('#objection').value.trim()||t('blank')}${t('noVerifiedSources')}`],
@@ -57,7 +74,10 @@ function render(){
 }
 
 function choose(decision){
-  state=recordDecision(state,decision,decision==='other'?$('#otherRoute').value:'');
+  const next=recordDecision(state,decision,decision==='other'?$('#otherRoute').value:'');
+  if(next===state)return;
+  state=next;
+  if(musical&&['stop','quiet','reject'].includes(decision))$('ap-set-respostes').reinicia();
   $$('[data-decision]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.decision===decision)));
   render();
 }
@@ -83,10 +103,11 @@ function trace(){
     localOnly:true,
     canonical:false,
     reversible:true,
-    case:{id:'probatio-libertatis-case-01',validationStatus:'not-validated-empirically-with-a-participant',sessionStatus:state.ended?'stopped':state.decision?'decision-recorded':'not-started'},
-    source:{text:$('#sourceText').value.trim(),reference:$('#sourceRef').value.trim()},
+    case:{id:caseInfo?.casMusical.id??'probatio-libertatis-case-01',validationStatus:'not-validated-empirically-with-a-participant',sessionStatus:state.ended?'stopped':state.decision?'decision-recorded':'not-started'},
+    ...(musical?{navigator:caseInfo.evidencia()}:{}),
+    source:{text:caseInfo?.casMusical.source??$('#sourceText').value.trim(),reference:caseInfo?.casMusical.reference??$('#sourceRef').value.trim()},
     attentio:{choice:focusLabel(),detail:$('#focusOther').value.trim()||null},
-    retentio:{text:$('#sourceText').value.trim()},
+    retentio:{text:caseInfo?.casMusical.source??$('#sourceText').value.trim()},
     frictiones:{authorship:'AI draft; no verified sources attached',support:$('#support').value.trim(),objection:$('#objection').value.trim(),verifiedSources:[],evidenceCheck:{request:$('#evidenceRequest').value.trim()||null,status:$('#evidenceStatus').value,observation:$('#evidenceObservation').value.trim()||null,verification:'human-reported-not-independently-verified'}},
     suggestedImpulse:{author:'AI',text:IMPULSE},
     humanRejection:state.rejected,
@@ -111,7 +132,14 @@ $('#dissolve').addEventListener('click',()=>{
   $('#focusOther').value='';$('#otherRoute').value='';$('#mutationText').value='';$('#evidenceRequest').value='';$('#evidenceObservation').value='';$('#evidenceStatus').value='not-requested';$('#sourceRef').value=SOURCE_REF_DEFAULT;
   resetDefaults();
   $('#uncertainty').value=t('uncertaintyDefault');
-  $('#sourceText').value='La inteligencia artificial empobrece necesariamente la creatividad humana.';
+  $('#sourceText').value=caseInfo?.casMusical.source??'La inteligencia artificial empobrece necesariamente la creatividad humana.';
+  if(musical){
+    $('ap-set-respostes').reinicia();
+    workbench.hidden=true;
+    invitation.hidden=false;
+    $('ap-set-respostes').sessio(false);
+    skipLink.hidden=true;
+  }
   privacyStatusKey='dissolveDone';
   render();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 });
@@ -122,12 +150,17 @@ const declineNote=$('#declineNote');
 const skipLink=$('#skipLink');
 $('#beginSession').addEventListener('click',()=>{
   invitation.hidden=true;
+  if(musical)$('ap-set-respostes').sessio(true);
   workbench.hidden=false;
   skipLink.hidden=false;
   $('#case-title').focus();
 });
 $('#declineSession').addEventListener('click',()=>{
   invitation.hidden=true;
+  if(musical){
+    $('ap-set-respostes').atura();
+    $('#musicalCase').hidden=true;
+  }
   declineNote.hidden=false;
 });
 
