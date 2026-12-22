@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+const types={'/':'text/html','/vivum.css':'text/css','/vivum.mjs':'text/javascript'};
+const server=createServer(async(req,res)=>{try{if(!Object.hasOwn(types,req.url)){res.writeHead(404);res.end();return}const file=req.url==='/'?'index.html':req.url.slice(1);res.setHeader('Content-Type',types[req.url]);res.end(await readFile(new URL(file,import.meta.url)))}catch{res.writeHead(500);res.end()}});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+let browser;
+try{
+ browser=await (process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium).launch();
+ const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
+ const page=await context.newPage();
+ await page.goto('http://127.0.0.1:'+server.address().port);
+ await page.locator('#case option').nth(5).waitFor({state:'attached'});
+ assert.equal(await page.locator('#record').isDisabled(),true);
+ await page.locator('#case').selectOption('SIM-HD210-E');
+ assert.match(await page.locator('#evidence').textContent(),/QUIES.*#7/);
+ await page.locator('#choice').selectOption('request-evidence');
+ await page.locator('#record').click();
+ assert.match(await page.locator('#status').textContent(),/conservada/);
+ await page.reload();
+ await page.locator('#case').selectOption('SIM-HD210-E');
+ assert.equal(await page.locator('#choice').inputValue(),'request-evidence');
+ await context.setOffline(true);
+ await page.locator('#choice').selectOption('reject');
+ await page.locator('#record').click();
+ const pending=page.waitForEvent('download');await page.locator('#export').click();
+ const download=await pending;const trace=JSON.parse(await readFile(await download.path(),'utf8'));
+ assert.equal(trace.history.length,2);assert.equal(trace.history[1].choice,'reject');
+ assert.equal(trace.authorization_granted,false);assert.equal(trace.execution_requested,false);assert.equal(trace.humanDecision,null);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await context.close();
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
