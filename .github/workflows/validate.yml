@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Dependències de proves de navegador
         run: npm ci
+      - name: CONSTITUTIO · custòdia sintètica d’ús únic
+        run: node --test governanca/navigator-custody-sandbox.test.mjs
       - name: Sintaxi JavaScript recursiva
         shell: bash
         run: |
@@ -97,6 +99,8 @@ jobs:
           node-version: 22
       - name: Dependències de proves de navegador
         run: npm ci
+      - name: CONSTITUTIO · custòdia sintètica d’ús únic
+        run: node --test governanca/navigator-custody-sandbox.test.mjs
       - name: Instal·la WebKit i dependències
         run: npx playwright install --with-deps webkit
       - name: Llindar mòbil NAVIGATOR MATRIX · WebKit
