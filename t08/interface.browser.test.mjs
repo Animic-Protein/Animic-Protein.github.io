@@ -38,8 +38,15 @@ try{
   const errors=[];
   const outsideRequests=[];
   page.on('pageerror',error=>errors.push(error.message));
-  page.on('request',request=>{if(!request.url().startsWith('http://127.0.0.1:'))outsideRequests.push(request.url());});
   const base='http://127.0.0.1:'+server.address().port+prefix;
+  // WebKit also reports local blob: downloads. Require the exact test server origin,
+  // including its port, for both navigation and in-memory exports.
+  const origin=new URL(base).origin;
+  const local=url=>new URL(url).origin===origin;
+  assert.ok(local('blob:'+origin+'/synthetic'));
+  assert.ok(!local('blob:https://example.invalid/synthetic'));
+  assert.ok(!local('http://127.0.0.1:1/'));
+  page.on('request',request=>{if(!local(request.url()))outsideRequests.push(request.url())});
   await page.goto(base+'t08/');
   assert.equal(await page.title(),'T08 · Banc d’assaig dels instruments · Còdex Viu');
   assert.equal(await page.locator('h2').count(),3,'Creature, DISSENSUS and NAVIGATOR panels render');
