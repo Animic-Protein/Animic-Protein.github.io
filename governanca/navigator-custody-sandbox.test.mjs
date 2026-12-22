@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { claim } from './navigator-custody-sandbox.mjs';
+const exec = promisify(execFile);
+const fixture = () => ({ mandate: { id: 'synthetic-mandate', status: 'active', expiresAt: new Date(Date.now()+60000).toISOString() }, request: { id: 'synthetic-request', mandateId: 'synthetic-mandate', actionDigest: 'a'.repeat(64) } });
+async function isolated(t) { const dir = await mkdtemp(join(tmpdir(), 'nav-custody-')); t.after(() => rm(dir, {recursive:true, force:true})); return dir; }
+test('one reservation, no automatic execution or replay', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); assert.equal((await claim(dir,m,r)).state,'reserved-not-executed'); assert.equal((await claim(dir,m,r)).accepted,false); });
+test('different request or digest cannot reopen the same mandate', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); await claim(dir,m,r); assert.equal((await claim(dir,m,{...r,id:'another',actionDigest:'b'.repeat(64)})).accepted,false); });
+test('revocation first blocks reservation', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); assert.equal((await claim(dir,m,r,'revoke')).state,'revoked'); assert.equal((await claim(dir,m,r)).accepted,false); });
+test('reservation first cannot be undone by late revocation', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); await claim(dir,m,r); assert.equal((await claim(dir,m,r,'revoke')).accepted,false); assert.equal((await claim(dir,m,r)).accepted,false); });
+test('expired, revoked, and mismatched inputs fail closed', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); for(const [a,b] of [[{...m,expiresAt:'2000-01-01'},r],[{...m,status:'revoked'},r],[m,{...r,mandateId:'other'}]]) assert.equal((await claim(dir,a,b)).accepted,false); assert.deepEqual(await readdir(dir),[]); });
+test('concurrent independent processes: exactly one reservation', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); const url=new URL('./navigator-custody-sandbox.mjs',import.meta.url).href; const code='import {claim} from '+JSON.stringify(url)+'; console.log(JSON.stringify(await claim('+JSON.stringify(dir)+','+JSON.stringify(m)+','+JSON.stringify(r)+')))'; const results=await Promise.all(Array.from({length:8},()=>exec(process.execPath,['--input-type=module','-e',code]))); assert.equal(results.map(x=>JSON.parse(x.stdout)).filter(x=>x.accepted).length,1); });
+test('restore of old creative snapshot cannot restore a consumed mandate', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); const snapshot=JSON.stringify({m,r}); await claim(dir,m,r); const restored=JSON.parse(snapshot); assert.equal((await claim(dir,restored.m,restored.r)).accepted,false); });
+test('incomplete crash marker blocks reuse', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); await writeFile(join(dir,createHash('sha256').update(m.id).digest('hex')+'.claim'),''); assert.equal((await claim(dir,m,r)).accepted,false); });
+test('unavailable custody denies, rather than permitting execution', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); const file=join(dir,'not-directory'); await writeFile(file,'x'); assert.equal((await claim(file,m,r)).reason,'custody-unavailable'); });
+test('expiry during reservation retains the marker', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); const expiry=Date.parse(m.expiresAt); let calls=0; const result=await claim(dir,m,r,'reserve',()=>++calls===1?expiry-1:expiry+1); assert.equal(result.accepted,false); assert.equal((await claim(dir,m,r)).accepted,false); });
+test('concurrent reserve and revoke: only one wins', async t => { const dir=await isolated(t), {mandate:m,request:r}=fixture(); const results=await Promise.all([claim(dir,m,r,'reserve'),claim(dir,m,r,'revoke')]); assert.equal(results.filter(x=>x.accepted).length,1); assert.equal((await claim(dir,m,r)).accepted,false); });
