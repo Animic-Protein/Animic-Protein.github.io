@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {observation,responseDraft,gate} from './identitas.mjs';
+const fixture={scope:'synthetic-staging-only',mandate_id:'SIM-HD210-E',interpretation:'QUIES',suggested_impulse:'observe-only',observed_at:'2026-12-22T03:00:00Z',last_event_seq:7,authorization_granted:false,execution_requested:false,human_decision:null};
+test('valid observation retains evidence',()=>assert.equal(observation(fixture).evidenceSeq,7));
+test('authority injection rejected',()=>{for(const x of [{authorization_granted:true},{execution_requested:true},{human_decision:'fake'},{scope:'production'}])assert.throws(()=>observation({...fixture,...x}))});
+test('response never grants authority',()=>{const r=responseDraft(observation(fixture),'reject');assert.equal(r.authorizationGranted,false);assert.equal(r.executionRequested,false);assert.equal(r.humanDecision,null)});
+test('silence is not a response',()=>assert.throws(()=>responseDraft(observation(fixture),'')));
+test('expired or absent session fails closed',()=>{assert.equal(gate(null,100),'QUIES');assert.equal(gate({verifiedByServer:true,subject:'fixture',scope:'synthetic-staging-only',expiresAt:99},100),'QUIES')});
+test('even valid local session needs server recheck',()=>assert.equal(gate({verifiedByServer:true,subject:'fixture',scope:'synthetic-staging-only',expiresAt:101},100),'SERVER_RECHECK_REQUIRED'));
