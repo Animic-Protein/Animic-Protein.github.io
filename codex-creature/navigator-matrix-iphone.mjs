@@ -219,6 +219,7 @@ function panelMarkup(){
     <div class="matrix-actions">
       <button id="matrixExport" class="warm" type="button" disabled>Exportar rastre JSON</button>
       <button id="matrixDissolve" class="danger" type="button" disabled>Dissoldre el rastre</button>
+      <a class="button secondary" href="../governanca/HD-210/">HD-210 · CLAUSURA canònica (consulta)</a>
       <a class="button secondary" href="./">Sortir de MATRIX</a>
     </div>
   </section>`;

@@ -53,7 +53,7 @@ jobs:
         run: node codex-creature/first-traverse.browser.test.mjs
       - name: INTERFACE VIVUM · Chromium
         run: |
-          node --test experiments/interface-vivum/vivum.test.mjs experiments/interface-vivum/identitas.test.mjs experiments/interface-vivum/staging.test.mjs
+          node --test experiments/interface-vivum/vivum.test.mjs experiments/interface-vivum/identitas.test.mjs experiments/interface-vivum/staging.test.mjs scripts/sw-private-cache.test.mjs
           node experiments/interface-vivum/vivum.browser.test.mjs
       - name: T08 · travessa d’instruments · Chromium
         run: node t08/interface.browser.test.mjs
@@ -135,7 +135,7 @@ jobs:
         env:
           PLAYWRIGHT_BROWSER: webkit
         run: |
-          node --test experiments/interface-vivum/vivum.test.mjs experiments/interface-vivum/identitas.test.mjs experiments/interface-vivum/staging.test.mjs
+          node --test experiments/interface-vivum/vivum.test.mjs experiments/interface-vivum/identitas.test.mjs experiments/interface-vivum/staging.test.mjs scripts/sw-private-cache.test.mjs
           node experiments/interface-vivum/vivum.browser.test.mjs
       - name: T08 · travessa d’instruments · WebKit
         env:
