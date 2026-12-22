@@ -51,6 +51,10 @@ jobs:
           node experiments/dissensus/offline.browser.test.mjs
       - name: Primera travessa funcional de Còdex Creature
         run: node codex-creature/first-traverse.browser.test.mjs
+      - name: INTERFACE VIVUM · Chromium
+        run: |
+          node --test experiments/interface-vivum/vivum.test.mjs
+          node experiments/interface-vivum/vivum.browser.test.mjs
       - name: T08 · travessa d’instruments · Chromium
         run: node t08/interface.browser.test.mjs
       - name: Adaptador de lectura NAVIGATOR · Còdex Creature
@@ -127,6 +131,12 @@ jobs:
           PLAYWRIGHT_BROWSER: webkit
         run: node experiments/dissensus/offline.browser.test.mjs
 
+      - name: INTERFACE VIVUM · WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: |
+          node --test experiments/interface-vivum/vivum.test.mjs
+          node experiments/interface-vivum/vivum.browser.test.mjs
       - name: T08 · travessa d’instruments · WebKit
         env:
           PLAYWRIGHT_BROWSER: webkit
