@@ -101,9 +101,32 @@ export function normalizeDissensusResponse(input = {}) {
   });
 }
 
+/** A voluntary, opaque identifier. Memory only; no generation on construction. */
+export function createOptionalSessionIdentifier() {
+  let sessionId = null;
+  return Object.freeze({
+    create({ explicitHumanRequest = false } = {}) {
+      if (explicitHumanRequest !== true) return null;
+      if (sessionId === null) {
+        if (typeof globalThis.crypto?.randomUUID !== 'function') return null;
+        sessionId = globalThis.crypto.randomUUID();
+      }
+      return sessionId;
+    },
+    current() { return sessionId; },
+    clear() { sessionId = null; },
+    // The checkbox is a separate, per-export caller-reported consent; no link
+    // to a fragment, no identity/authentication claim, no modification of the payload.
+    withExportConsent(payload, { includeSessionId = false } = {}) {
+      if (includeSessionId !== true || sessionId === null) return payload;
+      return { ...payload, sessionIdFormat: 't08-session-id/v1', sessionId };
+    },
+  });
+}
+
 /** Models a caller-reported export request; the flag does not verify a human action. */
 export function exportDissensusResponse(response, { explicitHumanExport = false } = {}) {
-  if (!explicitHumanExport) return null;
+  if (!explicitHumanExport || response?.status === 'unanswered') return null;
   return JSON.stringify(response, null, 2);
 }
 

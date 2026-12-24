@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createLocalAdaptationSession,
+  createOptionalSessionIdentifier,
   evaluateNavigatorFixtureRead,
   exportDissensusResponse,
   normalizeDissensusResponse,
@@ -67,6 +68,7 @@ test('DISSENSUS keeps an unanswered session complete without a follow-up or auto
   assert.equal(response.autoStored, false);
   assert.equal(response.relation, null);
   assert.equal(exportDissensusResponse(response), null);
+  assert.equal(exportDissensusResponse(response, { explicitHumanExport: true }), null);
 });
 
 test('DISSENSUS permits disagreement without a reason and keeps quiet distinct', () => {
@@ -108,4 +110,36 @@ test('NAVIGATOR denies unverified caller markers, stale/revoked mandates, suppli
 test('NAVIGATOR denies any operation beyond a fixture read and any other zone', async () => {
   assert.equal((await evaluateNavigatorFixtureRead(await navigatorCase({ request: { operation: 'pull-request.merge' } }))).reason, 'prototype-is-read-only');
   assert.equal((await evaluateNavigatorFixtureRead(await navigatorCase({ mandate: { zone: 'github:Animic-Protein/Animic-Protein.github.io' } }))).status, 'denied');
+});
+
+test('session ID is absent by default; generation and inclusion are distinct voluntary actions', () => {
+  const session = createOptionalSessionIdentifier();
+  const response = normalizeDissensusResponse({ relation: 'disagree', action: 'quiet' });
+  assert.equal(session.current(), null);
+  assert.equal(session.create(), null);
+  assert.equal(session.withExportConsent(response, { includeSessionId: true }), response);
+  const id = session.create({ explicitHumanRequest: true });
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.equal(session.create({ explicitHumanRequest: true }), id);
+  assert.equal(session.withExportConsent(response), response);
+  assert.equal(JSON.stringify(response), JSON.stringify(session.withExportConsent(response, { includeSessionId: false })));
+  const tagged = session.withExportConsent(response, { includeSessionId: true });
+  assert.deepEqual(tagged, { ...response, sessionIdFormat: 't08-session-id/v1', sessionId: id });
+  assert.equal(Object.hasOwn(response, 'sessionId'), false);
+  assert.equal(Object.hasOwn(tagged, 'relatedFragmentDigest'), false);
+  assert.equal(createOptionalSessionIdentifier().current(), null);
+  session.clear();
+  assert.equal(session.current(), null);
+  assert.equal(session.withExportConsent(response, { includeSessionId: true }), response);
+  assert.notEqual(session.create({ explicitHumanRequest: true }), id);
+});
+
+test('quiet and stop remain voluntarily exportable, without follow-ups or storage', () => {
+  for (const [action, status] of [['quiet', 'quiet'], ['stop', 'stopped']]) {
+    const response = normalizeDissensusResponse({ action });
+    assert.equal(response.status, status);
+    assert.equal(response.followUps, 0);
+    assert.equal(response.autoStored, false);
+    assert.deepEqual(JSON.parse(exportDissensusResponse(response, { explicitHumanExport: true })), response);
+  }
 });

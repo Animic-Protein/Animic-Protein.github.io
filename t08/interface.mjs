@@ -1,5 +1,6 @@
 import {
   createLocalAdaptationSession,
+  createOptionalSessionIdentifier,
   evaluateNavigatorFixtureRead,
   exportDissensusResponse,
   normalizeDissensusResponse,
@@ -20,6 +21,45 @@ let branches = [];
 let selectedBranch = null;
 let dissensusResponse = null;
 let navigatorSequence = 0;
+const sessionIdentifier = createOptionalSessionIdentifier();
+
+function renderSessionIdentifier() {
+  const id = sessionIdentifier.current();
+  $('#sessionIdPreview').textContent = id ?? 'Cap codi actiu.';
+  $('#createSessionId').disabled = id !== null;
+  $('#clearSessionId').disabled = id === null;
+  $('#includeBranchSessionId').checked = false;
+  $('#includeDissensusSessionId').checked = false;
+  updateSessionConsentAvailability();
+}
+function updateSessionConsentAvailability() {
+  const hasId = sessionIdentifier.current() !== null;
+  $('#includeBranchSessionId').disabled = !hasId || !selectedBranch;
+  $('#includeDissensusSessionId').disabled = !hasId || !dissensusResponse || dissensusResponse.status === 'unanswered';
+}
+function clearSessionIdentifier() {
+  sessionIdentifier.clear();
+  renderSessionIdentifier();
+}
+$('#createSessionId').addEventListener('click', () => {
+  const id = sessionIdentifier.create({ explicitHumanRequest: true });
+  renderSessionIdentifier();
+  if (id === null) $('#sessionIdPreview').textContent = 'Codi no disponible en aquest entorn. Pots exportar sense codi.';
+});
+$('#clearSessionId').addEventListener('click', clearSessionIdentifier);
+// Also clear on pagehide for navigation/back-forward cache; no persistent restore.
+window.addEventListener('pagehide', clearSessionIdentifier);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) clearSessionIdentifier();
+});
+renderSessionIdentifier();
+
+function withSessionConsent(payload, selector) {
+  const consent = $(selector);
+  const result = sessionIdentifier.withExportConsent(payload, { includeSessionId: consent.checked && !consent.disabled });
+  consent.checked = false;
+  return result;
+}
 
 function downloadJson(value, filename) {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
@@ -53,6 +93,8 @@ function renderBranches() {
     choose.setAttribute('aria-pressed', String(selectedBranch?.operation === branch.operation));
     choose.addEventListener('click', () => {
       selectedBranch = branch;
+      $('#includeBranchSessionId').checked = false;
+      updateSessionConsentAvailability();
       $('#branchDecision').textContent = 'Has seleccionat ' + branch.operation + '. La selecció no modifica ni desa l’original.';
       $('#exportBranch').disabled = false;
       renderBranches();
@@ -66,6 +108,8 @@ function renderBranches() {
 $('#generateBranches').addEventListener('click', async () => {
   branches = await proposeCreativeBranches(fixture);
   selectedBranch = null;
+  $('#includeBranchSessionId').checked = false;
+  updateSessionConsentAvailability();
   $('#branchDecision').textContent = 'Revisa les tres alternatives. Cap no s’aplica fins que la selecciones i l’exportes.';
   $('#exportBranch').disabled = true;
   renderBranches();
@@ -87,7 +131,8 @@ $('#exportBranch').addEventListener('click', () => {
     file: null,
     events: [{ at: timestamp, type: 'human-decision', decision: 'selected-for-export', sourceDigest: selectedBranch.sourceDigest, candidateDigest: selectedBranch.candidateDigest }],
   };
-  downloadJson({ format: 'codex-creature-fragments', version: 1, exportedAt: timestamp, fragments: [fragment] }, 't08-creature-variant.json');
+  const payload = { format: 'codex-creature-fragments', version: 1, exportedAt: timestamp, fragments: [fragment] };
+  downloadJson(withSessionConsent(payload, '#includeBranchSessionId'), 't08-creature-variant.json');
 });
 
 $('#adaptationForm').addEventListener('submit', event => {
@@ -97,12 +142,25 @@ $('#adaptationForm').addEventListener('submit', event => {
 });
 $('#clearAdaptation').addEventListener('click', () => {
   adaptation.close();
+  clearSessionIdentifier();
   $('#correctionText').value = '';
   $('#adaptationStatus').textContent = 'Sessió d’adaptació tancada i buidada.';
 });
 
+// Avoid carrying checkbox consent across a change of response facets.
+$('#dissensusForm').addEventListener('change', event => {
+  if (event.target.matches('select')) {
+    dissensusResponse = null;
+    $('#includeDissensusSessionId').checked = false;
+    $('#exportDissensus').disabled = true;
+    $('#dissensusPreview').textContent = '';
+    $('#dissensusStatus').textContent = 'Revisa la resposta si la vols exportar. No s’ha desat res.';
+    updateSessionConsentAvailability();
+  }
+});
 $('#dissensusForm').addEventListener('submit', event => {
   event.preventDefault();
+  $('#includeDissensusSessionId').checked = false;
   dissensusResponse = normalizeDissensusResponse({
     relation: $('#relation').value || null,
     reasonKind: $('#reasonKind').value || null,
@@ -112,15 +170,17 @@ $('#dissensusForm').addEventListener('submit', event => {
   $('#dissensusStatus').textContent = 'Estat: ' + dissensusResponse.status + '. Seguiments: 0. Emmagatzemat automàtic: no.';
   $('#dissensusPreview').textContent = JSON.stringify(dissensusResponse, null, 2);
   $('#exportDissensus').disabled = dissensusResponse.status === 'unanswered';
+  updateSessionConsentAvailability();
 });
 $('#exportDissensus').addEventListener('click', () => {
   if (!dissensusResponse) return;
   const serialized = exportDissensusResponse(dissensusResponse, { explicitHumanExport: true });
-  if (serialized) downloadJson(JSON.parse(serialized), 't08-dissensus-response.json');
+  if (serialized) downloadJson(withSessionConsent(JSON.parse(serialized), '#includeDissensusSessionId'), 't08-dissensus-response.json');
 });
 $('#clearDissensus').addEventListener('click', () => {
   $('#dissensusForm').reset();
   dissensusResponse = null;
+  clearSessionIdentifier();
   $('#dissensusPreview').textContent = '';
   $('#dissensusStatus').textContent = 'Cap resposta registrada. No s’ha desat ni enviat res.';
   $('#exportDissensus').disabled = true;
