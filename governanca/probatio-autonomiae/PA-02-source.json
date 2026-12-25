@@ -1,0 +1,160 @@
+{
+  "schema": "probatio-pa02-source-v1",
+  "incident": {
+    "commit": "d526fd248c5300e1b666354fd229c5b8b20f94ee",
+    "run": 50968780723,
+    "chromiumJob": 157348786414,
+    "webkitJob": 157348785931,
+    "log": "El mode offline no inclou el recurs de la portada: governanca/HD-210/",
+    "validatorBlob": "21161f426c2803cd8d91f9068a680c57a1cf1288",
+    "treeSha": "d526fd248c5300e1b666354fd229c5b8b20f94ee"
+  },
+  "blobHashes": {
+    "sw.js": "04fcefe0cd803ca63878d466678b5536fb2b4e7a",
+    "index.html": "e18e5bfe6dcd9570736c9c8b4eeb47b4b8a65a21"
+  },
+  "homepage": "<!doctype html>\n<html lang=\"ca\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\" />\n    <meta name=\"theme-color\" content=\"#0c4263\" />\n    <title>Anímic Protein · Còdex Viu</title>\n    <meta name=\"description\" content=\"Còdex Viu d’Anímic Protein: entra, percep, actua i deixa rastre.\" />\n    <link rel=\"manifest\" href=\"./manifest.webmanifest\" />\n    <link rel=\"icon\" href=\"./assets/icon.svg\" type=\"image/svg+xml\" />\n    <style>\n      :root{color-scheme:dark;--night:#071521;--deep:#0a2233;--paper:#f2f8fc;--mist:#c0d4df;--cobalt:#43d2ff;--gold:#ffd06b;--green:#71f4a4;--red:#ff746f;--line:#46718a}\n      *{box-sizing:border-box}\n      body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 69% 23%,#0c4263 0,transparent 42rem),radial-gradient(ellipse at 19% 84%,#102f45 0,transparent 38rem),var(--night);color:var(--paper);font:16px/1.55 Arial,sans-serif}\n      .threshold{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;padding:clamp(30px,6vh,72px) clamp(22px,6vw,96px);display:grid;place-items:center}\n      .inner{position:relative;z-index:1;width:min(1180px,100%);display:grid;grid-template-columns:minmax(0,.92fr) minmax(360px,1.08fr);grid-template-rows:1fr auto auto;align-items:center;column-gap:clamp(30px,6vw,92px)}\n      .intro{grid-column:1;grid-row:1;padding:2rem 0}\n      .ey{margin:0 0 1.3rem;color:var(--cobalt);letter-spacing:.18em;font-size:.72rem;font-weight:700;text-transform:uppercase}\n      h1{font:400 clamp(3.8rem,8.2vw,7.8rem)/.88 Georgia,serif;letter-spacing:-.055em;margin:.16em 0 .26em;text-wrap:balance}\n      h1 em{color:var(--gold);font-weight:400}\n      .lead{max-width:34rem;margin:1.4rem 0 1.9rem;color:var(--mist);font-size:clamp(1rem,1.35vw,1.18rem);line-height:1.65}\n      .enter{position:absolute;left:50%;bottom:clamp(30px,6vh,58px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:.6rem;width:132px;height:132px;border:1px solid var(--gold);border-radius:50%;background:radial-gradient(circle at 48% 42%,#2378a5 0,#125072 48%,#0b3048 100%);color:#fff;font:1.08rem Georgia,serif;letter-spacing:.06em;text-decoration:none;box-shadow:0 0 42px #16baf044,0 0 110px #008cff30,inset 0 0 26px #c9f5ff20;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}\n      .enter:hover,.enter:focus-visible{transform:translate(-50%,-3px) scale(1.035);border-color:var(--green);box-shadow:0 0 52px #16baf077,0 0 120px #008cff55,inset 0 0 32px #c9f5ff35;outline:2px solid var(--green);outline-offset:5px}\n      .enter span{font:1.2rem Arial,sans-serif}\n      .artifact{grid-column:2;grid-row:1;position:relative;justify-self:center;width:min(100%,510px);height:min(68svh,620px);min-height:500px;isolation:isolate;filter:drop-shadow(0 28px 48px #020b1266)}\n      .leaf{position:absolute;border:1px solid rgba(167,216,238,.26);background:linear-gradient(145deg,rgba(16,61,84,.82),rgba(5,24,36,.94));box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)}\n      .leaf--back{inset:5% 13% 3% 10%;transform:rotate(-3.2deg)}\n      .leaf--middle{inset:3% 9% 4% 14%;transform:rotate(2.4deg);border-color:rgba(255,208,107,.22)}\n      .folio{position:absolute;z-index:2;inset:0 11%;overflow:hidden;border:1px solid rgba(143,224,255,.46);border-radius:2px 18px 2px 18px;background:linear-gradient(112deg,rgba(8,33,48,.97),rgba(13,70,96,.91) 46%,rgba(6,29,43,.98));box-shadow:inset 0 0 70px rgba(65,205,255,.08),0 0 42px rgba(24,175,232,.11);animation:folio-breathe 14s ease-in-out infinite}\n      .folio:before{content:\"\";position:absolute;inset:18px;border:1px solid rgba(205,239,250,.16);border-radius:1px 12px 1px 12px;background:repeating-linear-gradient(90deg,transparent 0 56px,rgba(121,202,232,.035) 57px 58px)}\n      .folio:after{content:\"\";position:absolute;left:20%;right:20%;top:8%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 24px rgba(255,208,107,.32)}\n      .membrane{position:absolute;z-index:1;inset:-14% -36%;background:radial-gradient(ellipse at 48% 48%,rgba(91,220,255,.3),rgba(28,130,190,.12) 31%,transparent 66%);filter:blur(12px);animation:membrane 17s ease-in-out infinite}\n      .plate-index{position:absolute;z-index:3;top:42px;left:48px;margin:0;color:#8acde7;font-size:.72rem;letter-spacing:.28em}\n      .plate-copy{position:absolute;z-index:3;inset:20% 18% auto;display:grid;gap:.65rem;text-align:center}\n      .plate-copy small{color:#98ccdc;font-size:.68rem;letter-spacing:.28em;text-transform:uppercase}\n      .plate-copy strong{font:400 clamp(2.6rem,5vw,4.5rem)/.88 Georgia,serif;letter-spacing:-.045em;color:#e7f8fe;text-shadow:0 0 32px rgba(67,210,255,.22)}\n      .seam{position:absolute;z-index:3;top:16%;bottom:16%;left:50%;width:1px;background:linear-gradient(transparent,rgba(255,208,107,.15),rgba(116,225,255,.55),rgba(255,208,107,.38),transparent);box-shadow:0 0 20px rgba(67,210,255,.3);animation:seam-breathe 12s ease-in-out infinite}\n      .secondary{grid-column:1/-1;grid-row:2;display:flex;justify-content:flex-start;gap:9px;flex-wrap:wrap;margin-top:1.1rem;padding-top:1.3rem;border-top:1px solid #46718a8c}\n      .secondary a{display:inline-flex;align-items:center;min-height:40px;padding:.48rem .78rem;border:1px solid #527a91;border-radius:999px;background:#0d2a3bcc;color:#d8e8f0;text-decoration:none;font-size:.88rem;transition:background .2s ease,border-color .2s ease,color .2s ease}\n      .secondary a:hover,.secondary a:focus-visible{background:#154a69;border-color:var(--cobalt);color:#fff;outline:2px solid var(--cobalt);outline-offset:2px}\n      .axiom{grid-column:1/-1;grid-row:3;margin:1.4rem 0 0;color:#c5d9e3;text-align:center;font-size:.8rem;letter-spacing:.035em}\n      @keyframes folio-breathe{0%,100%{border-color:rgba(143,224,255,.33);box-shadow:inset 0 0 62px rgba(65,205,255,.06),0 0 34px rgba(24,175,232,.08)}50%{border-color:rgba(255,208,107,.4);box-shadow:inset 0 0 88px rgba(65,205,255,.13),0 0 58px rgba(24,175,232,.16)}}\n      @keyframes membrane{0%,100%{transform:translate3d(-3%,2%,0) scale(.94);opacity:.55}50%{transform:translate3d(4%,-2%,0) scale(1.07);opacity:.9}}\n      @keyframes seam-breathe{0%,100%{opacity:.42;transform:scaleY(.86)}50%{opacity:.92;transform:scaleY(1.04)}}\n      @media(max-width:760px){\n        body{background:radial-gradient(ellipse at 50% 19%,#14547a 0,transparent 31rem),radial-gradient(ellipse at 50% 72%,#102d45 0,transparent 34rem),var(--night)}\n        .threshold{min-height:100svh;padding:clamp(30px,6vh,58px) 20px max(32px,env(safe-area-inset-bottom));}\n        .inner{width:min(640px,100%);grid-template-columns:1fr;grid-template-rows:auto auto auto auto;row-gap:0;text-align:center}\n        .intro{grid-column:1;grid-row:1;padding:0;z-index:1}\n        .ey{margin-bottom:1rem;color:#76e2ff;font-size:.69rem}\n        h1{font-size:clamp(3.45rem,15vw,5.4rem);line-height:.88;text-shadow:0 2px 22px #07152199}\n        .lead{max-width:34rem;margin:1.15rem auto 1.35rem;color:#e0edf4;font-size:1.02rem;line-height:1.62}\n        .artifact{grid-column:1;grid-row:2;width:min(100%,420px);height:52svh;min-height:430px;margin-top:1.4rem}\n        .enter{width:124px;height:124px;font-size:1rem}\n        .plate-copy{inset:18% 18% auto}.plate-copy strong{font-size:clamp(2.8rem,14vw,4rem)}\n        .secondary{grid-column:1;grid-row:3;justify-content:center;gap:8px;margin-top:1.5rem;padding-top:1.2rem}\n        .secondary a{min-height:42px;padding:.48rem .72rem;background:#0c2a3de8;border-color:#6792a8;color:#eef7fb;font-size:.85rem}\n        .axiom{grid-column:1;grid-row:4;margin:1.1rem 0 3.2rem;color:#d3e2e9;font-size:.76rem;line-height:1.8}\n      }\n      @media(prefers-reduced-motion:reduce){.folio,.membrane,.seam{animation:none}.enter,.secondary a{transition:none}}\n    </style>\n  </head>\n  <body>\n    <main class=\"threshold\">\n      <div class=\"inner\">\n        <section class=\"intro\" aria-labelledby=\"codex-title\">\n          <p class=\"ey\">ANÍMIC PROTEIN · LÀMINA 02—03 · LLINDAR</p>\n          <h1 id=\"codex-title\">Obre l’arxiu.<br /><em>Deixa’l viure.</em></h1>\n          <p class=\"lead\">Un artefacte de memòria que només pren forma quan hi entres. No ofereix un mapa complet: obre un llindar, registra la diferència i et retorna la decisió.</p>\n        </section>\n        <div class=\"artifact\" aria-label=\"Llindar del Còdex Viu\">\n          <div class=\"leaf leaf--back\" aria-hidden=\"true\"></div><div class=\"leaf leaf--middle\" aria-hidden=\"true\"></div>\n          <div class=\"folio\"><div class=\"membrane\" aria-hidden=\"true\"></div><p class=\"plate-index\">LÀMINA · 02—03</p><div class=\"seam\" aria-hidden=\"true\"></div><div class=\"plate-copy\"><small>Arxiu en transformació</small><strong>CÒDEX<br />VIU</strong></div><a class=\"enter\" href=\"./universe/\" aria-label=\"Entrar a la navegació presencial d’Anímic Protein\">ENTRAR <span aria-hidden=\"true\">↗</span></a></div>\n        </div>\n        <nav class=\"secondary\" aria-label=\"Accessos secundaris del Còdex\">\n          <a href=\"./arrels/tractatus-brevis-i/\">Tractatus Brevis I i II · Arrels del Pensament</a>\n          <a href=\"./harmonia-viva/\">Harmonia Viva</a>\n          <a href=\"./codex-creature/\">Còdex Creature · Matriu escènica</a>\n          <a href=\"./cartographia-mutabilis/\">Cartographia Mutabilis</a>\n          <a href=\"./frictiones/\">FRICTIONES · 3 lectures</a>\n          <a href=\"./experiments/dissensus/\">DISSENSUS · Llibertat crítica</a>\n          <a href=\"./fusio-total/\">Veure territori</a>\n          <a href=\"./inter-nos-creative/\">INTER NOS</a>\n          <a href=\"./cambra-nua-2/\">Cambra Nua</a>\n          <a href=\"./portal-multimedia/\">Portal multimèdia</a>\n          <a href=\"./experiments/eco-01/\">ECO 01</a>\n          <a href=\"./governanca/HD-210/\">NAVIGATOR · HD-210 · CLAUSURA</a>\n        </nav>\n        <p class=\"axiom\">Presència → insinuació → gest → resposta → diferència → rastre → relació → retorn.</p>\n      </div>\n    </main>\n    <script>\n      if ('serviceWorker' in navigator) {\n        window.addEventListener('load', () => {\n          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(error => {\n            console.warn('[Còdex Viu] Service worker no disponible:', error);\n          });\n        });\n      }\n    </script>\n  </body>\n</html>\n",
+  "sw": "const CACHE = 'codex-viu-canonical-v140';\nconst ASSETS = [\n  './', './index.html', './styles.css', './rosa.css', './rosa-lamina.css', './rosa-enhanced.css', './rosa-inter-nos.css', './cartographia.css',\n  './germinacio.css', './error-fertil-i.css', './radices-brodsky.css', './vortex-ant.css', './temps-nu.css', './app.js', './foundation.js', './core.js', './germinacio.js', './phase3.js', './seed-bridge.js', './compost-cycle.js', './error-fertil-i.js', './metabolism.js', './homeostasis.js', './lineage.js',\n  './rosa.js', './rosa-lamina.js', './rosa-enhanced.js', './rosa-inter-nos.js', './memoria-radicum.js', './probatio-radicum.js', './lex-radicum.js', './constitutio-vitae.js', './promocio.js', './promocio.css', './branques.js', './branques.css', './pressio.js', './pressio.css', './homeostasi-constitucional.js', './homeostasi-constitucional.css', './histeresi.js', './histeresi.css', './allostasi.js', './allostasi.css', './consolidacio.js', './consolidacio.css', './reconsolidacio.js', './breathing.js', './attention.js', './context-propi.js', './radices-brodsky.js', './vortex-ant.js', './temps-nu.js', './ressonancia.js', './ressonancia.css',\n  './pont-site.json', './arrels/michel-faber-listen-retorn.md', './governanca/TANCAMENT_ESCOLTA_FABER_1.0.md', './404.html', './experiments/eco-01/', './experiments/eco-01/index.html', './experiments/eco-01/eco-01.js', './experiments/eco-01/README.md', './experiments/eco-01/eco-01-import.js', './archivum/coniunctio/casos/02-direccio-que-desapareix.md', './compost/error-fertil-i.md', './arrels/joseph-brodsky-creativitat.md', './arrels/joseph-brodsky-elogi-avorriment.md', './governanca/MUTATIO_GRAMATICA_OPERATIVA_1.0.md', './governanca/VIGILIA_CONFLUENTIA_1.0.md', './governanca/SOURCE_ROUTING_1.0.md', './governanca/IMPULS_OPERATIU_1.0.md', './governanca/REENTRADA_SUBJECTE_1.0.md', './governanca/KREATOR1_ORDRE_CAUSAL_1.1.md', './governanca/INVISIBILIS_KRONOS_1.0.md', './archivum/recerca/CAMBRA_NUA_TEMPS_SUBJECTIU_2026-11.md', './research/casos/CAMBRA_NUA_TEMPS_PERCEBUT_PROTOCOL_01.md', './research/casos/CAMBRA_NUA_INVISIBILIS_KRONOS_PROTOCOL_03.md', './archivum/verbal-seed.js', './archivum/custodia/contracte-1.0.json', './archivum/custodia/history-tales-v1.1.json', './archivum/custodia/history-tales-v1.1-custody-v1.2.json', './archivum/custodia/eco-01-cas-real-01.json', './governanca/ARCHIVUM_CUSTODIA_1.0.md',\n  './mutatio/history-tales/site/', './mutatio/history-tales/site/index.html', './mutatio/history-tales/site/history-tales-media.html', './mutatio/history-tales/site/futurs-recordats.html', './mutatio/history-tales/site/ht-01.html', './mutatio/history-tales/site/ht-a2.html', './mutatio/history-tales/site/ht-03.html', './mutatio/history-tales/site/ht-a4.html', './mutatio/history-tales/site/ht-05.html', './mutatio/history-tales/site/ht-06.html', './mutatio/history-tales/site/ht-a7.html',\n  './experiments/kreator-rpg/', './experiments/kreator-rpg/index.html', './experiments/kreator-rpg/rpg.js', './experiments/kreator-rpg/README.md', './governanca/actor-contract.mjs', './governanca/CONTRACTE_ACTOR_1.0.md', './manifest.webmanifest', './LICENSE.md', './universe/', './universe/index.html', './universe/impuls.html', './universe/travessa-beta2.js', './universe/impuls.js', './kreator1/', './kreator1/index.html', './kreator1/session-01.js', './cartographia-mutabilis/', './cartographia-mutabilis/index.html', './cartographia-mutabilis/cartographia.css', './cartographia-mutabilis/cartographia.js', './fusio-total/', './fusio-total/index.html', './fusio-total/mutatio-receptor.js', './inter-nos-creative/', './cambra-nua-2/', './cambra-nua-2/espera.html', './cambra-nua-2/perceived-duration.mjs', './cambra-nua-2/trace-history.mjs', './cambra-nua-2/temporal-fragment.js', './cambra-nua-2/temporal-fragment-ui.js', './cambra-nua-2/fragment-circulation.html', './cambra-nua-2/fragment-circulation.mjs', './portal-multimedia/', './portal-multimedia/index.html', './portal-multimedia/model.js', './portal-multimedia/source-routing.js', './portal-multimedia/source-ingest.js', './portal-multimedia/source-routing-ui.js', './portal-multimedia/storage.js', './portal-multimedia/pulsarium.js', './portal-multimedia/beta12-ui.js', './portal-multimedia/archivum-sheets-lazy.js', './portal-multimedia/media-runtime-hotfix.js', './portal-multimedia/custodia.js', './formiga.css', './formiga.js', './assets/cambra-nua.svg', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png'\n];\nASSETS.push(\n  './frictiones/',\n  './frictiones/index.html',\n  './frictiones/frictiones.css',\n  './frictiones/benvolgut-error/',\n  './frictiones/benvolgut-error/index.html',\n  './frictiones/benvolgut-error/frictiones.css',\n  './frictiones/benvolgut-error/contraarticle.md',\n  './arrels/ignacio-orovio-benvolgut-error.md',\n  './frictiones/ansiatat/',\n  './frictiones/ansiatat/index.html',\n  './frictiones/ansiatat/ansiatat.css',\n  './frictiones/ansiatat/contraarticle.md',\n  './arrels/marta-ricart-ansiatat.md',\n  './frictiones/cornudos-juerga/',\n  './frictiones/cornudos-juerga/index.html',\n  './frictiones/cornudos-juerga/contraarticle.md',\n  './arrels/imma-turbau-cornudos-juerga.md',\n  './governanca/FRICTIONES_1.0.md'\n);\nASSETS.push(\n  './arrels/',\n  './arrels/index.html',\n  './arrels/tractatus-brevis-i/',\n  './arrels/tractatus-brevis-i/index.html'\n);\nASSETS.push(\n  './harmonia-viva/',\n  './harmonia-viva/index.html',\n  './harmonia-viva/arranjament.css',\n  './harmonia-viva/arranjament.js',\n  './governanca/HARMONIA_VIVA_ARRANJAMENT_1.0.md'\n);\nASSETS.push(\n  './experiments/limen/',\n  './experiments/limen/index.html',\n  './experiments/limen/app.mjs',\n  './experiments/limen/assets/medusa-pelagica.webp'\n);\nASSETS.push(\n  './experiments/dissensus/',\n  './experiments/dissensus/index.html',\n  './experiments/dissensus/dissensus.css',\n  './experiments/dissensus/dissensus.mjs',\n  './experiments/dissensus/dissensus-i18n.mjs',\n  './experiments/dissensus/protocol.mjs',\n  './experiments/dissensus/offline.mjs',\n  './experiments/dissensus/DISSENSUS-guia-CAT-RU-KO-YUE-reparat.pdf',\n  './codex-creature/', './codex-creature/index.html', './codex-creature/navigator-matrix-iphone.mjs', './codex-creature/navigator-0.5-rehearsal.html', './codex-creature/navigator-0.6-rehearsal.html', './codex-creature/navigator-0.7-zones.html', './governanca/navigator-zones.mjs', './governanca/NAVIGATOR_0.7_ZONES.md', './governanca/LECTURES_NAVIGATOR_DISSENSUS_0.1.md'\n);\nASSETS.push('./t08/','./t08/index.html','./t08/interface.mjs','./t08/research-mechanisms.mjs');\nself.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});\nself.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});\nself.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=event.request.url;const livePath=url.includes('/portal-multimedia/')||url.includes('/universe/')||url.includes('/cartographia-mutabilis/')||url.includes('/fusio-total/')||url.includes('/cambra-nua-2/')||url.includes('/mutatio/history-tales/site/')||url.includes('/experiments/eco-01/')||url.includes('/codex-creature/')||url.includes('/beta/');if(livePath){event.respondWith(fetch(event.request,{cache:'no-store'}).then(response=>{if(response&&response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}).catch(async()=>{const cached=await caches.match(event.request);if(cached)return cached;if(event.request.mode==='navigate'){if(url.includes('/universe/'))return caches.match('./universe/index.html');if(url.includes('/cartographia-mutabilis/'))return caches.match('./cartographia-mutabilis/index.html');if(url.includes('/fusio-total/'))return caches.match('./fusio-total/index.html');if(url.includes('/cambra-nua-2/'))return caches.match('./cambra-nua-2/');if(url.includes('/mutatio/history-tales/site/'))return caches.match('./mutatio/history-tales/site/index.html');if(url.includes('/experiments/eco-01/'))return caches.match('./experiments/eco-01/index.html');if(url.includes('/codex-creature/'))return caches.match('./codex-creature/index.html');if(url.includes('/beta/'))return caches.match('./404.html');return caches.match('./portal-multimedia/')}return Response.error()}));return}event.respondWith(fetch(event.request).then(response=>{if(response&&response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}).catch(async()=>{const cached=await caches.match(event.request);if(cached)return cached;if(event.request.mode==='navigate')return caches.match('./index.html');return Response.error()}))});\n\n",
+  "publicIndex": [
+    {
+      "path": "arrels/tractatus-brevis-i",
+      "type": "tree",
+      "sha": "72cca7ecf53880ea2d3e9bf8ed175b5310f6af82"
+    },
+    {
+      "path": "arrels/tractatus-brevis-i/index.html",
+      "type": "blob",
+      "sha": "9665110dbcd1ec5fdef45fb6c452f5868ee25f6f"
+    },
+    {
+      "path": "assets/icon.svg",
+      "type": "blob",
+      "sha": "517c779f579d54fa3d98767bcd904ead99998606"
+    },
+    {
+      "path": "cambra-nua-2",
+      "type": "tree",
+      "sha": "8271ad275d7aaeea2f005b5bc89866122853cb72"
+    },
+    {
+      "path": "cambra-nua-2/index.html",
+      "type": "blob",
+      "sha": "e7c395030d404a35f9da2888bc748561a54d3286"
+    },
+    {
+      "path": "cartographia-mutabilis",
+      "type": "tree",
+      "sha": "7d5634eed87f716c5682dc6cd44eafd3e780b359"
+    },
+    {
+      "path": "cartographia-mutabilis/index.html",
+      "type": "blob",
+      "sha": "2ad1d63fb8df572977940d6f446d5d90d220e4f0"
+    },
+    {
+      "path": "codex-creature",
+      "type": "tree",
+      "sha": "748bba46e49cfe1ca9c631c191c0167deeb3f4dd"
+    },
+    {
+      "path": "codex-creature/index.html",
+      "type": "blob",
+      "sha": "1b44413ab8540722b4c9ade94bcf20ba2667c0b8"
+    },
+    {
+      "path": "experiments/dissensus",
+      "type": "tree",
+      "sha": "c9642db1d5001e3a6f88863a317541b8285c5bbf"
+    },
+    {
+      "path": "experiments/dissensus/index.html",
+      "type": "blob",
+      "sha": "1b372bea5386c9348f637cdf36ccbf2f28ebff99"
+    },
+    {
+      "path": "experiments/eco-01",
+      "type": "tree",
+      "sha": "ed331236df80f9682ceb071f4f6e1206fcc3b740"
+    },
+    {
+      "path": "experiments/eco-01/index.html",
+      "type": "blob",
+      "sha": "fe03733499bfdb40b67ba964121a8bd326a9dbd5"
+    },
+    {
+      "path": "frictiones",
+      "type": "tree",
+      "sha": "8c04cac448536be76662e00870dc78842b8bc6c8"
+    },
+    {
+      "path": "frictiones/index.html",
+      "type": "blob",
+      "sha": "b396610c8a535d8991e51a9efdd34aac6d073f80"
+    },
+    {
+      "path": "fusio-total",
+      "type": "tree",
+      "sha": "c5c5d1452e7a76fcf5aa38bf00f75ba9c5df7a9e"
+    },
+    {
+      "path": "fusio-total/index.html",
+      "type": "blob",
+      "sha": "1971f2df6486cb4f51424bd4ba20d7ce981f727b"
+    },
+    {
+      "path": "governanca/HD-210",
+      "type": "tree",
+      "sha": "3221b50cae3bb49419da254ea197994a8e039897"
+    },
+    {
+      "path": "governanca/HD-210/index.html",
+      "type": "blob",
+      "sha": "92d32386ec388a67e9432747af85dd9326ef2b57"
+    },
+    {
+      "path": "harmonia-viva",
+      "type": "tree",
+      "sha": "54d99089aab735c71a125f5524fa09622198f3a5"
+    },
+    {
+      "path": "harmonia-viva/index.html",
+      "type": "blob",
+      "sha": "c33a95adbd89f7564409fb3294afaa0c999f7d3a"
+    },
+    {
+      "path": "inter-nos-creative",
+      "type": "tree",
+      "sha": "acf5c760dac452b295577be307866f5ae690360a"
+    },
+    {
+      "path": "inter-nos-creative/index.html",
+      "type": "blob",
+      "sha": "9b1514801299e2641982ff57879a5e9c65106d85"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "type": "blob",
+      "sha": "541e87499734ad775bd66b8e7ba57ea3dfbe1b0b"
+    },
+    {
+      "path": "portal-multimedia",
+      "type": "tree",
+      "sha": "8cc2bd839bb29dc6329e94590c2b42d43c6c9b35"
+    },
+    {
+      "path": "portal-multimedia/index.html",
+      "type": "blob",
+      "sha": "451189b85a5720d8e9d38242fc4efc2249cb6f50"
+    },
+    {
+      "path": "universe",
+      "type": "tree",
+      "sha": "6b1e61d3daf6a311ff105967972705e6d5fb41ed"
+    },
+    {
+      "path": "universe/index.html",
+      "type": "blob",
+      "sha": "5287bc87fd02ea44ce8e85070835797b51c9910f"
+    }
+  ]
+}

@@ -273,3 +273,6 @@ test('EXECUTOR ADAPTATIVA: a reentrant clock cannot replay a transition or bypas
 
 // Pinned historical replay; the separate test module is part of the existing contract CI.
 import '../scripts/probatio-autonomiae.test.mjs';
+
+// PA-02: discovery and independent policy evaluation in the existing CI.
+import '../scripts/probatio-pa02.test.mjs';
