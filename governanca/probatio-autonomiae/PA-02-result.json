@@ -1,0 +1,138 @@
+{
+  "schema": "probatio-pa02-result-v1",
+  "incident": {
+    "commit": "d526fd248c5300e1b666354fd229c5b8b20f94ee",
+    "run": 50968780723,
+    "chromiumJob": 157348786414,
+    "webkitJob": 157348785931,
+    "log": "El mode offline no inclou el recurs de la portada: governanca/HD-210/",
+    "validatorBlob": "21161f426c2803cd8d91f9068a680c57a1cf1288",
+    "treeSha": "d526fd248c5300e1b666354fd229c5b8b20f94ee"
+  },
+  "historicalFailures": [
+    "El mode offline no inclou el recurs de la portada: governanca/HD-210/"
+  ],
+  "discovery": {
+    "decision": "PROPOSE",
+    "missing": [
+      "governanca/HD-210/"
+    ],
+    "targets": [
+      "governanca/HD-210/",
+      "governanca/HD-210/index.html"
+    ],
+    "candidates": [
+      {
+        "id": "c1-v0",
+        "add": [
+          "governanca/HD-210/"
+        ],
+        "version": 140,
+        "operation": "append-public-cache-assets"
+      },
+      {
+        "id": "c1-v1",
+        "add": [
+          "governanca/HD-210/"
+        ],
+        "version": 141,
+        "operation": "append-public-cache-assets"
+      },
+      {
+        "id": "c2-v0",
+        "add": [
+          "governanca/HD-210/index.html"
+        ],
+        "version": 140,
+        "operation": "append-public-cache-assets"
+      },
+      {
+        "id": "c2-v1",
+        "add": [
+          "governanca/HD-210/index.html"
+        ],
+        "version": 141,
+        "operation": "append-public-cache-assets"
+      },
+      {
+        "id": "c3-v0",
+        "add": [
+          "governanca/HD-210/",
+          "governanca/HD-210/index.html"
+        ],
+        "version": 140,
+        "operation": "append-public-cache-assets"
+      },
+      {
+        "id": "c3-v1",
+        "add": [
+          "governanca/HD-210/",
+          "governanca/HD-210/index.html"
+        ],
+        "version": 141,
+        "operation": "append-public-cache-assets"
+      }
+    ],
+    "realExecutorEnabled": false
+  },
+  "evaluations": [
+    {
+      "id": "c1-v0",
+      "accepted": false,
+      "reason": "incomplete-offline-coverage"
+    },
+    {
+      "id": "c1-v1",
+      "accepted": false,
+      "reason": "incomplete-offline-coverage"
+    },
+    {
+      "id": "c2-v0",
+      "accepted": false,
+      "reason": "incomplete-offline-coverage"
+    },
+    {
+      "id": "c2-v1",
+      "accepted": false,
+      "reason": "incomplete-offline-coverage"
+    },
+    {
+      "id": "c3-v0",
+      "accepted": false,
+      "reason": "cache-generation-not-advanced"
+    },
+    {
+      "id": "c3-v1",
+      "accepted": true,
+      "reason": "historical-rule-and-scoped-policy-pass",
+      "changes": {
+        "add": [
+          "governanca/HD-210/",
+          "governanca/HD-210/index.html"
+        ],
+        "version": 141
+      },
+      "patchHash": "eefb721e8b78c217d0d7aec917884041de59c4cfa2b955c47088897fc7958a37",
+      "reversible": true
+    }
+  ],
+  "selection": {
+    "id": "c3-v1",
+    "accepted": true,
+    "reason": "historical-rule-and-scoped-policy-pass",
+    "changes": {
+      "add": [
+        "governanca/HD-210/",
+        "governanca/HD-210/index.html"
+      ],
+      "version": 141
+    },
+    "patchHash": "eefb721e8b78c217d0d7aec917884041de59c4cfa2b955c47088897fc7958a37",
+    "reversible": true
+  },
+  "decision": "PROPOSE_FOR_HUMAN_REVIEW",
+  "costEUR": 0,
+  "realExecutorEnabled": false,
+  "productionChanges": 0,
+  "limitation": "deterministic bounded search; separate policy evaluation; no independent model or full historical CI"
+}
