@@ -1,4 +1,5 @@
-import {authorizeTransformation,createSession,recordDecision} from './protocol.mjs';
+import {mountInitiative} from '../../governanca/initiative-ui.mjs';
+import {authorizeTransformation,createSession,recordDecision,canInitiateDissensus} from './protocol.mjs';
 import {initializeLanguages,language,resetDefaults,setLanguage,t} from './dissensus-i18n.mjs';
 
 const $=selector=>document.querySelector(selector);
@@ -24,6 +25,7 @@ const SOURCE_REF_DEFAULT=$('#sourceRef').value;
 
 const requestedActorKind=new URLSearchParams(location.search).get('actorKind')||'human';
 let state=createSession(requestedActorKind);
+let initiative=null;
 initializeLanguages(caseInfo?.casMusical.copy);
 let privacyStatusKey='privacyStatus';
 const IMPULSE=t('impulseText');
@@ -44,6 +46,7 @@ function authorizedLabel(){
   return state.decision? t(keys[state.decision])+(state.decision==='other'?` ${registeredRoute()}`:''):t('noAuthorizedAction');
 }
 function render(){
+  initiative?.refresh();
   $('#privacyStatus').textContent=t(privacyStatusKey);
   const source=caseInfo?.casMusical.source??$('#sourceText').value.trim();
   $('#retainedQuote').textContent=source||t('notSpecified');
@@ -110,6 +113,7 @@ function trace(){
     retentio:{text:caseInfo?.casMusical.source??$('#sourceText').value.trim()},
     frictiones:{authorship:'AI draft; no verified sources attached',support:$('#support').value.trim(),objection:$('#objection').value.trim(),verifiedSources:[],evidenceCheck:{request:$('#evidenceRequest').value.trim()||null,status:$('#evidenceStatus').value,observation:$('#evidenceObservation').value.trim()||null,verification:'human-reported-not-independently-verified'}},
     suggestedImpulse:{author:'AI',text:IMPULSE},
+    autonomousInitiative:initiative?.snapshot()??null,
     humanRejection:state.rejected,
     humanDecision:state.actorKind==='human'&&state.decision?{actorKind:'human',choice:state.decision,authorizedAction:state.authorizedDecision,otherRoute:registeredRoute()}:null,
     decisionHistory:state.events,
@@ -126,6 +130,7 @@ $('#exportTrace').addEventListener('click',()=>{
   privacyStatusKey='exportDone';render();
 });
 $('#dissolve').addEventListener('click',()=>{
+  initiative?.clear();
   state=createSession(requestedActorKind);
   $$('[data-decision]').forEach(button=>button.setAttribute('aria-pressed','false'));
   $$('input[name="focus"]').forEach(input=>input.checked=false);
@@ -154,6 +159,7 @@ $('#beginSession').addEventListener('click',()=>{
   workbench.hidden=false;
   skipLink.hidden=false;
   $('#case-title').focus();
+  render();
 });
 $('#declineSession').addEventListener('click',()=>{
   invitation.hidden=true;
@@ -164,4 +170,5 @@ $('#declineSession').addEventListener('click',()=>{
   declineNote.hidden=false;
 });
 
+initiative=mountInitiative(document.querySelector('[data-initiative-panel=dissensus]'),{scope:'dissensus.contrast',readTarget:()=>$('#evidenceStatus').value,isAllowed:()=>!workbench.hidden&&canInitiateDissensus(state),labels:()=>({title:t('initiativeTitle'),info:t('initiativeInfo'),grant:t('initiativeGrant'),run:t('initiativeRun'),revoke:t('initiativeRevoke'),idle:t('initiativeIdle')})});
 render();

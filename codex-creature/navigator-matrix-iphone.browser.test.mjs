@@ -101,6 +101,18 @@ try{
   assert.equal(await page.evaluate(({fragmentKey,realFragments,arrangementKey,realArrangements})=>
     localStorage.getItem(fragmentKey)===realFragments&&localStorage.getItem(arrangementKey)===realArrangements,
   {fragmentKey,realFragments,arrangementKey,realArrangements}),true,'Dissolution leaves normal Creature stores untouched');
+  const ia=page.locator('[data-initiative-panel="creature"]');
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  await ia.locator('[data-initiative-grant]').click();
+  await ia.locator('[data-initiative-run]').click();
+  const initiativeTrace=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(initiativeTrace.result.validCount,3);
+  assert.equal(initiativeTrace.result.committed,false);
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),stateKey),null);
+  assert.equal(await page.evaluate(({fragmentKey,realFragments,arrangementKey,realArrangements})=>
+    localStorage.getItem(fragmentKey)===realFragments&&localStorage.getItem(arrangementKey)===realArrangements,
+  {fragmentKey,realFragments,arrangementKey,realArrangements}),true);
+  await ia.locator('[data-initiative-revoke]').click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'The iPhone viewport has no horizontal overflow');
   assert.equal(blockedOrigins.length,0,'The MATRIX threshold made no external requests');
   assert.deepEqual(pageErrors,[]);
@@ -113,3 +125,4 @@ try{
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
 }
+

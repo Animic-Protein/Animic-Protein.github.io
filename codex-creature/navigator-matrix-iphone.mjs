@@ -1,3 +1,4 @@
+import {mountInitiative} from '../governanca/initiative-ui.mjs';
 const STORAGE_KEY='codex-navigator-matrix-iphone-v1';
 const FORMAT='navigator-matrix-iphone-trace';
 const PROTOCOL='NAVIGATOR-MATRIX-0.4';
@@ -217,6 +218,11 @@ function panelMarkup(){
         <button id="matrixRollback" class="secondary" type="button" disabled>3 · Retrodansa exacta</button>
       </div>
     </form>
+<div class="matrix-warning" data-initiative-panel="creature">
+<h3 data-initiative-title>INITIATIVA AUTÒNOMA</h3>
+<p data-initiative-info></p><div class="matrix-actions"><button type="button" class="secondary" data-initiative-grant></button><button type="button" class="primary" data-initiative-run disabled></button><button type="button" class="danger" data-initiative-revoke disabled></button></div>
+<p data-initiative-status role="status" aria-live="polite"></p><details><summary>Rastre local</summary><pre data-initiative-output aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+</div>
     <div id="matrixStatus" class="matrix-status" role="status" aria-live="polite">Cap mandat emès.</div>
     <div class="matrix-readout"><div><span>Actor</span><strong id="matrixActor">—</strong></div><div><span>Estat</span><strong id="matrixState">idle</strong></div><div><span>humanDecision</span><strong id="matrixDecision">null</strong></div></div>
     <article class="matrix-fixture" aria-labelledby="matrixFixtureHeading"><p class="matrix-kicker">FIXTURE SEPARAT</p><h3 id="matrixFixtureHeading">Fragment sintètic inicial</h3><pre id="matrixFixtureContent">Pols cobalt A</pre></article>
@@ -243,6 +249,7 @@ function mountBrowserMatrix(){
   const mandateForm=$('#matrixMandateForm');
   const invokeForm=$('#matrixInvokeForm');
   const status=$('#matrixStatus');
+  const initiative=mountInitiative(document.querySelector('[data-initiative-panel=creature]'),{scope:'creature.compare',readTarget:()=> 'matrix-fictional-fragment',labels:()=>({info:'Mandat local: comparació de tres variants textuals del fixture separat, sense tocar fragments ni arranjaments reals. 15 min, 0 €. No canonitza ni produeix HUMANDECISSION.'})});
   let state=null;
   try{state=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||'null')}catch{sessionStorage.removeItem(STORAGE_KEY)}
 
@@ -296,6 +303,7 @@ function mountBrowserMatrix(){
   $('#matrixExport').addEventListener('click',()=>downloadJson(exportBrowserMatrixTrace(state)));
   $('#matrixDissolve').addEventListener('click',()=>{
     if(!confirm('Dissoldre el mandat, el fixture i tot el rastre MATRIX d’aquesta pestanya?'))return;
+    initiative.clear();
     state=null;
     persist();
     mandateForm.reset();

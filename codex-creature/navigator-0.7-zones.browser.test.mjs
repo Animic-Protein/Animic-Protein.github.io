@@ -140,6 +140,29 @@ try{
   await page.locator('#adaptiveClear').tap();
   assert.equal(await page.locator('#adaptiveExport').isDisabled(),true);
   assert.match(await page.locator('#adaptiveStatus').textContent(),/Sense assaig actiu/);
+  // Distinct initiative command and separate one-use local mandate.
+  const ia=page.locator('[data-initiative-panel="navigator"]');
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  await page.locator('#explorationCase').selectOption({index:0});
+  await ia.locator('[data-initiative-grant]').tap();
+  await ia.locator('[data-initiative-run]').tap();
+  const initiativeTrace=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(initiativeTrace.command,'INITIATIVA_AUTONOMA');
+  assert.equal(initiativeTrace.suggestedImpulseProduced,false);
+  assert.equal(initiativeTrace.realExecutorEnabled,false);
+  assert.ok(initiativeTrace.result.attempts>0);
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  await ia.locator('[data-initiative-revoke]').tap();
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  const executorIA=page.locator('[data-initiative-panel="executor"]');
+  await page.locator('#adaptiveCase').selectOption('repair');
+  await executorIA.locator('[data-initiative-grant]').tap();
+  await executorIA.locator('[data-initiative-run]').tap();
+  const executorIAResult=JSON.parse(await executorIA.locator('[data-initiative-output]').textContent());
+  assert.equal(executorIAResult.result.restored.status,'copy-discarded-original-preserved');
+  assert.equal(executorIAResult.result.restored.originalVerified,true);
+  assert.equal(executorIAResult.realExecutorEnabled,false);
+  await executorIA.locator('[data-initiative-revoke]').tap();
   assert.deepEqual(externalRequests,[],'la passada no contacta amb cap servei extern');
   await context.close();
   console.log('NAVIGATOR 0.7 zones · GitHub scope, one-use approval, veto, revocation, dissolution and no external execution: OK');
@@ -147,3 +170,4 @@ try{
   await browser?.close();
   await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
 }
+
