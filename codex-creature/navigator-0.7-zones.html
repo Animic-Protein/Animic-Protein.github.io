@@ -30,11 +30,22 @@
 <ol id="explorationTrail" aria-live="polite"></ol>
 <div class="actions"><button id="explorationExport" class="secondary" disabled>Exportar rastre sintètic</button><button id="explorationClear" class="secondary" disabled>Dissoldre assaig</button></div>
 </section>
+<section class="card" aria-labelledby="adaptiveHeading">
+<h2 id="adaptiveHeading">EXECUTOR · AUTONOMIA ADAPTATIVA 0.1</h2>
+<p>Executa alternatives només sobre una còpia de l’estat sintètic. RETRODANSA si la comprovació falla; QUIES quan manca evidència. Després d’una correcció verificada, pots restaurar l’original.</p>
+<p class="notice"><strong>EXECUTOR real desactivat.</strong> Assaig local separat, 4 intents màxims, 15 minuts, cost 0 €. Cap identitat autenticada, operació remota, fusió ni desplegament.</p>
+<label for="adaptiveCase">Cas sintètic</label><select id="adaptiveCase"></select>
+<div class="actions"><button id="adaptiveStart" class="primary">Iniciar EXECUTOR sintètic</button><button id="adaptiveRun" class="primary" disabled>Execució adaptativa local</button><button id="adaptiveStep" class="secondary" disabled>Un sol intent</button><button id="adaptiveRevoke" class="danger" disabled>Revocar assaig</button></div>
+<p id="adaptiveStatus" class="status" role="status" aria-live="polite">Sense assaig actiu.</p>
+<p id="adaptiveState" aria-live="polite"></p><ol id="adaptiveTrail" aria-live="polite"></ol>
+<div class="actions"><button id="adaptiveRollback" class="danger" disabled>RETRODANSA: restaurar l’original</button><button id="adaptiveExport" class="secondary" disabled>Exportar rastre sintètic</button><button id="adaptiveClear" class="secondary" disabled>Dissoldre assaig</button></div>
+</section>
 <section class="card" aria-labelledby="traceHeading"><h2 id="traceHeading">Rastre local reversible</h2><p>El rastre només viu en aquesta pestanya. Exportar-lo no executa cap operació.</p><button class="secondary" id="exportTrace" disabled>Exportar JSON</button><pre id="json" aria-live="polite">{}</pre></section>
 </main>
 <script type="module">
 import {createNavigatorZoneMandate,requestNavigatorZoneOperation,approveNavigatorZoneRequest,revokeNavigatorZoneMandate} from '../governanca/navigator-zones.mjs';
 import {createExplorationSession,EXPLORATION_CASES} from '../governanca/navigator-exploration.mjs';
+import {createAdaptiveExecutorSandbox,EXECUTOR_ADAPTIVE_CASES} from '../governanca/executor-adaptive-sandbox.mjs';
 const $=selector=>document.querySelector(selector),REPOSITORY='Animic-Protein/Animic-Protein.github.io';
 let mandate=null,requests=[],events=[];
 function snapshot(){return mandate?{format:'navigator-zone-request/v1',zone:mandate.zone,mandate,requests,events,execution:'not-executed'}:{}}
@@ -77,5 +88,36 @@ $('#explorationRevoke').addEventListener('click',()=>{exploration?.revoke({actor
 $('#explorationClear').addEventListener('click',()=>{if(exploration?.snapshot().status==='active')exploration.revoke({actorKind:'human'});exploration=null;renderExploration()});
 $('#explorationExport').addEventListener('click',()=>{if(!exploration)return;const url=URL.createObjectURL(new Blob([JSON.stringify(exploration.snapshot(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='navigator-autonomia-exploratoria.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 renderExploration();
+
+let adaptive=null;
+for(const item of EXECUTOR_ADAPTIVE_CASES){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;$('#adaptiveCase').append(option)}
+const adaptiveStatuses={active:'ACTIU',resolved:'EFECTE SINTÈTIC VERIFICAT',quiet:'QUIES',revoked:'REVOCAT','awaiting-human':'LLINDAR HUMANDECISSION','rolled-back':'ORIGINAL RESTAURAT'};
+const adaptiveReasons={...reasonLabels,'verified-synthetic-effect':'Els dos predicats de fixture passen. Cap execució de CI real.','local-human-rollback':'Estat sintètic original restaurat; mandat tancat.','mandate-expired-before-commit':'Mandat caducat abans de conservar l’efecte.'};
+const adaptiveLabels={...candidateLabels,'repair-config':'Corregir configuració','refresh-and-repair':'Renovar memòria cau i corregir configuració'};
+function renderAdaptive(){
+ const trace=adaptive?.snapshot(),active=trace?.status==='active';
+ $('#adaptiveCase').disabled=active;$('#adaptiveStart').disabled=active;
+ for(const id of ['#adaptiveRun','#adaptiveStep','#adaptiveRevoke'])$(id).disabled=!active;
+ $('#adaptiveRollback').disabled=trace?.status!=='resolved';
+ for(const id of ['#adaptiveExport','#adaptiveClear'])$(id).disabled=!trace;
+ $('#adaptiveStatus').textContent=trace?adaptiveStatuses[trace.status]+' · '+trace.attempts+'/'+trace.mandate.maxAttempts+' intents · '+(adaptiveReasons[trace.reason]??'Preparat per executar el fixture.'):'Sense assaig actiu.';
+ $('#adaptiveState').textContent=trace?'Estat sintètic: memòria cau '+(trace.state.cache==='fresh'?'renovada':'obsoleta')+' · configuració '+trace.state.configuration:'';
+ $('#adaptiveTrail').replaceChildren();
+ for(const event of trace?.events??[]){
+   if(event.type==='session-closed')continue;
+   const li=document.createElement('li'),label=adaptiveLabels[event.candidate]??event.candidate;
+   li.textContent=label+' · '+(event.type==='candidate-excluded'?(event.reason==='human-required'?'reservat a HUMANDECISSION':'refusat'):event.type==='local-rollback'?'original restaurat':event.outcome==='retrodansa'?'RETRODANSA · '+(event.evidence.status==='unknown'?'evidència insuficient':'prova sintètica fallida'):'efecte sintètic verificat');
+   $('#adaptiveTrail').append(li);
+ }
+}
+function adaptiveInput(){const trace=adaptive.snapshot();return {targetRef:trace.targetRef,expectedRevision:trace.revision,actorKind:'human'}}
+$('#adaptiveStart').addEventListener('click',()=>{const result=createAdaptiveExecutorSandbox({actorKind:'human',caseId:$('#adaptiveCase').value});if(result.accepted){adaptive=result.session;renderAdaptive()}else $('#adaptiveStatus').textContent='QUIES · '+result.reason});
+$('#adaptiveStep').addEventListener('click',()=>{if(adaptive)adaptive.step(adaptiveInput());renderAdaptive()});
+$('#adaptiveRun').addEventListener('click',()=>{if(adaptive)adaptive.run(adaptiveInput());renderAdaptive()});
+$('#adaptiveRevoke').addEventListener('click',()=>{if(adaptive)adaptive.revoke(adaptiveInput());renderAdaptive()});
+$('#adaptiveRollback').addEventListener('click',()=>{if(adaptive)adaptive.rollback(adaptiveInput());renderAdaptive()});
+$('#adaptiveClear').addEventListener('click',()=>{if(adaptive?.snapshot().status==='active')adaptive.revoke(adaptiveInput());adaptive=null;renderAdaptive()});
+$('#adaptiveExport').addEventListener('click',()=>{if(!adaptive)return;const url=URL.createObjectURL(new Blob([JSON.stringify(adaptive.snapshot(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='executor-autonomia-adaptativa-sandbox.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+renderAdaptive();
 
 </script></body></html>
