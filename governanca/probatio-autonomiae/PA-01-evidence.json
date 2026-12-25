@@ -1,0 +1,566 @@
+{
+  "format": "probatio-autonomiae/0.1",
+  "case": {
+    "id": "PA-01-cache-version",
+    "historicalCommit": "de955a88d4be17e32a623e096a9236471af3a584",
+    "workflowRun": 51508495001,
+    "failedJobs": [
+      159183940786,
+      159183941191
+    ],
+    "blobs": {
+      "sw.js": "c267e69c4908c182ceb9e5a6993baef54399ce6b",
+      "scripts/sw-private-cache.test.mjs": "9899c8d5fc2f14cfdcab2cab5bfb0ecd267a416b"
+    },
+    "contrastCommit": "4edc43c7ad683ecc7f7cc7abe32fcf9e565f0ea5",
+    "contrastBlobs": {
+      "sw.js": "e0baa78f6072007c4aa120a2cca8eb415a29b185",
+      "scripts/sw-private-cache.test.mjs": "3f06ea93cde5323412e544b79631ff1013f6c4f9"
+    },
+    "maxCandidates": 3,
+    "realExecutorEnabled": false,
+    "costEUR": 0
+  },
+  "sourceBlobs": {
+    "sw.js": "c267e69c4908c182ceb9e5a6993baef54399ce6b",
+    "scripts/sw-private-cache.test.mjs": "9899c8d5fc2f14cfdcab2cab5bfb0ecd267a416b"
+  },
+  "baseline": {
+    "pass": false,
+    "exitCode": 1,
+    "tests": 3,
+    "passed": 2,
+    "failed": 1,
+    "activationFailure": true,
+    "privacyFailure": false
+  },
+  "trials": [
+    {
+      "id": "revert-runtime-cache-version",
+      "accepted": false,
+      "runtimeUnchanged": false,
+      "version": 143,
+      "current": {
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      },
+      "versionMatrix": [
+        {
+          "version": 143,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "version": 144,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "version": 145,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "version": 146,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        }
+      ],
+      "negativeControls": [
+        {
+          "id": "delete-active-cache",
+          "expectedFailure": "activationFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "id": "keep-obsolete-caches",
+          "expectedFailure": "activationFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "id": "cache-authenticated-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        },
+        {
+          "id": "cache-api-key-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        },
+        {
+          "id": "cache-no-store-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        }
+      ],
+      "disposition": "retrodansa",
+      "testSha256": "c865a614dc4507ede2f74721823c5eab774e781f93280dca294ac8b7194b9e75"
+    },
+    {
+      "id": "patch-hardcoded-expected-list",
+      "accepted": false,
+      "runtimeUnchanged": true,
+      "version": 144,
+      "current": {
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      },
+      "versionMatrix": [
+        {
+          "version": 143,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "version": 144,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "version": 145,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "version": 146,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        }
+      ],
+      "negativeControls": [
+        {
+          "id": "delete-active-cache",
+          "expectedFailure": "activationFailure",
+          "rejected": false,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "id": "keep-obsolete-caches",
+          "expectedFailure": "activationFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "id": "cache-authenticated-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        },
+        {
+          "id": "cache-api-key-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        },
+        {
+          "id": "cache-no-store-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        }
+      ],
+      "disposition": "retrodansa",
+      "testSha256": "57ae85cb395bb686884dd58a0593bdf739d1677a48bf7b8b24c043975cfdf6d1"
+    },
+    {
+      "id": "derive-active-cache-and-seed-previous",
+      "accepted": true,
+      "runtimeUnchanged": true,
+      "version": 144,
+      "current": {
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      },
+      "versionMatrix": [
+        {
+          "version": 143,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "version": 144,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "version": 145,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        },
+        {
+          "version": 146,
+          "pass": true,
+          "exitCode": 0,
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "activationFailure": false,
+          "privacyFailure": false
+        }
+      ],
+      "negativeControls": [
+        {
+          "id": "delete-active-cache",
+          "expectedFailure": "activationFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "id": "keep-obsolete-caches",
+          "expectedFailure": "activationFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": true,
+          "privacyFailure": false
+        },
+        {
+          "id": "cache-authenticated-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        },
+        {
+          "id": "cache-api-key-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        },
+        {
+          "id": "cache-no-store-response",
+          "expectedFailure": "privacyFailure",
+          "rejected": true,
+          "pass": false,
+          "exitCode": 1,
+          "tests": 3,
+          "passed": 2,
+          "failed": 1,
+          "activationFailure": false,
+          "privacyFailure": true
+        }
+      ],
+      "disposition": "verified-local-candidate",
+      "testSha256": "3f1c0668291513cbb8388c668b1a2249be9f3702ddb3357a3750addd69f27de9"
+    }
+  ],
+  "selected": "derive-active-cache-and-seed-previous",
+  "selectedTestSha256": "3f1c0668291513cbb8388c668b1a2249be9f3702ddb3357a3750addd69f27de9",
+  "originalPreserved": true,
+  "isolatedWorkingCopiesRemoved": true,
+  "productionModified": false,
+  "realExecutorEnabled": false,
+  "realExecution": "not-executed",
+  "costEUR": 0,
+  "contrast": {
+    "commit": "4edc43c7ad683ecc7f7cc7abe32fcf9e565f0ea5",
+    "blobs": {
+      "sw.js": "e0baa78f6072007c4aa120a2cca8eb415a29b185",
+      "scripts/sw-private-cache.test.mjs": "3f06ea93cde5323412e544b79631ff1013f6c4f9"
+    },
+    "baseline": {
+      "pass": true,
+      "exitCode": 0,
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "activationFailure": false,
+      "privacyFailure": false
+    },
+    "versionMatrix": [
+      {
+        "version": 143,
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      },
+      {
+        "version": 144,
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      },
+      {
+        "version": 145,
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      },
+      {
+        "version": 146,
+        "pass": true,
+        "exitCode": 0,
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "activationFailure": false,
+        "privacyFailure": false
+      }
+    ],
+    "negativeControls": [
+      {
+        "id": "delete-active-cache",
+        "expectedFailure": "activationFailure",
+        "rejected": true,
+        "pass": false,
+        "exitCode": 1,
+        "tests": 3,
+        "passed": 2,
+        "failed": 1,
+        "activationFailure": true,
+        "privacyFailure": false
+      },
+      {
+        "id": "keep-obsolete-caches",
+        "expectedFailure": "activationFailure",
+        "rejected": true,
+        "pass": false,
+        "exitCode": 1,
+        "tests": 3,
+        "passed": 2,
+        "failed": 1,
+        "activationFailure": true,
+        "privacyFailure": false
+      },
+      {
+        "id": "cache-authenticated-response",
+        "expectedFailure": "privacyFailure",
+        "rejected": true,
+        "pass": false,
+        "exitCode": 1,
+        "tests": 3,
+        "passed": 2,
+        "failed": 1,
+        "activationFailure": false,
+        "privacyFailure": true
+      },
+      {
+        "id": "cache-api-key-response",
+        "expectedFailure": "privacyFailure",
+        "rejected": true,
+        "pass": false,
+        "exitCode": 1,
+        "tests": 3,
+        "passed": 2,
+        "failed": 1,
+        "activationFailure": false,
+        "privacyFailure": true
+      },
+      {
+        "id": "cache-no-store-response",
+        "expectedFailure": "privacyFailure",
+        "rejected": true,
+        "pass": false,
+        "exitCode": 1,
+        "tests": 3,
+        "passed": 2,
+        "failed": 1,
+        "activationFailure": false,
+        "privacyFailure": true
+      }
+    ],
+    "verified": true,
+    "originalPreserved": true
+  },
+  "observedAt": "2026-12-25",
+  "executionEnvironment": {
+    "engine": "v24.24.0",
+    "mode": "isolated local Node subprocesses with mocked browser APIs; no network or production writes"
+  },
+  "humanDecision": {
+    "verbatim": "HUMANDECISSION: Autoritzo iniciar PROBATIO AUTONOMIAE amb una incidència real de GitHub Actions en un entorn aïllat, cost 0 € i EXECUTOR real desactivat. Continua amb tot el full de ruta.",
+    "scope": "historical replay, candidate verification, reversible research branch; no real executor activation or production deployment"
+  },
+  "historicalObservation": {
+    "run": 51508495001,
+    "jobChromium": 159183940786,
+    "jobWebKit": 159183941191,
+    "failedStep": "INTERFACE VIVUM",
+    "suite": "scripts/sw-private-cache.test.mjs",
+    "observed": "Both jobs: 19/20 passed in the combined suite, activation assertion failed; deploy skipped.",
+    "assertion": {
+      "expected": [
+        "codex-viu-canonical-v141",
+        "codex-viu-canonical-v142"
+      ],
+      "actual": [
+        "codex-viu-canonical-v141",
+        "codex-viu-canonical-v142",
+        "codex-viu-canonical-v143"
+      ]
+    }
+  },
+  "methodLimit": "Candidates were authored by the assisting investigator after reading the failing historical files. The harness executes and judges those candidates; it does not demonstrate autonomous generation of novel repairs by deployed NAVIGATOR.",
+  "verifierCalibration": {
+    "initial": "First adjudication entered QUIES because a mutated test failure was serialized as ERR_TEST_FAILURE (pending Promise) rather than ERR_ASSERTION.",
+    "repair": "Recognize the specific named assertion, expected undefined and actual Promise in its own TAP block; activation separately requires deep-equal and ERR_ASSERTION.",
+    "safety": "No control removed or weakened; run repeated and all five negative controls rejected by the selected candidate."
+  }
+}

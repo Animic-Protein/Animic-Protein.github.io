@@ -269,3 +269,6 @@ test('EXECUTOR ADAPTATIVA: a reentrant clock cannot replay a transition or bypas
   assert.equal(result.attempts,1);
   assert.equal(result.revision,1);
 });
+
+// Pinned historical replay; the separate test module is part of the existing contract CI.
+import '../scripts/probatio-autonomiae.test.mjs';
