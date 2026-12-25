@@ -334,6 +334,11 @@ Object.assign(messages.hi, {
   evidenceNotIndependentlyVerified:"स्वतंत्र रूप से सत्यापित नहीं"
 });
 
+Object.assign(messages.ca, {"initiativeTitle": "INITIATIVA AUTÒNOMA", "initiativeInfo": "Mandat opcional: contrast local de l’estat de l’evidència, sense llegir el text ni verificar fonts. No decideix per tu. 15 min, 0 €.", "initiativeGrant": "Autoritzar mandat local", "initiativeRun": "Invocar iniciativa autònoma", "initiativeRevoke": "Revocar i dissoldre", "initiativeIdle": "Sense mandat", "initiativeTrace": "Rastre local"});
+Object.assign(messages.ur, {"initiativeTitle": "خود مختار پہل", "initiativeInfo": "اختیاری اجازت: شواہد کی موجودہ حالت کا مقامی جائزہ، متن یا ذرائع کی جانچ کے بغیر۔ فیصلہ آپ کا ہے۔ 15 منٹ، 0 €۔", "initiativeGrant": "مقامی اجازت دیں", "initiativeRun": "پہل چلائیں", "initiativeRevoke": "منسوخ اور حذف کریں", "initiativeIdle": "کوئی اجازت نہیں", "initiativeTrace": "مقامی ریکارڈ"});
+Object.assign(messages.tl, {"initiativeTitle": "AWTONOMONG INISYATIBA", "initiativeInfo": "Opsyonal na pahintulot: lokal na pagsusuri ng katayuan ng ebidensya, nang hindi binabasa ang teksto o pinapatunayan ang mga sanggunian. Ikaw ang magpapasya. 15 minuto, 0 €.", "initiativeGrant": "Pahintulutan ang lokal na mandato", "initiativeRun": "Simulan ang inisyatiba", "initiativeRevoke": "Bawiin at burahin", "initiativeIdle": "Walang mandato", "initiativeTrace": "Lokal na tala"});
+Object.assign(messages.hi, {"initiativeTitle": "स्वायत्त पहल", "initiativeInfo": "वैकल्पिक अनुमति: साक्ष्य की स्थिति की स्थानीय समीक्षा, पाठ पढ़े या स्रोत सत्यापित किए बिना। निर्णय आपका है। 15 मिनट, 0 €।", "initiativeGrant": "स्थानीय अनुमति दें", "initiativeRun": "पहल शुरू करें", "initiativeRevoke": "रद्द करें और मिटाएँ", "initiativeIdle": "कोई अनुमति नहीं", "initiativeTrace": "स्थानीय अभिलेख"});
+
 let current='ca';
 const editedFields=new Set();
 const defaults={support:'supportDefault',objection:'objectionDefault',uncertainty:'uncertaintyDefault'};

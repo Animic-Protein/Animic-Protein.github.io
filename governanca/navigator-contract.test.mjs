@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './initiative-autonoma.test.mjs';
 import {
   NAVIGATOR_SANDBOX_OPERATIONS,
   authorizeNavigatorOperation,

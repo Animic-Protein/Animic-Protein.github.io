@@ -35,3 +35,6 @@ export function authorizeTransformation(state,exactChange){
   if(state.ended||state.mutation||state.decision!=='transform'||!exact)return state;
   return {...state,mutation:exact,authorizedDecision:`Autorització explícita de la persona per registrar el canvi exacte: ${exact}`};
 }
+
+// No autonomous contrast can reinterpret a human decision, even an acceptance.
+export const canInitiateDissensus=state=>Boolean(state&&state.actorKind==='human'&&state.decision===null&&!state.ended&&!state.mutation);

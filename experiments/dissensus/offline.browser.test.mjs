@@ -143,6 +143,9 @@ try {
   await page.getByRole('button',{name:'Rebutjar-la i triar una altra ruta',exact:true}).click();
   await page.locator('#evidenceRequest').fill('Offline synthetic');
   await page.locator('#evidenceStatus').selectOption('requested');
+  const ia=page.locator('[data-initiative-panel="dissensus"]');
+  assert.equal(await ia.locator('[data-initiative-grant]').isDisabled(),true,'rejection blocks autonomous initiative');
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
   const draft='SIM-UNCONFIRMED-ROUTE';
   await page.locator('#otherRoute').fill(draft);
   await page.locator('[data-decision="reject"]').click();
@@ -162,8 +165,17 @@ try {
   assert.ok(!JSON.stringify(stopped).includes(draft));
   await page.locator('#dissolve').click();
   assert.equal(await page.locator('#otherRoute').inputValue(),'');
+  await ia.locator('[data-initiative-grant]').click();
+  await ia.locator('[data-initiative-run]').click();
+  const initiativeTrace=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(initiativeTrace.command,'INITIATIVA_AUTONOMA');
+  assert.equal(initiativeTrace.status,'quiet');
+  assert.equal(initiativeTrace.result.independentlyVerified,false);
+  assert.equal(initiativeTrace.result.decisionChanged,false);
   const cleared=await exportTrace();
   assert.equal(cleared.humanDecision,null);
+  assert.equal(cleared.autonomousInitiative.command,'INITIATIVA_AUTONOMA');
+  await ia.locator('[data-initiative-revoke]').click();
   assert.deepEqual(cleared.decisionHistory,[]);
   const pdf='experiments/dissensus/DISSENSUS-guia-CAT-RU-KO-YUE-reparat.pdf';
   const bytes=await page.evaluate(async url=>{
@@ -179,3 +191,4 @@ try {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
 }
+

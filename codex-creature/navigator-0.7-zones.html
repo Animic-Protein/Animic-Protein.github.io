@@ -30,6 +30,11 @@
 <ol id="explorationTrail" aria-live="polite"></ol>
 <div class="actions"><button id="explorationExport" class="secondary" disabled>Exportar rastre sintètic</button><button id="explorationClear" class="secondary" disabled>Dissoldre assaig</button></div>
 </section>
+<div class="notice" data-initiative-panel="navigator">
+<h3 data-initiative-title>INITIATIVA AUTÒNOMA</h3>
+<p data-initiative-info></p><div class="actions"><button type="button" class="secondary" data-initiative-grant></button><button type="button" class="primary" data-initiative-run disabled></button><button type="button" class="danger" data-initiative-revoke disabled></button></div>
+<p data-initiative-status role="status" aria-live="polite"></p><details><summary>Rastre local</summary><pre data-initiative-output aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+</div>
 <section class="card" aria-labelledby="adaptiveHeading">
 <h2 id="adaptiveHeading">EXECUTOR · AUTONOMIA ADAPTATIVA 0.1</h2>
 <p>Executa alternatives només sobre una còpia de l’estat sintètic. RETRODANSA si la comprovació falla; QUIES quan manca evidència. Després d’una correcció verificada, pots restaurar l’original.</p>
@@ -45,6 +50,7 @@
 <script type="module">
 import {createNavigatorZoneMandate,requestNavigatorZoneOperation,approveNavigatorZoneRequest,revokeNavigatorZoneMandate} from '../governanca/navigator-zones.mjs';
 import {createExplorationSession,EXPLORATION_CASES} from '../governanca/navigator-exploration.mjs';
+import {mountInitiative} from '../governanca/initiative-ui.mjs';
 import {createAdaptiveExecutorSandbox,EXECUTOR_ADAPTIVE_CASES} from '../governanca/executor-adaptive-sandbox.mjs';
 const $=selector=>document.querySelector(selector),REPOSITORY='Animic-Protein/Animic-Protein.github.io';
 let mandate=null,requests=[],events=[];
@@ -89,6 +95,8 @@ $('#explorationClear').addEventListener('click',()=>{if(exploration?.snapshot().
 $('#explorationExport').addEventListener('click',()=>{if(!exploration)return;const url=URL.createObjectURL(new Blob([JSON.stringify(exploration.snapshot(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='navigator-autonomia-exploratoria.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 renderExploration();
 
+const autonomousInitiative=mountInitiative(document.querySelector('[data-initiative-panel=navigator]'),{scope:'navigator.explore',readTarget:()=>$('#explorationCase').value});
+$('#explorationCase').addEventListener('change',autonomousInitiative.refresh);
 let adaptive=null;
 for(const item of EXECUTOR_ADAPTIVE_CASES){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;$('#adaptiveCase').append(option)}
 const adaptiveStatuses={active:'ACTIU',resolved:'EFECTE SINTÈTIC VERIFICAT',quiet:'QUIES',revoked:'REVOCAT','awaiting-human':'LLINDAR HUMANDECISSION','rolled-back':'ORIGINAL RESTAURAT'};
