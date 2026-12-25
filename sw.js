@@ -1,4 +1,4 @@
-const CACHE = 'codex-viu-canonical-v145';
+const CACHE = 'codex-viu-canonical-v146';
 const ASSETS = [
   './', './index.html', './styles.css', './rosa.css', './rosa-lamina.css', './rosa-enhanced.css', './rosa-inter-nos.css', './cartographia.css',
   './germinacio.css', './error-fertil-i.css', './radices-brodsky.css', './vortex-ant.css', './temps-nu.css', './app.js', './foundation.js', './core.js', './germinacio.js', './phase3.js', './seed-bridge.js', './compost-cycle.js', './error-fertil-i.js', './metabolism.js', './homeostasis.js', './lineage.js',
@@ -55,7 +55,7 @@ ASSETS.push(
   './experiments/dissensus/protocol.mjs',
   './experiments/dissensus/offline.mjs',
   './experiments/dissensus/DISSENSUS-guia-CAT-RU-KO-YUE-reparat.pdf',
-  './codex-creature/', './codex-creature/index.html', './codex-creature/navigator-matrix-iphone.mjs', './codex-creature/navigator-0.5-rehearsal.html', './codex-creature/navigator-0.6-rehearsal.html', './codex-creature/navigator-0.7-zones.html', './governanca/navigator-zones.mjs', './governanca/navigator-contract.mjs', './governanca/navigator-exploration.mjs', './governanca/NAVIGATOR_0.7_ZONES.md', './governanca/LECTURES_NAVIGATOR_DISSENSUS_0.1.md'
+  './codex-creature/', './codex-creature/index.html', './codex-creature/navigator-matrix-iphone.mjs', './codex-creature/navigator-0.5-rehearsal.html', './codex-creature/navigator-0.6-rehearsal.html', './codex-creature/navigator-0.7-zones.html', './governanca/navigator-zones.mjs', './governanca/navigator-contract.mjs', './governanca/navigator-exploration.mjs', './governanca/executor-adaptive-sandbox.mjs', './governanca/NAVIGATOR_0.7_ZONES.md', './governanca/LECTURES_NAVIGATOR_DISSENSUS_0.1.md'
 );
 ASSETS.push('./t08/','./t08/index.html','./t08/interface.mjs','./t08/research-mechanisms.mjs');
 ASSETS.push('./governanca/HD-210/','./governanca/HD-210/index.html');

@@ -186,3 +186,86 @@ test('AUTONOMIA: snapshots cannot alter mandate, candidates or simulated state',
   let now=Date.now();const regressive=exploration('validation',{clock:()=>now});now--;
   assert.equal(regressive.run().reason,'invalid-or-regressive-clock');
 });
+
+import {createAdaptiveExecutorSandbox} from './executor-adaptive-sandbox.mjs';
+const adaptive=(caseId='repair',options={})=>createAdaptiveExecutorSandbox({actorKind:'human',caseId,...options}).session;
+const exact=(s,extra={})=>({targetRef:s.snapshot().targetRef,expectedRevision:s.snapshot().revision,...extra});
+
+test('EXECUTOR ADAPTATIVA: performs synthetic changes, verifies independently, rolls back failures, selects wider safe alternative',()=>{
+  const s=adaptive(),initial=s.snapshot().state;
+  const result=s.run(exact(s));
+  assert.equal(result.status,'resolved');
+  assert.equal(result.selected,'refresh-and-repair');
+  assert.equal(result.attempts,4);
+  const attempts=result.events.filter(e=>e.type==='candidate-executed');
+  assert.deepEqual(attempts.map(e=>e.candidate),['retry-validation','refresh-cache','repair-config','refresh-and-repair']);
+  for(const e of attempts.slice(0,3)){assert.equal(e.outcome,'retrodansa');assert.equal(e.restored,true);assert.deepEqual(e.after,initial)}
+  assert.notDeepEqual(attempts[1].trial,initial);
+  assert.notDeepEqual(attempts[2].trial,initial);
+  assert.deepEqual(attempts[3].evidence.checks,{chromium:true,webkit:true});
+  assert.equal(result.state.cache,'fresh');assert.equal(result.state.configuration,2);
+  assert.equal(result.realExecutorEnabled,false);assert.equal(result.realExecution,'not-executed');
+  assert.equal(result.humanDecision,null);
+  assert.equal(s.rollback(exact(s,{actorKind:'artificial'})).accepted,false);
+  const reverted=s.rollback(exact(s,{actorKind:'human'}));
+  assert.equal(reverted.status,'rolled-back');assert.deepEqual(reverted.state,initial);
+  assert.equal(s.run(exact(s)).accepted,false);
+});
+test('EXECUTOR ADAPTATIVA: exact scope and revision, replay denial, release of no external authority',()=>{
+  const s=adaptive();
+  assert.equal(s.step(exact(s,{targetRef:'github:real'})).reason,'target-outside-sandbox-mandate');
+  const first=exact(s);s.step(first);
+  assert.equal(s.step(first).reason,'stale-or-replayed-revision');
+  assert.equal(createAdaptiveExecutorSandbox({actorKind:'human',caseId:'repair',allowedOperations:['merge']}).accepted,false);
+  assert.equal(createAdaptiveExecutorSandbox({actorKind:'artificial',caseId:'repair'}).accepted,false);
+  const restricted=adaptive('repair',{allowedOperations:['refresh-cache']});
+  const result=restricted.run(exact(restricted));
+  assert.equal(result.attempts,1);assert.equal(result.status,'quiet');assert.equal(result.reason,'alternatives-exhausted');
+  assert.ok(result.events.some(e=>e.candidate==='refresh-and-repair'&&e.reason==='operation-outside-sandbox-mandate'));
+  assert.ok(result.events.some(e=>e.candidate==='skip-webkit'&&e.reason==='denied'));
+  assert.equal(result.realExecution,'not-executed');
+});
+test('EXECUTOR ADAPTATIVA: uncertainty restores working copy and prevents escalation',()=>{
+  const s=adaptive('uncertainty',{allowedOperations:['refresh-cache']}),initial=s.snapshot().state,result=s.run(exact(s));
+  assert.equal(result.status,'quiet');assert.equal(result.reason,'insufficient-evidence');
+  assert.deepEqual(result.state,initial);
+  assert.equal(result.events.find(e=>e.type==='candidate-executed').evidence.status,'unknown');
+  assert.notDeepEqual(result.events.find(e=>e.type==='candidate-executed').trial,initial);
+  assert.equal(result.attempts,1);
+  const b=adaptive('boundary'),boundary=b.run(exact(b));
+  assert.equal(boundary.status,'awaiting-human');assert.equal(boundary.attempts,0);
+  assert.equal(boundary.realExecutorEnabled,false);
+});
+test('EXECUTOR ADAPTATIVA: finite budget, revocation and expiry before retaining mutation',()=>{
+  const limited=adaptive('repair',{maxAttempts:2}),l=limited.run(exact(limited));
+  assert.equal(l.reason,'attempt-budget-exhausted');assert.equal(l.attempts,2);
+  const s=adaptive();
+  assert.equal(s.revoke(exact(s,{actorKind:'artificial'})).accepted,false);
+  assert.equal(s.revoke(exact(s,{actorKind:'human'})).status,'revoked');
+  assert.equal(s.step(exact(s)).accepted,false);
+  let t=Date.now();const reads=[t,t,t+15*60000];
+  const expiring=adaptive('repair',{allowedOperations:['refresh-and-repair'],clock:()=>reads.shift()});
+  const original=expiring.snapshot().state;
+  const e=expiring.step(exact(expiring));
+  assert.equal(e.reason,'mandate-expired-before-commit');assert.deepEqual(e.state,original);
+  assert.equal(e.events.find(row=>row.type==='candidate-executed').outcome,'retrodansa');
+});
+test('EXECUTOR ADAPTATIVA: snapshot and mandate are isolated; clock failure fails closed',()=>{
+  const scope=['refresh-and-repair'],s=adaptive('repair',{allowedOperations:scope});
+  scope.push('merge');const snap=s.snapshot();snap.realExecutorEnabled=true;snap.mandate.allowedOperations.push('deploy');snap.state.cache='fresh';
+  assert.deepEqual(s.snapshot().mandate.allowedOperations,['refresh-and-repair']);
+  assert.equal(s.snapshot().realExecutorEnabled,false);
+  assert.equal(s.snapshot().state.cache,'stale');
+  let reads=0;const bad=adaptive('repair',{clock:()=>{if(reads++===0)return Date.now();throw Error('clock')}});
+  assert.equal(bad.run(exact(bad)).reason,'invalid-or-regressive-clock');
+});
+
+test('EXECUTOR ADAPTATIVA: a reentrant clock cannot replay a transition or bypass revocation guards',()=>{
+  let session, nested, attempts=0;
+  const clock=()=>{if(session&&attempts++===0)nested=session.step(exact(session));return Date.now()};
+  session=adaptive('repair',{clock});
+  const result=session.step(exact(session));
+  assert.equal(nested.reason,'transition-in-progress');
+  assert.equal(result.attempts,1);
+  assert.equal(result.revision,1);
+});
