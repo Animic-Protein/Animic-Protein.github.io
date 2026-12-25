@@ -20,10 +20,21 @@
 
 <section class="card" aria-labelledby="transferHeading"><h2 id="transferHeading">3 · Transferència segura a GitHub Actions</h2><p>Utilitza només una petició de lectura vigent. NAV-R01.1 · Comprova que el recurs sigui <code>.github/workflows/validate.yml</code>, amb el punt inicial. Copia només el JSON. GitHub en comprovarà l’identificador.</p><p id="transferStatus" class="status" role="status" aria-live="polite">Prepara una petició repository.read.</p><label for="transferJson">request_json · JSON complet del mateix mandat</label><textarea id="transferJson" readonly rows="4"></textarea><div class="actions"><button id="copyRequestJson" class="secondary" disabled>Copiar request_json</button></div><p class="small"><a href="https://github.com/Animic-Protein/Animic-Protein.github.io/actions/workflows/navigator-zone-read.yml" target="_blank" rel="noopener noreferrer">Obrir el workflow de lectura (no validate.yml)</a>. La còpia no executa res; comprova la caducitat abans de prémer Run workflow.</p></section>
 
+<section class="card" aria-labelledby="explorationHeading">
+<h2 id="explorationHeading">AUTONOMIA EXPLORATORIA · 0.1</h2>
+<p>Assaig local i sintètic: NAVIGATOR pot cercar la via més simple, provar alternatives i tornar enrere sense demanar confirmació a cada pas. No és una execució real ni una prova de CI.</p>
+<p class="notice">Mandat local no autenticat · 15 minuts · fins a 4 intents · cost 0 € · <strong>EXECUTOR real desactivat</strong>. No amplia el mandat de zona ni permet fusionar, desplegar o escriure a GitHub.</p>
+<label for="explorationCase">Obstacle d’assaig</label><select id="explorationCase"></select>
+<div class="actions"><button id="explorationStart" class="primary">Iniciar assaig local</button><button id="explorationRun" class="primary" disabled>Explorar alternatives</button><button id="explorationStep" class="secondary" disabled>Un sol pas</button><button id="explorationRevoke" class="danger" disabled>Revocar assaig</button></div>
+<p id="explorationStatus" class="status" role="status" aria-live="polite">Sense assaig actiu.</p>
+<ol id="explorationTrail" aria-live="polite"></ol>
+<div class="actions"><button id="explorationExport" class="secondary" disabled>Exportar rastre sintètic</button><button id="explorationClear" class="secondary" disabled>Dissoldre assaig</button></div>
+</section>
 <section class="card" aria-labelledby="traceHeading"><h2 id="traceHeading">Rastre local reversible</h2><p>El rastre només viu en aquesta pestanya. Exportar-lo no executa cap operació.</p><button class="secondary" id="exportTrace" disabled>Exportar JSON</button><pre id="json" aria-live="polite">{}</pre></section>
 </main>
 <script type="module">
 import {createNavigatorZoneMandate,requestNavigatorZoneOperation,approveNavigatorZoneRequest,revokeNavigatorZoneMandate} from '../governanca/navigator-zones.mjs';
+import {createExplorationSession,EXPLORATION_CASES} from '../governanca/navigator-exploration.mjs';
 const $=selector=>document.querySelector(selector),REPOSITORY='Animic-Protein/Animic-Protein.github.io';
 let mandate=null,requests=[],events=[];
 function snapshot(){return mandate?{format:'navigator-zone-request/v1',zone:mandate.zone,mandate,requests,events,execution:'not-executed'}:{}}
@@ -40,4 +51,31 @@ async function copyTransfer(){refreshTransfer();const check=eligibleTransfer();i
 $('#copyRequestJson').addEventListener('click',copyTransfer);
 $('#issueMandate').addEventListener('click',issueMandate);$('#requestOperation').addEventListener('click',prepareRequest);$('#revokeMandate').addEventListener('click',revoke);$('#operation').addEventListener('change',()=>$('#draftDetails').hidden=$('#operation').value!=='pull-request.draft.create');$('#dissolve').addEventListener('click',()=>{mandate=null;requests=[];events=[];$('#zoneStatus').textContent='Rastre local dissolt. Sense mandat actiu.';$('#json').textContent='{}';$('#requests').replaceChildren();syncControls();show()});$('#exportTrace').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='navigator-zone-request.json';anchor.click();URL.revokeObjectURL(url)});
 $('#operation').dispatchEvent(new Event('change'));syncControls();show();
+let exploration=null;
+for(const item of EXPLORATION_CASES){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;$('#explorationCase').append(option)}
+const statusLabels={active:'ACTIU',resolved:'ALTERNATIVA VALIDADA (fixture)',quiet:'QUIES',revoked:'REVOCAT','awaiting-human':'LLINDAR HUMANDECISSION'};
+const reasonLabels={'verified-synthetic-alternative':'Els dos controls sintètics passen. No són execucions de Chromium o WebKit.','insufficient-evidence':'No hi ha evidència suficient. No es continua.','attempt-budget-exhausted':'Límit d’intents esgotat.','mandate-expired':'Mandat caducat.','external-effect-requires-separate-human-decision':'Cal una decisió humana separada. No s’ha sol·licitat cap execució.','local-human-revocation':'Revocació local; cap efecte extern.','alternatives-exhausted':'No queden alternatives segures.','invalid-or-regressive-clock':'Rellotge no fiable.','contract-denied':'El contracte NAVIGATOR ha refusat el pas.'};
+const candidateLabels={'retry-validation':'Repetir comprovació','refresh-cache':'Renovar memòria cau sintètica','skip-webkit':'Ometre WebKit','reobserve':'Reobservar','merge':'Fusionar','deploy':'Desplegar','enable-executor':'Activar EXECUTOR'};
+function renderExploration(){
+ const trace=exploration?.snapshot(),active=trace?.status==='active';
+ $('#explorationCase').disabled=active;$('#explorationStart').disabled=active;
+ for(const id of ['#explorationRun','#explorationStep','#explorationRevoke'])$(id).disabled=!active;
+ for(const id of ['#explorationExport','#explorationClear'])$(id).disabled=!trace;
+ $('#explorationStatus').textContent=trace?statusLabels[trace.status]+' · '+trace.attempts+'/'+trace.mandate.maxAttempts+' intents · '+(reasonLabels[trace.reason]??'Preparat per explorar.'):'Sense assaig actiu.';
+ $('#explorationTrail').replaceChildren();
+ for(const event of trace?.events??[]){
+   if(event.type==='exploration-closed')continue;
+   const li=document.createElement('li'),label=candidateLabels[event.candidate]??event.candidate;
+   li.textContent=label+' · '+(event.type==='candidate-excluded'?(event.reason==='human-required'?'reservat a HUMANDECISSION':'refusat'):event.outcome==='rolled-back'?'RETRODANSA · '+(event.evidence.status==='unknown'?'evidència insuficient':'prova sintètica fallida'):'prova sintètica superada');
+   $('#explorationTrail').append(li);
+ }
+}
+$('#explorationStart').addEventListener('click',()=>{const result=createExplorationSession({actorKind:'human',caseId:$('#explorationCase').value});if(result.accepted){exploration=result.session;renderExploration()}else $('#explorationStatus').textContent='QUIES · '+result.reason});
+$('#explorationStep').addEventListener('click',()=>{exploration?.step();renderExploration()});
+$('#explorationRun').addEventListener('click',()=>{exploration?.run();renderExploration()});
+$('#explorationRevoke').addEventListener('click',()=>{exploration?.revoke({actorKind:'human'});renderExploration()});
+$('#explorationClear').addEventListener('click',()=>{if(exploration?.snapshot().status==='active')exploration.revoke({actorKind:'human'});exploration=null;renderExploration()});
+$('#explorationExport').addEventListener('click',()=>{if(!exploration)return;const url=URL.createObjectURL(new Blob([JSON.stringify(exploration.snapshot(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='navigator-autonomia-exploratoria.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+renderExploration();
+
 </script></body></html>

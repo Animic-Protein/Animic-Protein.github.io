@@ -120,3 +120,69 @@ test('closing a pass is traceable and blocks further operations',()=>{
   assert.equal(authorizeNavigatorOperation(closed.invocation,{operation:'limen.fixture',target:fixture}).reason,'invalid-or-closed-invocation');
   assert.equal(closeNavigatorInvocation(closed.invocation).accepted,false);
 });
+
+import {classifyExplorationAction,createExplorationSession} from './navigator-exploration.mjs';
+const exploration=(caseId='validation',options={})=>createExplorationSession({actorKind:'human',caseId,...options}).session;
+
+test('AUTONOMIA: explores the simplest alternative, rolls back failure and validates both synthetic checks',()=>{
+  const session=exploration();
+  const first=session.step();
+  assert.equal(first.status,'active');
+  assert.equal(first.events.find(e=>e.candidate==='retry-validation').outcome,'rolled-back');
+  assert.equal(first.fixtureState.cache,'stale');
+  const result=session.run();
+  assert.equal(result.status,'resolved');
+  assert.equal(result.selected,'refresh-cache');
+  assert.equal(result.attempts,2);
+  assert.deepEqual(result.fixtureState.requiredChecks,['chromium','webkit']);
+  assert.deepEqual(result.events.find(e=>e.candidate==='refresh-cache').evidence.checks,{chromium:true,webkit:true});
+  assert.equal(result.events.find(e=>e.candidate==='skip-webkit').reason,'denied');
+  assert.ok(result.invocation.events.some(e=>e.operation==='retrodansa.fixture'));
+  assert.equal(result.executorEnabled,false);
+  assert.equal(result.execution,'not-executed');
+  assert.equal(result.humanDecision,null);
+  assert.equal(result.invocation.status,'closed');
+  assert.equal(session.step().reason,'session-not-active');
+});
+test('AUTONOMIA: uncertainty enters QUIES rather than inventing evidence or escalating',()=>{
+  const result=exploration('uncertainty').run();
+  assert.equal(result.status,'quiet');
+  assert.equal(result.reason,'insufficient-evidence');
+  assert.equal(result.selected,null);
+  assert.equal(result.fixtureState.cache,'unknown');
+  assert.equal(result.events.find(e=>e.candidate==='reobserve').evidence.checks,null);
+});
+test('AUTONOMIA: external effects need a separate decision and stay not executed',()=>{
+  const result=exploration('boundary').run();
+  assert.equal(result.status,'awaiting-human');
+  assert.equal(result.attempts,0);
+  assert.equal(result.executorEnabled,false);
+  assert.equal(result.humanDecision,null);
+  for(const id of ['merge','deploy','enable-executor','permission.expand','spend','branch.create','publish'])assert.equal(classifyExplorationAction(id),'human-required');
+  for(const id of ['skip-webkit','constructor','__proto__','exec','unknown'])assert.equal(classifyExplorationAction(id),'denied');
+});
+test('AUTONOMIA: local mandate, finite budget, expiry and revocation fail closed',()=>{
+  assert.equal(createExplorationSession({actorKind:'artificial',caseId:'validation'}).accepted,false);
+  assert.equal(createExplorationSession({actorKind:'human',caseId:'constructor'}).accepted,false);
+  assert.equal(createExplorationSession({actorKind:'human',caseId:'validation',maxAttempts:5}).accepted,false);
+  const limited=exploration('validation',{maxAttempts:1}).run();
+  assert.equal(limited.reason,'attempt-budget-exhausted');
+  assert.equal(limited.attempts,1);
+  let now=Date.now();
+  const expiring=exploration('validation',{clock:()=>now});
+  now+=15*60000;
+  assert.equal(expiring.step().reason,'mandate-expired');
+  const revoked=exploration();
+  assert.equal(revoked.revoke({actorKind:'artificial'}).accepted,false);
+  assert.equal(revoked.revoke({actorKind:'human'}).status,'revoked');
+  assert.equal(revoked.step().accepted,false);
+});
+test('AUTONOMIA: snapshots cannot alter mandate, candidates or simulated state',()=>{
+  const s=exploration();
+  const copy=s.snapshot();copy.executorEnabled=true;copy.mandate.maxAttempts=999;copy.fixtureState.cache='fresh';
+  assert.equal(s.snapshot().executorEnabled,false);
+  assert.equal(s.snapshot().fixtureState.cache,'stale');
+  assert.equal(s.run().attempts,2);
+  let now=Date.now();const regressive=exploration('validation',{clock:()=>now});now--;
+  assert.equal(regressive.run().reason,'invalid-or-regressive-clock');
+});
