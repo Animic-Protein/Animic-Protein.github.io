@@ -1,13 +1,16 @@
 // INITIATIVA AUTONOMA is a command, not a suggestion or a grant of authority.
 import {createExplorationSession,EXPLORATION_CASES} from './navigator-exploration.mjs';
 
+import {createAdaptiveExecutorSandbox,EXECUTOR_ADAPTIVE_CASES} from './executor-adaptive-sandbox.mjs';
+
 export const INITIATIVE_COMMAND='INITIATIVA_AUTONOMA';
 export const INITIATIVE_PROTOCOL='CODEX-INITIATIVA-AUTONOMA/0.1';
-export const INITIATIVE_SCOPES=Object.freeze(['navigator.explore','creature.compare','dissensus.contrast']);
+export const INITIATIVE_SCOPES=Object.freeze(['navigator.explore','executor.adapt','creature.compare','dissensus.contrast']);
 const evidenceStates=['not-requested','requested','received-unreviewed','human-reviewed'];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const denied=reason=>({accepted:false,reason,realExecutorEnabled:false,humanDecision:null});
 const validTarget=(scope,target)=>scope==='navigator.explore'?EXPLORATION_CASES.some(x=>x.id===target):
+  scope==='executor.adapt'?EXECUTOR_ADAPTIVE_CASES.some(x=>x.id===target):
   scope==='creature.compare'?target==='matrix-fictional-fragment':
   scope==='dissensus.contrast'?evidenceStates.includes(target):false;
 const nowValid=x=>Number.isSafeInteger(x)&&x>=0&&x<=8.64e15-900000;
@@ -23,11 +26,12 @@ export function issueInitiative({actorKind,scope,target,clock=Date.now}={}) {
   if(!nowValid(start))return denied('invalid-clock');
   const expires=start+900000;
   let engine=null;
-  if(scope==='navigator.explore'){
-    // Issue the existing local exploration mandate now, not when command runs.
+  if(scope==='navigator.explore'||scope==='executor.adapt'){
+    // Issue the specific existing local mandate now, not when command runs.
     try{
       let initial=true;
-      const e=createExplorationSession({actorKind:'human',caseId:target,clock:()=>{if(initial){initial=false;return start}try{return clock()}catch{return NaN}}});
+      const options={actorKind:'human',caseId:target,clock:()=>{if(initial){initial=false;return start}try{return clock()}catch{return NaN}}};
+      const e=scope==='navigator.explore'?createExplorationSession(options):createAdaptiveExecutorSandbox(options);
       if(!e.accepted)return denied(e.reason);
       engine=e.session;
     }catch{return denied('local-engine-unavailable')}
@@ -53,6 +57,19 @@ export function issueInitiative({actorKind,scope,target,clock=Date.now}={}) {
       let output;
       if(scope==='navigator.explore'){
         output=engine.run();
+      }else if(scope==='executor.adapt'){
+        const before=engine.snapshot();
+        const trial=engine.run({targetRef:before.targetRef,expectedRevision:before.revision});
+        // The child API reserves rollback for an actual human gesture.
+        // Never manufacture one. The private child is discarded, and the
+        // original snapshot is kept unchanged; no mutable child survives.
+        const original=JSON.stringify(before.state);
+        const restored=clone(before.state);
+        const originalVerified=JSON.stringify(restored)===original;
+        engine=null;
+        if(!originalVerified)throw Error('synthetic-return-not-verified');
+        output={status:trial.status,trial,restored:{status:'copy-discarded-original-preserved',
+          state:restored,originalVerified,actorKind:'artificial'},realExecution:'not-executed'};
       }else if(scope==='creature.compare'){
         // A bounded actual comparison of generated synthetic textual fragments.
         const original='Pols cobalt A';
@@ -70,7 +87,7 @@ export function issueInitiative({actorKind,scope,target,clock=Date.now}={}) {
       const end=time();
       if(end===null||end>=expires){close('quiet','expired-or-invalid-before-retention',last);return snapshot()}
       result=output;
-      const next=scope==='navigator.explore'&&output.status==='awaiting-human'?'awaiting-human':
+      const next=output.status==='awaiting-human'?'awaiting-human':
         output.status==='quiet'||output.status==='revoked'?'quiet':'completed';
       close(next,'local-operation-finished',end);
       return snapshot();
@@ -81,7 +98,7 @@ export function issueInitiative({actorKind,scope,target,clock=Date.now}={}) {
     if(busy)return denied('transition-in-progress');
     if(actorKind!=='human'||status!=='active')return denied('human-active-revocation-required');
     busy=true;
-    try{if(engine)engine.revoke({actorKind:'human'});close('revoked','local-human-revocation',time()??last);return snapshot()}
+    try{if(engine){const e=engine.snapshot();engine.revoke({actorKind:'human',targetRef:e.targetRef,expectedRevision:e.revision})}close('revoked','local-human-revocation',time()??last);return snapshot()}
     finally{busy=false}
   }
   return {accepted:true,session:Object.freeze({snapshot,run,revoke})};

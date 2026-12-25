@@ -154,6 +154,15 @@ try{
   assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
   await ia.locator('[data-initiative-revoke]').tap();
   assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  const executorIA=page.locator('[data-initiative-panel="executor"]');
+  await page.locator('#adaptiveCase').selectOption('repair');
+  await executorIA.locator('[data-initiative-grant]').tap();
+  await executorIA.locator('[data-initiative-run]').tap();
+  const executorIAResult=JSON.parse(await executorIA.locator('[data-initiative-output]').textContent());
+  assert.equal(executorIAResult.result.restored.status,'copy-discarded-original-preserved');
+  assert.equal(executorIAResult.result.restored.originalVerified,true);
+  assert.equal(executorIAResult.realExecutorEnabled,false);
+  await executorIA.locator('[data-initiative-revoke]').tap();
   assert.deepEqual(externalRequests,[],'la passada no contacta amb cap servei extern');
   await context.close();
   console.log('NAVIGATOR 0.7 zones · GitHub scope, one-use approval, veto, revocation, dissolution and no external execution: OK');

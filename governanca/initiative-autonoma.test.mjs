@@ -63,3 +63,16 @@ test('INITIATIVA: revoke and clock reentry fail closed',()=>{
   assert.equal(fresh.revoke({actorKind:'human'}).status,'revoked');
   assert.equal(fresh.run(request(scope,target)).accepted,false);
 });
+
+test('INITIATIVA: differentiated EXECUTOR mandate tests and restores only a synthetic copy',()=>{
+  const scope='executor.adapt',target='repair';
+  const {session}=issueInitiative({actorKind:'human',scope,target});
+  const result=session.run(request(scope,target));
+  assert.equal(result.status,'completed');
+  assert.equal(result.result.trial.status,'resolved');
+  assert.equal(result.result.trial.realExecutorEnabled,false);
+  assert.equal(result.result.restored.status,'copy-discarded-original-preserved');
+  assert.equal(result.result.restored.originalVerified,true);
+  assert.equal(result.result.restored.actorKind,'artificial');
+  assert.equal(result.realExecutorEnabled,false);
+});

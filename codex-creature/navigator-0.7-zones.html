@@ -45,6 +45,11 @@
 <p id="adaptiveState" aria-live="polite"></p><ol id="adaptiveTrail" aria-live="polite"></ol>
 <div class="actions"><button id="adaptiveRollback" class="danger" disabled>RETRODANSA: restaurar l’original</button><button id="adaptiveExport" class="secondary" disabled>Exportar rastre sintètic</button><button id="adaptiveClear" class="secondary" disabled>Dissoldre assaig</button></div>
 </section>
+<div class="notice" data-initiative-panel="executor">
+<h3 data-initiative-title>INITIATIVA AUTÒNOMA</h3>
+<p data-initiative-info></p><div class="actions"><button type="button" class="secondary" data-initiative-grant></button><button type="button" class="primary" data-initiative-run disabled></button><button type="button" class="danger" data-initiative-revoke disabled></button></div>
+<p data-initiative-status role="status" aria-live="polite"></p><details><summary>Rastre local</summary><pre data-initiative-output aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+</div>
 <section class="card" aria-labelledby="traceHeading"><h2 id="traceHeading">Rastre local reversible</h2><p>El rastre només viu en aquesta pestanya. Exportar-lo no executa cap operació.</p><button class="secondary" id="exportTrace" disabled>Exportar JSON</button><pre id="json" aria-live="polite">{}</pre></section>
 </main>
 <script type="module">
@@ -99,6 +104,8 @@ const autonomousInitiative=mountInitiative(document.querySelector('[data-initiat
 $('#explorationCase').addEventListener('change',autonomousInitiative.refresh);
 let adaptive=null;
 for(const item of EXECUTOR_ADAPTIVE_CASES){const option=document.createElement('option');option.value=item.id;option.textContent=item.label;$('#adaptiveCase').append(option)}
+const executorInitiative=mountInitiative(document.querySelector('[data-initiative-panel=executor]'),{scope:'executor.adapt',readTarget:()=>$('#adaptiveCase').value,labels:()=>({title:'INITIATIVA AUTÒNOMA · EXECUTOR sintètic',info:'Mandat separat: una execució adaptativa sobre una còpia fictícia, amb descart de la còpia i preservació de l’original. EXECUTOR real desactivat · 15 min · 0 €.'})});
+$('#adaptiveCase').addEventListener('change',executorInitiative.refresh);
 const adaptiveStatuses={active:'ACTIU',resolved:'EFECTE SINTÈTIC VERIFICAT',quiet:'QUIES',revoked:'REVOCAT','awaiting-human':'LLINDAR HUMANDECISSION','rolled-back':'ORIGINAL RESTAURAT'};
 const adaptiveReasons={...reasonLabels,'verified-synthetic-effect':'Els dos predicats de fixture passen. Cap execució de CI real.','local-human-rollback':'Estat sintètic original restaurat; mandat tancat.','mandate-expired-before-commit':'Mandat caducat abans de conservar l’efecte.'};
 const adaptiveLabels={...candidateLabels,'repair-config':'Corregir configuració','refresh-and-repair':'Renovar memòria cau i corregir configuració'};
