@@ -71,6 +71,10 @@ try{
  await page.locator('#polyStop').click();assert.ok(await page.evaluate(()=>polyRun===null&&media.controls));
  await page.locator('#polyFade2').selectOption('50');
  await page.locator('#polyDuration').selectOption('5');
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:({files})=>files?.[0]?.type==='audio/wav'});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async({files})=>{window.sharedPoly={name:files[0].name,size:files[0].size}}});
+ });
  await page.locator('#polyExport').click();
  await page.locator('#polyDownload').waitFor({state:'visible'});
  const exported=await page.evaluate(async()=>{
@@ -83,10 +87,19 @@ try{
  assert.equal(exported.record.operation,'polyloop-export');assert.equal(exported.record.parameters.seconds,5);
  assert.equal(exported.record.parameters.lanes[1].fadeMs,50);assert.equal(exported.record.parameters.lanes[1].period,.975);
  assert.equal(exported.record.canonical,false);
+ // The native player uses exactly the prepared WAV, never autoplays, and does not change provenance.
+ const preview=page.locator('#polyBridgeAudio');await preview.waitFor({state:'visible'});
+ assert.ok(await preview.evaluate(a=>a.paused&&a.loop&&a.src===document.querySelector('#polyDownload').href));
+ await page.locator('#polyShare').click();await page.waitForFunction(()=>window.sharedPoly?.name==='POLYLOOP-5s.wav');
+ assert.equal(await page.evaluate(()=>window.sharedPoly.size),44+5*44100*4);
+ await preview.evaluate(a=>a.play());await page.waitForFunction(()=>!document.querySelector('#polyBridgeAudio').paused);
+ await page.locator('#polyPlay').click();await page.waitForFunction(()=>polyRun?.voices?.length===3);
+ assert.ok(await preview.evaluate(a=>a.paused));await page.locator('#polyStop').click();
  // A download must be requested by the user; changing arrangement invalidates the URL.
  const downloading=page.waitForEvent('download');await page.locator('#polyDownload').click();const download=await downloading;
  assert.equal(download.suggestedFilename(),'POLYLOOP-5s.wav');
  await page.locator('#polyFade2').selectOption('0');assert.ok(await page.locator('#polyDownload').isHidden());
+ assert.ok(await preview.isHidden());assert.ok(await preview.evaluate(a=>a.paused&&!a.hasAttribute('src')));assert.ok(await page.locator('#polyShare').isDisabled());
  // An invalidation while an asynchronous render is pending suppresses stale bytes and provenance.
  await page.evaluate(async()=>{
   const original=renderPolyMix;let release;
