@@ -32,7 +32,8 @@ try{
   }).observe(canvas,{attributes:true});
  });
  await page.locator('#visualReverse').click();
- await page.waitForFunction(()=>document.querySelector('#visualCanvas').dataset.state==='complete',{},{timeout:30000});
+ await page.waitForFunction(()=>['complete','error'].includes(document.querySelector('#visualCanvas').dataset.state),{},{timeout:30000});
+ assert.equal(await canvas.getAttribute('data-state'),'complete',await page.locator('#visualStatus').textContent());
  const frames=await page.evaluate(()=>window.observedFrames);
  assert.deepEqual(frames.map(f=>f.index),Array.from({length:18},(_,i)=>17-i));
  assert.ok(frames[0].rgb[2]>180&&frames[0].rgb[0]<50,'first frame should be blue');
