@@ -8,6 +8,7 @@
 <div class="nav-wrap"><nav class="dept-nav" aria-label="Sis departaments"><a href="#harmonia">Harmonia</a><a href="#melodia">Melodia</a><a href="#ritme">Ritme</a><a href="#lyrics">Lyrics</a><a href="#audiovideo">Audio/Video</a><a href="#misce">Misce</a></nav></div>
 <div class="cross-link actions"><a class="button warm" href="#arranjaments">Arranjaments · espai transversal →</a><a class="button" href="?navigator-matrix=1#matrix">NAVIGATOR MATRIX · llindar iPhone →</a><a class="button warm" href="./navigator-0.5-rehearsal.html">NAVIGATOR 0.5 · assaig manual per a iPhone →</a><a class="button warm" href="./navigator-0.6-rehearsal.html">NAVIGATOR 0.6 · travessa sintètica de cinc disposicions →</a><a class="button warm" href="./navigator-0.7-zones.html">NAVIGATOR · permisos i autonomia exploratòria →</a><a class="button" href="../t08/">T08 · banc d’assaig dels instruments →</a></div>
 <main>
+<section id="plantilla-escenica" class="panel" style="padding:1.2rem;scroll-margin-top:72px;margin:1rem 0" aria-labelledby="ensembleHeading"><h2 id="ensembleHeading">Plantilla escènica · cinc solistes, cor i orquestra</h2><div id="ensembleBody"></div><div class="actions"><button type="button" class="secondary" id="exportEnsemble">Exportar referència de plantilla JSON</button></div></section>
 <details id="set-respostes" style="margin:1rem auto;max-width:900px">
 <summary style="cursor:pointer;padding:1rem">Ritme · Set respostes · CREATURE × DISSENSUS</summary>
 <ap-set-respostes></ap-set-respostes>
@@ -16,6 +17,7 @@
 <section class="panel workspace" id="arranjaments" aria-labelledby="arrangementsHeading">
 <p class="eyebrow">ESPAI TRANSVERSAL · NO ÉS UN SETÈ DEPARTAMENT</p>
 <h2 id="arrangementsHeading">Arranjaments</h2>
+<p class="form-note" data-ensemble-department="arranjaments"></p>
 <p class="muted">Organitza l’arranjament d’una cançó, un tema, un solo, una melodia o un altre material. Aquesta fitxa només guarda referències i decisions locals: no modifica els fragments originals ni els fitxers de GarageBand.</p>
 <div class="arrangement-axes" aria-label="Preguntes opcionals d’arranjament">
 <article class="arrangement-axis"><strong>Funció</strong><p>Què aporta cada veu, línia o capa?</p></article>
@@ -27,7 +29,8 @@
 </div>
 <p class="form-note">Les sis disposicions són preguntes de treball, no una llista obligatòria. Harmonia Viva continua sent la cambra específica per escoltar relacions harmòniques; aquí pots coordinar una proposta entre departaments.</p><p><a class="button secondary" href="../harmonia-viva/">Obrir Harmonia Viva · cambra d’arranjament 1.0 ↗</a></p>
 <form id="arrangementForm" class="compose" data-arrangement-form>
-<div class="field"><label for="arrangementScope">Material que vols arranjar</label><select id="arrangementScope" name="scope"><option value="song">Cançó</option><option value="theme">Tema</option><option value="solo">Solo</option><option value="melody">Melodia</option><option value="other">Altre fragment</option></select></div>
+<div class="field"><label for="arrangementScope">Material que vols arranjar</label><select id="arrangementScope" name="scope"><option value="song">Cançó</option><option value="theme">Tema</option><option value="solo">Solo</option><option value="melody">Melodia</option><option value="scene">Escena / acte</option><option value="opera">Òpera / obra completa</option><option value="other">Altre fragment</option></select></div>
+<div class="field"><label for="arrangementEnsemble">Plantilla de l’arranjament (opcional)</label><select id="arrangementEnsemble" name="ensembleProfile"><option value="">No especificada / anterior</option></select><span class="tiny">Referència artística; no assigna parts ni modifica les fonts.</span></div>
 <div class="field"><label for="arrangementTitle">Nom de treball</label><input id="arrangementTitle" name="title" maxlength="120" required placeholder="Títol provisional de l’arranjament"></div>
 <div class="field"><label for="arrangementAuthor">Autoria / procedència</label><input id="arrangementAuthor" name="author" maxlength="180" placeholder="Qui l’ha creat o d’on prové?"></div>
 <div class="field"><label for="arrangementSourceFragment">Fragment local relacionat (opcional)</label><select id="arrangementSourceFragment" name="sourceFragment"><option value="">Cap; només una referència</option></select><span class="tiny">Enllaça per ID i títol; no copia ni altera la fitxa original.</span></div>
@@ -58,6 +61,37 @@ var DEPTS=[
 {id:"audiovideo",name:"Audio/Video",about:"Relació entre so, imatge, temps i presència escènica.",tool:"Looperum · Videodrum · Spectrum Annalis",url:"../portal-multimedia/",outs:["Ritme","Misce","Lyrics"],connect:["Comença només amb una imatge o textura de so; convida l’altra capa a entrar més tard.","Prova si la imatge anticipa, segueix o contradiu el so.","Congela un instant i decideix si el silenci que l’envolta també forma part del material."],prompt:"Quines dues capes vols posar en relació?"},
 {id:"misce",name:"Misce",about:"Cambra transversal per a materials encara sense lloc clar.",tool:"Archivum · custòdia i procedència",url:"../portal-multimedia/#archivum",outs:["Harmonia","Melodia","Ritme","Lyrics","Audio/Video"],connect:["Descriu què has rebut abans d’interpretar-ho.","Relaciona aquest objecte amb dos departaments i anota què canvia en cada parella.","Deixa’l transversal, divideix-lo, retorna’l o guarda’n només la referència."],prompt:"Què ha arribat, d’on ve i què encara no saps d’aquest material?"}
 ];
+var ENSEMBLE_PROFILE={
+  "id": "creature-cambra-2026-12-26-v1",
+  "date": "2026-12-26",
+  "label": "5 solistes + cor de cambra + orquestra de cambra",
+  "status": "plantilla artística",
+  "soloists": [
+    "Soprano",
+    "Contralt",
+    "Tenor",
+    "Baríton",
+    "Baix"
+  ],
+  "choir": {
+    "label": "Cor de cambra",
+    "proposal": "SATB, 8–12 cantaires (2–3 per corda); distribució i divisi segons disponibilitat."
+  },
+  "orchestra": {
+    "label": "Orquestra de cambra",
+    "proposal": "Proposta inicial flexible: flauta, oboè, clarinet, fagot, trompa, percussió; cordes 2/2/1/1/1 (violí I/II, viola, violoncel, contrabaix). 13 instrumentistes; electrònica i baix elèctric opcionals, fora del recompte."
+  },
+  "legacy": "Les versions amb tres multiinstrumentistes es conserven; la plantilla nova no les substitueix automàticament.",
+  "departments": {
+    "harmonia": "Distribueix harmonia, pedals i friccions entre cinc solistes, cor i orquestra; reserva espai per a text i respiració. Harmonia Viva: experimenta reduccions abans d’orquestrar.",
+    "melodia": "Dissenya cinc línies diferenciades; contralt i tenor poden adquirir motius propis. Cor i instruments poden respondre, doblar o discrepar. Registre i tessitura segons cada intèrpret.",
+    "ritme": "Coordina mètrica, pols, síncopes, respiracions i silencis de totes les parts. Pulsarium i Looperum: proves rítmiques reversibles; no cal quantitzar el cor.",
+    "lyrics": "Assigna provisionalment personatges, paraula individual i paraula coral; permet alternança de llengües, declamació i silenci. L’autor decideix el text i el repartiment final.",
+    "audiovideo": "Planifica capes i pistes separades (5 solistes, cor, orquestra per famílies), sincronització, escolta i cues de llum/videoart. GarageBand: intercanvi manual.",
+    "misce": "Custòdia: registre de plantilla, versió, fonts, partitures i particel·les; inventari d’intèrprets, necessitats tècniques i escèniques. Archivum conserva originals i variants.",
+    "arranjaments": "Coordina la mateixa plantilla des d’una fitxa opcional: funció, registre, densitat, variació, sosteniment i espai. Cap selecció no reassigna fragments ni adopta una variant."
+  }
+};
 var KEY="codex-creature-fragments-v1";
 var ARRANGEMENT_KEY="codex-creature-arrangements-v1";
 var REHEARSAL_MODE=new URLSearchParams(window.location.search).get("navigator-rehearsal")==="1";
@@ -72,7 +106,7 @@ sessionStorage.setItem(REHEARSAL_MARKER,"active");
 }
 var fragments=read();
 var arrangements=readArrangements();
-var ARRANGEMENT_SCOPES={song:"Cançó",theme:"Tema",solo:"Solo",melody:"Melodia",other:"Altre fragment"};
+var ARRANGEMENT_SCOPES={song:"Cançó",theme:"Tema",solo:"Solo",melody:"Melodia",scene:"Escena / acte",opera:"Òpera / obra completa",other:"Altre fragment"};
 var ARRANGEMENT_AXES=[{id:"function",name:"Funció",question:"Què aporta cada veu, línia o capa?"},{id:"support",name:"Sosteniment",question:"Què sosté cada part i deixa espai a les altres?"},{id:"register",name:"Registre",question:"Com es distribueixen les parts entre veus i instruments?"},{id:"density",name:"Densitat",question:"Què canvia si afegim o retirem una capa?"},{id:"variation",name:"Variació",question:"Què canviem i què preservem de la font?"},{id:"space",name:"Espai",question:"On entren pauses, silencis o respiració?"}];
 function $(s){return document.querySelector(s)}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -84,6 +118,21 @@ function persistArrangements(){try{if(REHEARSAL_MODE)sessionStorage.setItem(ARRA
 function renderRehearsalStatus(){if(!REHEARSAL_MODE)return;var result=$("#navigatorRehearsalResult"),source=fragments.find(function(item){return item.id===REHEARSAL_SOURCE_ID});if(!result)return;if(!source){result.textContent="El fixture ja no hi és. Pots acabar l’assaig i esborrar la sessió.";return}var copy=fragments.find(function(item){return item.parentId===source.id&&item.decision==="received-copy"});if(source.decision==="transfer-approved"&&copy&&copy.origin==="melodia"&&copy.content===source.content){result.textContent="Resultat observat: has aprovat HARMONIA → MELODIA i Creature ha creat una còpia fictícia dins la sessió. NAVIGATOR no ha triat per tu.";return}if(source.decision==="returned"||source.decision==="discarded"){result.textContent="Resultat observat: has triat "+source.decision+". No s’ha creat cap còpia; NAVIGATOR no ha triat per tu.";return}result.textContent="Fixture preparat. Revisa’l a Harmonia i decideix si l’aproves, el retornes o el descartes."}
 function axisById(id){return ARRANGEMENT_AXES.find(function(x){return x.id===id})}
 function arrangementSourceOptions(){var select=$("#arrangementSourceFragment");if(!select)return;var selected=select.value;select.innerHTML='<option value="">Cap; només una referència</option>'+fragments.map(function(f){var d=DEPTS.find(function(x){return x.id===f.origin});return '<option value="'+esc(f.id)+'">'+esc(f.title||"Sense títol")+" · "+esc(d?d.name:f.origin)+" · v"+esc(f.version)+'</option>'}).join("");if(selected&&fragments.some(function(f){return f.id===selected}))select.value=selected}
+function ensembleReference(a){
+if(typeof a.ensembleProfile!=="string"||!a.ensembleProfile)return "";
+var label=a.ensembleProfile===ENSEMBLE_PROFILE.id?ENSEMBLE_PROFILE.label:"Plantilla importada no reconeguda: "+a.ensembleProfile;
+return '<p class="tiny">Plantilla: '+esc(label)+' · <a href="#plantilla-escenica">referència</a></p>';
+}
+function renderEnsemble(){
+var p=ENSEMBLE_PROFILE;
+$("#ensembleBody").innerHTML='<p class="lead">'+esc(p.label)+'</p><div class="connector-grid"><article class="connector"><strong>Solistes</strong><p>'+p.soloists.map(esc).join(" · ")+'</p></article><article class="connector"><strong>'+esc(p.choir.label)+'</strong><p>'+esc(p.choir.proposal)+'</p></article><article class="connector"><strong>'+esc(p.orchestra.label)+'</strong><p>'+esc(p.orchestra.proposal)+'</p></article><article class="connector"><strong>Continuïtat</strong><p>'+esc(p.legacy)+'</p></article></div><p class="tiny">Plantilla de referència · '+esc(p.date)+' · dotacions i repartiment definitiu pendents de decisió artística. No altera dades locals.</p>';
+$("#arrangementEnsemble").add(new Option(p.label,p.id));
+document.querySelectorAll("[data-ensemble-department]").forEach(function(n){
+n.textContent=p.departments[n.dataset.ensembleDepartment]||"";
+var link=document.createElement("a");link.href="#plantilla-escenica";link.textContent=" · Veure plantilla comuna";n.append(link);
+});
+$("#exportEnsemble").onclick=function(){download(JSON.stringify(p,null,2),"codex-creature-plantilla-cambra-v1.json","application/json")};
+}
 function renderArrangements(){
 var list=$("#arrangementsList");if(!list)return;
 list.innerHTML=arrangements.length?arrangements.map(function(a){
@@ -95,7 +144,7 @@ return '<article class="arrangement-variant"><div class="fraghead"><div><strong>
 }).join(""):'<div class="empty">Encara no hi ha variants. Pots registrar-ne una després d’una proposta o d’un assaig.</div>';
 var aEvents=(a.events||[]).map(function(ev){return '<li>'+esc(ev.at||"")+' · '+esc(ev.type||"event")+' · '+esc(ev.decision||"")+'</li>'}).join("");
 var variantForm='<form class="compose arrangement-variant-form" data-arr-variant-form="'+esc(a.id)+'"><div class="field"><label for="variant-title-'+esc(a.id)+'">Nom de la variant</label><input id="variant-title-'+esc(a.id)+'" name="title" maxlength="120" placeholder="Per exemple: veu sola, trio o retorn" required></div><div class="field"><label for="variant-axis-'+esc(a.id)+'">Pregunta d’arranjament (opcional)</label><select id="variant-axis-'+esc(a.id)+'" name="axis" data-arr-axis="'+esc(a.id)+'"><option value="">Cap disposició triada</option>'+ARRANGEMENT_AXES.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join("")+'</select></div><div class="field"><label for="variant-dept-'+esc(a.id)+'">Departament següent (opcional)</label><select id="variant-dept-'+esc(a.id)+'" name="department"><option value="">Encara no triat</option>'+DEPTS.map(function(d){return '<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>'}).join("")+'</select></div><div class="field wide"><label for="variant-note-'+esc(a.id)+'">Descripció / rastre de prova</label><textarea id="variant-note-'+esc(a.id)+'" name="note" maxlength="3000" placeholder="Anota què es prova i què queda intacte."></textarea></div><div class="field wide"><p class="dice" id="variant-axis-hint-'+esc(a.id)+'" aria-live="polite">La pregunta és opcional; no hi ha una proposta automàtica.</p><button type="submit">Registrar variant com a pendent de decisió</button></div></form>';
-return '<article class="fragment arrangement-card"><div class="fraghead"><div><span class="tag">ARRANJAMENT · '+esc(ARRANGEMENT_SCOPES[a.scope]||"Altre fragment")+'</span><h3>'+esc(a.title)+'</h3></div><span class="badge">Fitxa local · v'+esc(a.version)+'</span></div><div class="meta"><span>Autoria: '+esc(a.author||"No declarada")+'</span><span>Actualitzada: '+esc(a.updatedAt||a.createdAt||"")+'</span></div>'+(a.reference?'<p class="tiny">Font / fitxer: '+esc(a.reference)+'</p>':"")+source+'<p><strong>Departaments implicats:</strong> '+refs+'</p>'+(a.intention?'<p>'+esc(a.intention)+'</p>':"")+'<div class="transfer"><strong>Variants i decisions humanes</strong>'+variants+variantForm+'<div class="actions"><button class="secondary" type="button" data-arr-export="'+esc(a.id)+'">Exportar aquesta fitxa JSON</button></div></div>'+(aEvents?'<details><summary>Veure rastre de la fitxa</summary><ul>'+aEvents+'</ul></details>':"")+'</article>'
+return '<article class="fragment arrangement-card"><div class="fraghead"><div><span class="tag">ARRANJAMENT · '+esc(ARRANGEMENT_SCOPES[a.scope]||"Altre fragment")+'</span><h3>'+esc(a.title)+'</h3></div><span class="badge">Fitxa local · v'+esc(a.version)+'</span></div><div class="meta"><span>Autoria: '+esc(a.author||"No declarada")+'</span><span>Actualitzada: '+esc(a.updatedAt||a.createdAt||"")+'</span></div>'+(a.reference?'<p class="tiny">Font / fitxer: '+esc(a.reference)+'</p>':"")+source+ensembleReference(a)+'<p><strong>Departaments implicats:</strong> '+refs+'</p>'+(a.intention?'<p>'+esc(a.intention)+'</p>':"")+'<div class="transfer"><strong>Variants i decisions humanes</strong>'+variants+variantForm+'<div class="actions"><button class="secondary" type="button" data-arr-export="'+esc(a.id)+'">Exportar aquesta fitxa JSON</button></div></div>'+(aEvents?'<details><summary>Veure rastre de la fitxa</summary><ul>'+aEvents+'</ul></details>':"")+'</article>'
 }).join(""):'<div class="empty">Cap arranjament desat. Crear una fitxa no modifica cap fragment ni produeix canvis de so.</div>';
 }
 function exportArrangements(data,name){download(JSON.stringify(data,null,2),name,"application/json")}
@@ -103,6 +152,7 @@ function createArrangement(form){
 var data=new FormData(form),title=String(data.get("title")||"").trim(),scope=String(data.get("scope")||"other"),sourceId=String(data.get("sourceFragment")||""),source=fragments.find(function(f){return f.id===sourceId}),now=new Date().toISOString();
 if(!title){toast("Escriu un nom de treball per crear la fitxa.");return}
 var item={id:"CCA-"+makeId().slice(3),version:1,title:title,scope:ARRANGEMENT_SCOPES[scope]?scope:"other",author:String(data.get("author")||"").trim()||"Autoria no declarada",reference:String(data.get("reference")||"").trim(),sourceFragment:source?{id:source.id,title:source.title,origin:source.origin,version:source.version}:null,departments:data.getAll("departments").filter(function(id){return DEPTS.some(function(d){return d.id===id})}),intention:String(data.get("intention")||"").trim(),createdAt:now,updatedAt:now,decision:"open",localOnly:true,canonical:false,reversible:true,variants:[],events:[{at:now,type:"arrangement-created",decision:"human-created",localOnly:true}]};
+if(data.get("ensembleProfile")===ENSEMBLE_PROFILE.id)item.ensembleProfile=ENSEMBLE_PROFILE.id;
 arrangements.unshift(item);if(persistArrangements()){form.reset();arrangementSourceOptions();toast("Fitxa d’arranjament desada localment.")}
 }
 function addArrangementVariant(form,arrangementId){
@@ -132,7 +182,7 @@ DEPTS.forEach(function(d){
 var sec=document.createElement("section");sec.className="panel workspace";sec.id=d.id;
 var tool=d.url?'<a class="button secondary" href="'+esc(d.url)+'" target="_blank" rel="noopener">Obrir '+esc(d.tool)+' ↗</a>':'<span class="button secondary">'+esc(d.tool)+'</span>';
 var connector=d.connect.map(function(c,i){return '<article class="connector"><strong>Entrada '+(i+1)+'</strong><p>'+esc(c)+'</p><div class="actions"><button type="button" class="secondary" data-seed="'+d.id+'" data-i="'+i+'">Usar com a pregunta</button></div></article>'}).join("");
-sec.innerHTML='<p class="eyebrow">DEPARTAMENT · '+esc(d.id.toUpperCase())+'</p><h2>'+esc(d.name)+'</h2><p class="muted">'+esc(d.about)+'</p><div class="link-tools">'+tool+'<a href="https://www.apple.com/mac/garageband/" target="_blank" rel="noopener">GarageBand · intercanvi manual ↗</a><a href="../experiments/kreator-rpg/" target="_blank" rel="noopener">KREATOR RPG ↗</a></div><p class="tag">CONNECTORS D’ENTRADA · PROPOSTES</p><div class="connector-grid">'+connector+'</div><div class="tools"><button class="warm" type="button" data-dice="'+d.id+'">Invocar daus · opcional</button><span class="dice" id="dice-'+d.id+'" aria-live="polite">Cap tirada feta. Pots continuar sense daus.</span></div><form class="compose" data-form="'+d.id+'"><div class="field"><label for="'+d.id+'-title">Títol provisional</label><input id="'+d.id+'-title" name="title" maxlength="100" placeholder="Nom de treball del fragment"></div><div class="field"><label for="'+d.id+'-author">Autoria / procedència declarada</label><input id="'+d.id+'-author" name="author" maxlength="160" placeholder="Qui l’ha creat o d’on prové?"></div><div class="field wide"><label for="'+d.id+'-content">Fragment, nota o descripció</label><textarea id="'+d.id+'-content" name="content" maxlength="12000" placeholder="'+esc(d.prompt)+'"></textarea></div><div class="field"><label for="'+d.id+'-file">Fitxer de treball (opcional)</label><input id="'+d.id+'-file" name="file" type="file" accept=".txt,.md,.json,.mid,.midi,.wav,.aiff,.aif,.nam,.xml,.mp3,.m4a,.mov,.mp4,.png,.jpg,.jpeg,.pdf"><span class="tiny">El fitxer queda local i s’inclou només en exportar JSON. Els `.nam` i `.xml` es conserven com a originals; Creature no els interpreta.</span></div><div class="field"><label for="'+d.id+'-dest">Possible sortida</label><select id="'+d.id+'-dest" name="dest"><option value="">Encara no triada</option>'+outsHtml(d)+'</select></div><div class="field wide"><label for="'+d.id+'-note">Nota / decisió humana (opcional)</label><input id="'+d.id+'-note" name="note" maxlength="300" placeholder="Què vols provar, conservar o deixar obert?"></div><div class="field wide"><div class="form-note">Desar crea un registre local. Aprovar el traspàs crearà una còpia a la destinació; l’original es conserva.</div><div class="actions"><button type="submit">Desar fragment a '+esc(d.name)+'</button></div></div></form><p class="tag">FRAGMENTS D’AQUESTA CAMBRA</p><div class="fragment-list" id="list-'+d.id+'" aria-live="polite"></div>';
+sec.innerHTML='<p class="eyebrow">DEPARTAMENT · '+esc(d.id.toUpperCase())+'</p><h2>'+esc(d.name)+'</h2><p class="muted">'+esc(d.about)+'</p><p class="form-note" data-ensemble-department="'+esc(d.id)+'"></p><div class="link-tools">'+tool+'<a href="https://www.apple.com/mac/garageband/" target="_blank" rel="noopener">GarageBand · intercanvi manual ↗</a><a href="../experiments/kreator-rpg/" target="_blank" rel="noopener">KREATOR RPG ↗</a></div><p class="tag">CONNECTORS D’ENTRADA · PROPOSTES</p><div class="connector-grid">'+connector+'</div><div class="tools"><button class="warm" type="button" data-dice="'+d.id+'">Invocar daus · opcional</button><span class="dice" id="dice-'+d.id+'" aria-live="polite">Cap tirada feta. Pots continuar sense daus.</span></div><form class="compose" data-form="'+d.id+'"><div class="field"><label for="'+d.id+'-title">Títol provisional</label><input id="'+d.id+'-title" name="title" maxlength="100" placeholder="Nom de treball del fragment"></div><div class="field"><label for="'+d.id+'-author">Autoria / procedència declarada</label><input id="'+d.id+'-author" name="author" maxlength="160" placeholder="Qui l’ha creat o d’on prové?"></div><div class="field wide"><label for="'+d.id+'-content">Fragment, nota o descripció</label><textarea id="'+d.id+'-content" name="content" maxlength="12000" placeholder="'+esc(d.prompt)+'"></textarea></div><div class="field"><label for="'+d.id+'-file">Fitxer de treball (opcional)</label><input id="'+d.id+'-file" name="file" type="file" accept=".txt,.md,.json,.mid,.midi,.wav,.aiff,.aif,.nam,.xml,.mp3,.m4a,.mov,.mp4,.png,.jpg,.jpeg,.pdf"><span class="tiny">El fitxer queda local i s’inclou només en exportar JSON. Els `.nam` i `.xml` es conserven com a originals; Creature no els interpreta.</span></div><div class="field"><label for="'+d.id+'-dest">Possible sortida</label><select id="'+d.id+'-dest" name="dest"><option value="">Encara no triada</option>'+outsHtml(d)+'</select></div><div class="field wide"><label for="'+d.id+'-note">Nota / decisió humana (opcional)</label><input id="'+d.id+'-note" name="note" maxlength="300" placeholder="Què vols provar, conservar o deixar obert?"></div><div class="field wide"><div class="form-note">Desar crea un registre local. Aprovar el traspàs crearà una còpia a la destinació; l’original es conserva.</div><div class="actions"><button type="submit">Desar fragment a '+esc(d.name)+'</button></div></div></form><p class="tag">FRAGMENTS D’AQUESTA CAMBRA</p><div class="fragment-list" id="list-'+d.id+'" aria-live="polite"></div>';
 grid.after(sec);
 });
 }
@@ -188,7 +238,7 @@ $("#clearArrangements").onclick=function(){if(!arrangements.length)return toast(
 $("#exportAll").onclick=function(){download(JSON.stringify({format:"codex-creature-fragments",version:1,exportedAt:new Date().toISOString(),fragments:fragments},null,2),"codex-creature-rastre.json","application/json")};
 $("#importAll").onchange=async function(e){var file=e.target.files&&e.target.files[0];if(!file)return;try{var count=importFragments(JSON.parse(await file.text()));persist();toast(count+" còpia/es importades; els originals locals es conserven.")}catch(err){toast("Aquest JSON no sembla una fitxa Còdex Creature compatible.")}e.target.value=""};
 $("#clearAll").onclick=function(){if(!fragments.length)return toast("No hi ha dades locals.");if(!confirm("Esborrar totes les fitxes d’aquest navegador?"))return;fragments=[];persist();toast("Fitxes locals esborrades.")};
-build();render();
+build();renderEnsemble();render();
 if(REHEARSAL_MODE){
 $("#navigatorRehearsal").hidden=false;
 renderRehearsalStatus();

@@ -51,6 +51,12 @@ try {
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Mobile page has no horizontal overflow');
   assert.equal(await page.locator('.dept-grid').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length),1,'Department cards use a single mobile column');
 
+  assert.equal(await page.locator('#plantilla-escenica').count(),1);
+  assert.match(await page.locator('#ensembleBody').innerText(),/Soprano · Contralt · Tenor · Baríton · Baix/);
+  assert.match(await page.locator('#ensembleBody').innerText(),/Cor de cambra/);
+  assert.match(await page.locator('#ensembleBody').innerText(),/Orquestra de cambra/);
+  assert.equal(await page.locator('[data-ensemble-department]').count(),7,'Six departments plus arrangements use the common profile');
+  assert.equal(await page.locator('#arrangementEnsemble').inputValue(),'','Legacy or unspecified remains the default');
   const departments=[
     {id:'harmonia',title:'PROVA · Pedal blau',content:'Pedal blau, sense acord final'},
     {id:'melodia',title:'PROVA · Tres notes',content:'Tres notes ascendents; final obert'},
@@ -81,7 +87,8 @@ try {
   assert.equal(received.decision,'received-copy');
   assert.equal(received.events[0].decision,'human-approved');
 
-  await page.locator('#arrangementScope').selectOption('song');
+  await page.locator('#arrangementScope').selectOption('scene');
+  await page.locator('#arrangementEnsemble').selectOption('creature-cambra-2026-12-26-v1');
   await page.locator('input#arrangementTitle').fill('Assaig fictici de la cançó');
   await page.locator('#arrangementAuthor').fill('Autoria de prova');
   await page.locator('#arrangementSourceFragment').selectOption(originalId);
@@ -91,6 +98,8 @@ try {
   await page.locator('#arrangementForm button[type="submit"]').click();
   let arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
   assert.equal(arrangement.sourceFragment.id,originalId);
+  assert.equal(arrangement.scope,'scene');
+  assert.equal(arrangement.ensembleProfile,'creature-cambra-2026-12-26-v1');
   assert.deepEqual(Object.keys(arrangement.sourceFragment).sort(),['id','origin','title','version'].sort(),'Arrangement links to source metadata without copying fragment content');
   assert.deepEqual(arrangement.departments,['harmonia','melodia']);
   assert.equal(arrangement.decision,'open','Creating an arrangement does not decide its artistic outcome');
@@ -113,6 +122,8 @@ try {
   assert.equal(await page.locator('#arrangementsList .arrangement-card').count(),1,'The arrangement survives a page reload');
   arrangement=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]')[0]);
   assert.equal(arrangement.variants[0].decision,'oberta');
+  assert.equal(arrangement.ensembleProfile,'creature-cambra-2026-12-26-v1','Profile persists after reload');
+  assert.match(await page.locator('#arrangementsList').innerText(),/5 solistes \+ cor de cambra \+ orquestra de cambra/);
   assert.equal(arrangement.variants[0].events.at(-1).actor,'human');
   fragments=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]'));
   assert.equal(fragments.find(fragment=>fragment.id===originalId).content,'Pedal blau, sense acord final','Arrangement variants do not alter the original fragment');
@@ -147,6 +158,7 @@ try {
   assert.equal(arrangementExport.format,'codex-creature-arrangements');
   assert.equal(fragmentExport.format,'codex-creature-fragments');
   assert.equal(arrangementExport.arrangements[0].variants[0].decision,'oberta');
+  assert.equal(arrangementExport.arrangements[0].ensembleProfile,'creature-cambra-2026-12-26-v1');
   assert.equal(fragmentExport.fragments.length,7,'Fragment export includes six test fragments and the received copy');
 
   // Clearing either key must leave the other data set intact; both exports restore independently.
@@ -156,6 +168,7 @@ try {
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]').length),7);
   await page.locator('#importArrangements').setInputFiles(arrangementPath);
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1')||'[]').length===1);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-creature-arrangements-v1'))[0].ensembleProfile),'creature-cambra-2026-12-26-v1');
   page.once('dialog',dialog=>dialog.accept());
   await page.locator('#clearAll').click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('codex-creature-fragments-v1')||'[]').length===0);
@@ -218,6 +231,8 @@ try {
   await page.locator('a[href="./codex-creature/"]').click();
   await page.waitForURL('**/codex-creature/');
   assert.equal(await page.title(),'Còdex Creature · Matriu escènica','Creature route remains available offline');
+  assert.match(await page.locator('#ensembleBody').innerText(),/Soprano · Contralt · Tenor · Baríton · Baix/);
+  assert.equal(await page.locator('[data-ensemble-department]').count(),7);
   assert.equal(await page.locator('.dept-card').count(),6);
   assert.equal(await page.locator('.workspace').count(),7);
   assert.deepEqual(await page.evaluate(()=>({
