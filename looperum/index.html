@@ -203,11 +203,13 @@ function captureVisualFrames(target,plan,context,signal,frames){
       else frameId=requestAnimationFrame(()=>{take(target.currentTime);schedule()});
     }
     signal.addEventListener('abort',cancel,{once:true});target.addEventListener('error',error);target.addEventListener('ended',ended);
-    timeout=setTimeout(()=>finish(new Error('Temps de captura excedit; '+frames.length+'/'+plan.times.length+' mostres')),15000);
+    timeout=setTimeout(()=>finish(new Error('Temps de captura excedit; '+frames.length+'/'+plan.times.length+' mostres; time='+target.currentTime+'; paused='+target.paused+'; seeking='+target.seeking+'; readyState='+target.readyState)),15000);
     try{
       const start=plan.times[0]-plan.period/2;
       if(Math.abs(target.currentTime-start)>.001)target.currentTime=start;
       target.playbackRate=1;
+      // WebKit pot deixar de presentar fotogrames quan el vídeo queda fora de pantalla.
+      target.scrollIntoView({block:'center',behavior:'instant'});
       schedule();
       const p=target.play();p?.catch(finish);
     }catch(e){finish(e)}
@@ -239,6 +241,7 @@ async function startVisual(){
     if(signal.aborted)throw new DOMException('Cancel·lat','AbortError');
     visualStatus('MOVIOLA VISUAL · inversió sense so');
     canvas.dataset.state='playing';
+    canvas.scrollIntoView({block:'center',behavior:'instant'});
     for(let i=frames.length-1;i>=0;i--){
       if(signal.aborted)throw new DOMException('Cancel·lat','AbortError');
       c.putImageData(frames[i],0,0);
