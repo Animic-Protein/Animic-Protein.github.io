@@ -160,7 +160,7 @@ function syncVisual(){
 function restoreVisual(run){
   // La mateixa font queda en pausa, a la posició anterior a l'experiment.
   if(media!==run.target)return;
-  run.target.controls=run.controls;run.target.muted=run.muted;
+  run.target.pause();run.target.controls=run.controls;run.target.muted=run.muted;
   try{run.target.currentTime=run.position}catch{}
 }
 function stopVisual(){
@@ -170,17 +170,18 @@ function stopVisual(){
   if(canvas.hidden===false){canvas.hidden=true;canvas.width=1;canvas.height=1;canvas.dataset.state='idle';delete canvas.dataset.frameIndex}
   syncVisual();
 }
-function mediaWait(target,event,signal,action,ready){
+function mediaWait(target,events,signal,action,ready){
+  const names=Array.isArray(events)?events:[events];
   return new Promise((resolve,reject)=>{
     if(signal.aborted){reject(new DOMException('Cancel·lat','AbortError'));return}
     let timer;
-    function cleanup(){clearTimeout(timer);target.removeEventListener(event,onReady);target.removeEventListener('error',onError);signal.removeEventListener('abort',onAbort)}
+    function cleanup(){clearTimeout(timer);for(const event of names)target.removeEventListener(event,onReady);target.removeEventListener('error',onError);signal.removeEventListener('abort',onAbort)}
     function onReady(){if(ready&&!ready())return;cleanup();resolve()}
     function onError(){cleanup();reject(new Error('No s’ha pogut llegir el fotograma'))}
     function onAbort(){cleanup();reject(new DOMException('Cancel·lat','AbortError'))}
-    target.addEventListener(event,onReady);target.addEventListener('error',onError);signal.addEventListener('abort',onAbort,{once:true});
-    timer=setTimeout(()=>{cleanup();reject(new Error('Temps de descodificació excedit'))},5000);
-    try{action?.();if(ready?.())onReady()}catch(error){cleanup();reject(error)}
+    for(const event of names)target.addEventListener(event,onReady);target.addEventListener('error',onError);signal.addEventListener('abort',onAbort,{once:true});
+    timer=setTimeout(()=>{cleanup();reject(new Error('Temps de descodificació excedit ('+names.join('/')+'; readyState='+target.readyState+'; seeking='+target.seeking+'; time='+target.currentTime+')'))},5000);
+    try{const result=action?.();result?.catch?.(error=>{cleanup();reject(error)});if(ready?.())onReady()}catch(error){cleanup();reject(error)}
   });
 }
 function visualDelay(ms,signal){
@@ -205,10 +206,14 @@ async function startVisual(){
   try{
     const c=canvas.getContext('2d',{willReadFrequently:true});
     if(!c)throw new Error('Canvas no disponible');
+    // WebKit pot necessitar una activació de vídeo abans de permetre seeks descodificats.
+    await mediaWait(target,'playing',signal,()=>target.play(),()=>!target.paused&&target.readyState>=2);
+    if(signal.aborted)throw new DOMException('Cancel·lat','AbortError');
+    target.pause();
     for(let i=0;i<plan.times.length;i++){
       const time=plan.times[i];
       visualStatus('Preparant fotogrames '+(i+1)+'/'+plan.times.length+'…');
-      await mediaWait(target,'seeked',signal,()=>{target.currentTime=time},()=>!target.seeking&&target.readyState>=2&&Math.abs(target.currentTime-time)<.001);
+      await mediaWait(target,['seeked','loadeddata','canplay','timeupdate'],signal,()=>{target.currentTime=time},()=>!target.seeking&&target.readyState>=2&&Math.abs(target.currentTime-time)<.05);
       if(signal.aborted)throw new DOMException('Cancel·lat','AbortError');
       c.drawImage(target,0,0,plan.width,plan.height);
       frames.push(c.getImageData(0,0,plan.width,plan.height));
@@ -227,7 +232,7 @@ async function startVisual(){
     visualStatus('Inversió visual completada. Font original intacta.');syncVisual();
   }catch(error){
     if(visualRun!==run)return;
-    stopVisual();visualStatus('Inversió visual no disponible: '+(error.message||'error de descodificació')+'. La font original es conserva.');
+    stopVisual();canvas.dataset.state='error';visualStatus('Inversió visual no disponible: '+(error.message||'error de descodificació')+'. La font original es conserva.');
   }finally{frames.length=0}
 }
 
