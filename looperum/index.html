@@ -1,4 +1,4 @@
-<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Looperum · SONUS 0.1</title><style>:root{--bg:#03060b;--fg:#f8fbff;--mut:#aebdca;--blue:#00c8ff;--ochre:#e3a629;--green:#3fff67;--pink:#ff285f;--line:#244a64}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#00c8ff1c,transparent 28rem),var(--bg);color:var(--fg);font:16px/1.45 Arial,sans-serif}main{width:min(980px,calc(100% - 24px));margin:auto;padding:4vh 0 10vh}.ey{font-size:.72rem;letter-spacing:.18em;color:var(--blue);text-transform:uppercase}h1{font:400 clamp(3rem,9vw,6.5rem)/.9 Georgia,serif;letter-spacing:-.05em;margin:.2em 0}h1 em{color:var(--ochre);font-weight:400}.panel{margin:22px 0;padding:18px;border:1px solid #ffffff2b;border-radius:22px;background:#07111bdd}.picker,.btn{border:1px solid var(--blue);border-radius:999px;background:#0e1c27;color:var(--fg);padding:.75rem 1rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.picker{border-color:var(--pink);position:relative;overflow:hidden}.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:pointer;font-size:100px}.btn:disabled{opacity:.55;cursor:not-allowed}.picker:focus-within{outline:2px solid var(--blue);outline-offset:3px}.btn.active{border-color:var(--green);box-shadow:0 0 20px #3fff6740}.buttons{display:flex;gap:8px;flex-wrap:wrap}.stage{min-height:240px;margin:16px 0;border:1px solid #ffffff2d;border-radius:18px;display:grid;place-items:center;background:#01050a;overflow:hidden}.stage video{max-width:100%;max-height:52svh}.visualCanvas{display:block;width:auto;max-width:100%;max-height:52svh;margin:12px auto;background:#01050a}.visualCanvas[hidden]{display:none}.stage audio{width:min(100%,680px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.control{padding:14px;border:1px solid var(--line);border-radius:16px}.slider{width:100%;accent-color:var(--ochre)}.status{margin-top:14px;padding:12px;border-left:3px solid var(--green);background:#061019;color:var(--mut)}@media(max-width:700px){.grid{grid-template-columns:1fr}.buttons .btn{flex:1 1 30%}}</style></head><body><main><a href="../portal-multimedia/" style="color:var(--mut);text-decoration:none">← Portal multimèdia</a><p class="ey">ANÍMIC PROTEIN · CÒDEX VIU · LOOPERUM · ITERACIÓ 06 · GENERATORIUM SONUS 0.1</p><h1>El temps també<br><em>s’escolta al revés.</em></h1><p style="color:var(--mut)">Looperum genera fenòmens temporals audibles. GENERATORIUM en registra l’operació i la provenance; no decideix el seu sentit. La font original no es modifica.</p><section class="panel"><div class="buttons"><label class="picker" for="file">Carregar àudio o vídeo<input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov,.m4v" aria-label="Carregar àudio o vídeo del dispositiu"></label><button class="btn" id="recordare">RECORDARE · capturar font</button><button class="btn" id="codexNote" type="button" aria-describedby="codexNoteStatus" title="Reproduir una nota Còdex sense alterar la font">♪ NOTA CÒDEX · DO5</button></div><p class="status" id="codexNoteStatus" role="status" aria-live="polite">Nota guia opcional. No altera la font carregada.</p><div class="stage" id="stage">Carrega una font.</div><div><strong id="now">0.000s</strong> / <span id="dur">0.000s</span></div><input id="playhead" class="slider" type="range" min="0" max="1" step="0.001" value="0"><div class="buttons" style="margin-top:12px"><button class="btn" id="play">▶︎</button><button class="btn" id="inHere">IN</button><button class="btn" id="outHere">OUT</button><button class="btn" id="loop">LOOP →</button><button class="btn" id="reverse">MOVIOLA ↶</button><button class="btn" id="versarium">VERSARIUM ↔</button></div><div class="grid" style="margin-top:14px"><div class="control">IN <strong id="inLabel">0.000s</strong><input id="inRange" class="slider" type="range" min="0" max="1" step="0.001" value="0"></div><div class="control">OUT <strong id="outLabel">0.000s</strong><input id="outRange" class="slider" type="range" min="0" max="1" step="0.001" value="1"></div></div><div class="buttons" style="margin-top:14px"><span class="ey" style="align-self:center">VELOCITAT</span><button class="btn rate" data-rate="0.5">0.5×</button><button class="btn rate" data-rate="0.75">0.75×</button><button class="btn rate active" data-rate="1">1×</button><button class="btn rate" data-rate="1.25">1.25×</button><button class="btn rate" data-rate="1.5">1.5×</button><button class="btn rate" data-rate="2">2×</button></div><div class="status" id="status" role="status" aria-live="polite">Motor invers preparat.</div><section class="control" style="margin-top:14px" aria-label="Moviola visual experimental"><h2 style="margin-top:0;font:1.2rem Georgia,serif">MOVIOLA VISUAL · 0.1</h2><p>Inverteix els fotogrames (fins a 4 segons, 12 mostres/s, sense so). Selecciona IN i OUT al vídeo.</p><div class="buttons"><button class="btn" id="visualReverse" disabled>↶ Inverteix imatge</button><button class="btn" id="visualStop" disabled>Atura / tanca vista</button></div><canvas id="visualCanvas" class="visualCanvas" width="1" height="1" hidden aria-label="Vista invertida del vídeo"></canvas><p class="status" id="visualStatus" role="status">Carrega un vídeo compatible.</p></section></section></main><script>
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Looperum · SONUS 0.1</title><style>:root{--bg:#03060b;--fg:#f8fbff;--mut:#aebdca;--blue:#00c8ff;--ochre:#e3a629;--green:#3fff67;--pink:#ff285f;--line:#244a64}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#00c8ff1c,transparent 28rem),var(--bg);color:var(--fg);font:16px/1.45 Arial,sans-serif}main{width:min(980px,calc(100% - 24px));margin:auto;padding:4vh 0 10vh}.ey{font-size:.72rem;letter-spacing:.18em;color:var(--blue);text-transform:uppercase}h1{font:400 clamp(3rem,9vw,6.5rem)/.9 Georgia,serif;letter-spacing:-.05em;margin:.2em 0}h1 em{color:var(--ochre);font-weight:400}.panel{margin:22px 0;padding:18px;border:1px solid #ffffff2b;border-radius:22px;background:#07111bdd}.picker,.btn{border:1px solid var(--blue);border-radius:999px;background:#0e1c27;color:var(--fg);padding:.75rem 1rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.picker{border-color:var(--pink);position:relative;overflow:hidden}.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:pointer;font-size:100px}.btn:disabled{opacity:.55;cursor:not-allowed}.picker:focus-within{outline:2px solid var(--blue);outline-offset:3px}.btn.active{border-color:var(--green);box-shadow:0 0 20px #3fff6740}.buttons{display:flex;gap:8px;flex-wrap:wrap}.stage{min-height:240px;margin:16px 0;border:1px solid #ffffff2d;border-radius:18px;display:grid;place-items:center;background:#01050a;overflow:hidden}.stage video{max-width:100%;max-height:52svh}.visualCanvas{display:block;width:auto;max-width:100%;max-height:52svh;margin:12px auto;background:#01050a}.visualCanvas[hidden]{display:none}.polyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}.polyLane{display:grid;gap:8px;align-content:start}.polyLane h3,.polyLane p{margin:0}.polyLane select{min-height:44px;background:#0e1c27;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}.stage audio{width:min(100%,680px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.control{padding:14px;border:1px solid var(--line);border-radius:16px}.slider{width:100%;accent-color:var(--ochre)}.status{margin-top:14px;padding:12px;border-left:3px solid var(--green);background:#061019;color:var(--mut)}@media(max-width:700px){.grid{grid-template-columns:1fr}.buttons .btn{flex:1 1 30%}}</style></head><body><main><a href="../portal-multimedia/" style="color:var(--mut);text-decoration:none">← Portal multimèdia</a><p class="ey">ANÍMIC PROTEIN · CÒDEX VIU · LOOPERUM · ITERACIÓ 06 · GENERATORIUM SONUS 0.1</p><h1>El temps també<br><em>s’escolta al revés.</em></h1><p style="color:var(--mut)">Looperum genera fenòmens temporals audibles. GENERATORIUM en registra l’operació i la provenance; no decideix el seu sentit. La font original no es modifica.</p><section class="panel"><div class="buttons"><label class="picker" for="file">Carregar àudio o vídeo<input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov,.m4v" aria-label="Carregar àudio o vídeo del dispositiu"></label><button class="btn" id="recordare">RECORDARE · capturar font</button><button class="btn" id="codexNote" type="button" aria-describedby="codexNoteStatus" title="Reproduir una nota Còdex sense alterar la font">♪ NOTA CÒDEX · DO5</button></div><p class="status" id="codexNoteStatus" role="status" aria-live="polite">Nota guia opcional. No altera la font carregada.</p><div class="stage" id="stage">Carrega una font.</div><div><strong id="now">0.000s</strong> / <span id="dur">0.000s</span></div><input id="playhead" class="slider" type="range" min="0" max="1" step="0.001" value="0"><div class="buttons" style="margin-top:12px"><button class="btn" id="play">▶︎</button><button class="btn" id="inHere">IN</button><button class="btn" id="outHere">OUT</button><button class="btn" id="loop">LOOP →</button><button class="btn" id="reverse">MOVIOLA ↶</button><button class="btn" id="versarium">VERSARIUM ↔</button></div><div class="grid" style="margin-top:14px"><div class="control">IN <strong id="inLabel">0.000s</strong><input id="inRange" class="slider" type="range" min="0" max="1" step="0.001" value="0"></div><div class="control">OUT <strong id="outLabel">0.000s</strong><input id="outRange" class="slider" type="range" min="0" max="1" step="0.001" value="1"></div></div><div class="buttons" style="margin-top:14px"><span class="ey" style="align-self:center">VELOCITAT</span><button class="btn rate" data-rate="0.5">0.5×</button><button class="btn rate" data-rate="0.75">0.75×</button><button class="btn rate active" data-rate="1">1×</button><button class="btn rate" data-rate="1.25">1.25×</button><button class="btn rate" data-rate="1.5">1.5×</button><button class="btn rate" data-rate="2">2×</button></div><div class="status" id="status" role="status" aria-live="polite">Motor invers preparat.</div><section class="control" style="margin-top:14px" aria-label="Moviola visual experimental"><h2 style="margin-top:0;font:1.2rem Georgia,serif">MOVIOLA VISUAL · 0.1</h2><p>Inverteix els fotogrames (fins a 4 segons, 12 mostres/s, sense so). Selecciona IN i OUT al vídeo.</p><div class="buttons"><button class="btn" id="visualReverse" disabled>↶ Inverteix imatge</button><button class="btn" id="visualStop" disabled>Atura / tanca vista</button></div><canvas id="visualCanvas" class="visualCanvas" width="1" height="1" hidden aria-label="Vista invertida del vídeo"></canvas><p class="status" id="visualStatus" role="status">Carrega un vídeo compatible.</p></section><section class="control" style="margin-top:14px" aria-label="Polyloop experimental"><h2 style="margin-top:0;font:1.2rem Georgia,serif">POLYLOOP · 0.1</h2><p>Captura fins a tres fragments sonors (0,05–8 s cadascun) de la mateixa font. Defineix velocitat, direcció i nivell per separat. Els bucles comencen junts i es repeteixen independentment.</p><div class="polyGrid"><div class="control polyLane"><h3>Bucle 1</h3><p id="polyRange1">Cap fragment</p><div class="buttons"><button class="btn" id="polyCapture1" disabled>Captura IN–OUT</button><button class="btn" id="polyClear1" disabled>Esborra</button></div><label><input id="polyEnable1" type="checkbox" disabled> Actiu</label><label for="polyRate1">Velocitat</label><select id="polyRate1"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><label for="polyDirection1">Direcció</label><select id="polyDirection1"><option value="forward">Directa →</option><option value="reverse">Inversa ↶</option></select><label for="polyLevel1">Nivell</label><input id="polyLevel1" class="slider" type="range" min="0" max="1" step=".05" value=".8"></div><div class="control polyLane"><h3>Bucle 2</h3><p id="polyRange2">Cap fragment</p><div class="buttons"><button class="btn" id="polyCapture2" disabled>Captura IN–OUT</button><button class="btn" id="polyClear2" disabled>Esborra</button></div><label><input id="polyEnable2" type="checkbox" disabled> Actiu</label><label for="polyRate2">Velocitat</label><select id="polyRate2"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><label for="polyDirection2">Direcció</label><select id="polyDirection2"><option value="forward">Directa →</option><option value="reverse">Inversa ↶</option></select><label for="polyLevel2">Nivell</label><input id="polyLevel2" class="slider" type="range" min="0" max="1" step=".05" value=".8"></div><div class="control polyLane"><h3>Bucle 3</h3><p id="polyRange3">Cap fragment</p><div class="buttons"><button class="btn" id="polyCapture3" disabled>Captura IN–OUT</button><button class="btn" id="polyClear3" disabled>Esborra</button></div><label><input id="polyEnable3" type="checkbox" disabled> Actiu</label><label for="polyRate3">Velocitat</label><select id="polyRate3"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><label for="polyDirection3">Direcció</label><select id="polyDirection3"><option value="forward">Directa →</option><option value="reverse">Inversa ↶</option></select><label for="polyLevel3">Nivell</label><input id="polyLevel3" class="slider" type="range" min="0" max="1" step=".05" value=".8"></div></div><div class="buttons" style="margin-top:12px"><button class="btn" id="polyPlay" disabled>▶ Inicia POLYLOOP</button><button class="btn" id="polyStop" disabled>■ Atura tots</button></div><p class="status" id="polyStatus" role="status">Carrega una font amb àudio descodificable.</p></section></section></main><script>
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const LARGE_MEDIA_DECODE_BYTES=48*1024*1024;
 let media,url,kind,dur=0,IN=0,OUT=0,rate=1,mode='forward',ctx,buf,src,stepTimer,raf;
@@ -14,7 +14,7 @@ function sync(){
   for(const id of ['playhead','inRange','outRange'])q('#'+id).max=dur||1;
   for(const id of ['play','loop','inHere','outHere','playhead','inRange','outRange'])q('#'+id).disabled=!validRange()||nativeError;
   for(const id of ['reverse','versarium'])q('#'+id).disabled=!validRange()||decodeState!=='ready'||nativeError;
-  syncVisual();
+  syncVisual();syncPoly();
 }
 function renderSourceStatus(){
   if(nativeError){status('El navegador no pot reproduir el còdec d’aquest fitxer.');return}
@@ -27,7 +27,7 @@ function stopAudio(){
   if(src){const old=src;src=null;old.onended=null;try{old.stop()}catch{}}
   clearTimeout(stepTimer);
 }
-function stop(){stopVisual();playEpoch++;stopAudio();cancelAnimationFrame(raf);if(media){media.pause();media.muted=false}}
+function stop(){stopPoly();stopVisual();playEpoch++;stopAudio();cancelAnimationFrame(raf);if(media){media.pause();media.muted=false}}
 function paintButtons(){
   qa('#loop,#reverse,#versarium').forEach(b=>b.classList.remove('active'));
   if(mode!=='forward')q('#'+mode).classList.add('active');
@@ -99,7 +99,7 @@ function tick(){if(!media)return;updateTime();raf=requestAnimationFrame(tick)}
 async function loadFile(f){
   if(!f)return;
   const epoch=++sourceEpoch;stop();mode='forward';paintButtons();
-  buf=null;dur=IN=OUT=0;metadataReady=false;nativeError=false;decodeState='pending';sourceName=f.name;
+  buf=null;dur=IN=OUT=0;metadataReady=false;nativeError=false;decodeState='pending';sourceName=f.name;resetPoly();
   if(media){media.removeAttribute('src');media.load()}
   if(url)URL.revokeObjectURL(url);
   url=URL.createObjectURL(f);kind=looksVideo(f)?'video':'audio';media=document.createElement(kind);
@@ -113,6 +113,7 @@ async function loadFile(f){
     IN=0;OUT=dur;metadataReady=dur>0;sync();renderSourceStatus();
   };
   target.ontimeupdate=()=>{if(epoch===sourceEpoch)updateTime()};
+  target.addEventListener('play',()=>{if(epoch===sourceEpoch&&polyRun)stopPoly()});
   target.onerror=()=>{if(epoch!==sourceEpoch)return;nativeError=true;stop();mode='forward';paintButtons();sync();renderSourceStatus()};
   media.load();
   try{const result=await decode(f);if(epoch!==sourceEpoch)return;buf=result;decodeState='ready'}
@@ -260,5 +261,115 @@ async function startVisual(){
 
 q('#visualReverse').onclick=startVisual;
 q('#visualStop').onclick=stopVisual;
+const POLY_MAX_SECONDS=8,POLY_MIN_SECONDS=.05,POLY_MAX_REVERSE_SAMPLES=3000000;
+const POLY_RATES=[.5,.75,1,1.25,1.5,2];
+const polySlots=Array.from({length:3},()=>({range:null,enabled:false,rate:1,direction:'forward',level:.8}));
+let polyRun=null;
+function polySpec(buffer,a,b){
+  if(!buffer||![buffer.sampleRate,buffer.length,a,b].every(Number.isFinite)||buffer.sampleRate<=0||a<0||b<=a||b-a>POLY_MAX_SECONDS+1e-8||b-a<POLY_MIN_SECONDS-1e-8)return null;
+  const start=Math.round(a*buffer.sampleRate),end=Math.min(buffer.length,Math.round(b*buffer.sampleRate));
+  if(start<0||end-start<Math.ceil(POLY_MIN_SECONDS*buffer.sampleRate))return null;
+  return {start,end,in:start/buffer.sampleRate,out:end/buffer.sampleRate};
+}
+function polyPlan(buffer,slots){
+  if(!buffer||!Number.isInteger(buffer.numberOfChannels)||buffer.numberOfChannels<1)return null;
+  const lanes=[];let reverseSamples=0;
+  for(let i=0;i<slots.length;i++){
+    const slot=slots[i];if(!slot.enabled)continue;
+    const r=slot.range,s=r&&polySpec(buffer,r.in,r.out);
+    if(!s||!POLY_RATES.includes(slot.rate)||!['forward','reverse'].includes(slot.direction)||!Number.isFinite(slot.level)||slot.level<0||slot.level>1)return null;
+    if(slot.direction==='reverse')reverseSamples+=(s.end-s.start)*buffer.numberOfChannels;
+    lanes.push({...s,id:i+1,direction:slot.direction,rate:slot.rate,level:slot.level,period:(s.out-s.in)/slot.rate});
+  }
+  return lanes.length&&reverseSamples<=POLY_MAX_REVERSE_SAMPLES?lanes:null;
+}
+function polyStatus(message){q('#polyStatus').textContent=message}
+function syncPoly(){
+  const ready=decodeState==='ready'&&metadataReady&&!nativeError&&!!buf;
+  const spec=ready&&polySpec(buf,IN,OUT);
+  polySlots.forEach((s,i)=>{
+    const n=i+1;
+    q('#polyCapture'+n).disabled=!spec;
+    q('#polyClear'+n).disabled=!s.range;
+    q('#polyEnable'+n).disabled=!s.range;q('#polyEnable'+n).checked=s.enabled;
+    q('#polyRate'+n).value=String(s.rate);q('#polyDirection'+n).value=s.direction;q('#polyLevel'+n).value=String(s.level);
+    q('#polyRange'+n).textContent=s.range?fmt(s.range.in)+' → '+fmt(s.range.out)+' · cicle '+fmt((s.range.out-s.range.in)/s.rate):'Cap fragment';
+  });
+  const plan=ready&&polyPlan(buf,polySlots);
+  q('#polyPlay').disabled=!plan||!!polyRun;q('#polyStop').disabled=!polyRun;
+  if(!polyRun)polyStatus(!ready?'Carrega una font amb àudio descodificable.':plan?'Preparat · '+plan.length+' bucle(s). Prem Inicia.':!spec?'Selecciona IN–OUT entre 0,05 i 8 segons per capturar.':'Captura i activa fins a tres fragments. Límit de còpia inversa: 12 MB.');
+}
+function polyVoice(context,buffer,lane,count,destination){
+  const node=context.createBufferSource(),gain=context.createGain();
+  try{
+    if(lane.direction==='reverse'){
+      const length=lane.end-lane.start,reverse=context.createBuffer(buffer.numberOfChannels,length,buffer.sampleRate);
+      for(let c=0;c<buffer.numberOfChannels;c++){
+        const from=buffer.getChannelData(c),to=reverse.getChannelData(c);
+        for(let i=0;i<length;i++)to[i]=from[lane.end-1-i];
+      }
+      node.buffer=reverse;node.loopStart=0;node.loopEnd=reverse.duration;
+    }else{node.buffer=buffer;node.loopStart=lane.in;node.loopEnd=lane.out}
+    node.loop=true;node.playbackRate.value=lane.rate;
+    gain.gain.value=.8*lane.level/count;
+    node.connect(gain);gain.connect(destination);
+    return {node,gain,lane};
+  }catch(error){try{node.stop()}catch{}try{node.disconnect();gain.disconnect()}catch{}throw error}
+}
+function stopPoly(){
+  const run=polyRun;
+  if(run){
+    polyRun=null;
+    for(const voice of run.voices){try{voice.node.stop()}catch{}try{voice.node.disconnect();voice.gain.disconnect()}catch{}}
+    if(media===run.target){run.target.pause();run.target.controls=run.controls}
+  }
+  syncPoly();
+}
+function resetPoly(){
+  stopPoly();
+  for(const s of polySlots)Object.assign(s,{range:null,enabled:false,rate:1,direction:'forward',level:.8});
+  syncPoly();
+}
+function capturePoly(i){
+  if(decodeState!=='ready'||nativeError||!metadataReady)return;
+  const spec=polySpec(buf,IN,OUT);if(!spec)return;
+  stopPoly();polySlots[i].range={in:spec.in,out:spec.out};polySlots[i].enabled=true;syncPoly();
+}
+function editPoly(i,key,value){
+  stopPoly();polySlots[i][key]=value;syncPoly();
+}
+async function startPoly(){
+  if(polyRun||!ctx||decodeState!=='ready'||nativeError||!metadataReady)return;
+  const plan=polyPlan(buf,polySlots);if(!plan){syncPoly();return}
+  stop();mode='forward';paintButtons();
+  const run={target:media,controls:media.controls,context:ctx,buffer:buf,epoch:sourceEpoch,voices:[]};
+  polyRun=run;media.controls=false;syncPoly();polyStatus('Activant el motor d’àudio…');
+  try{
+    if(run.context.state!=='running')await run.context.resume();
+    if(polyRun!==run||sourceEpoch!==run.epoch)return;
+    if(run.context.state!=='running')throw new DOMException('AudioContext suspended','NotAllowedError');
+    for(const lane of plan)run.voices.push(polyVoice(run.context,run.buffer,lane,plan.length,run.context.destination));
+    const when=run.context.currentTime+.08;
+    for(const voice of run.voices){voice.when=when;voice.node.start(when,voice.node.loopStart)}
+    polyStatus('POLYLOOP · '+plan.length+' bucle(s) actius. Atura per editar.');
+    // Només metadades de l'operació efectivament programada, no binaris ni cànon.
+    try{window.GeneratoriumSonus?.snapshot('polyloop',{operation:'polyloop',parameters:{lanes:plan.map(({id,in:a,out:b,direction,rate,level,period})=>({id,in:a,out:b,direction,rate,level,period}))}})}catch{}
+  }catch(error){
+    if(polyRun!==run)return;
+    stopPoly();polyStatus(error?.name==='NotAllowedError'?'Toca Inicia de nou per autoritzar l’àudio.':'POLYLOOP no disponible: '+(error.message||'error de reproducció')+'. Font intacta.');
+  }
+}
+for(let i=0;i<3;i++){
+  const n=i+1;
+  q('#polyCapture'+n).onclick=()=>capturePoly(i);
+  q('#polyClear'+n).onclick=()=>{stopPoly();polySlots[i].range=null;polySlots[i].enabled=false;syncPoly()};
+  q('#polyEnable'+n).onchange=e=>editPoly(i,'enabled',e.target.checked);
+  q('#polyRate'+n).onchange=e=>editPoly(i,'rate',+e.target.value);
+  q('#polyDirection'+n).onchange=e=>editPoly(i,'direction',e.target.value);
+  q('#polyLevel'+n).onchange=e=>editPoly(i,'level',+e.target.value);
+}
+q('#polyPlay').onclick=startPoly;q('#polyStop').onclick=stopPoly;
+window.addEventListener('pagehide',stopPoly);
+
 sync();
 </script><script src="../recordare/invocatio.js"></script><script src="../generatorium/receptor.js"></script><script src="../generatorium/sonus.js"></script></body></html>
