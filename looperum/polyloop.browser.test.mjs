@@ -87,6 +87,13 @@ try{
  assert.equal(exported.record.operation,'polyloop-export');assert.equal(exported.record.parameters.seconds,5);
  assert.equal(exported.record.parameters.lanes[1].fadeMs,50);assert.equal(exported.record.parameters.lanes[1].period,.975);
  assert.equal(exported.record.canonical,false);
+ const control=await page.evaluate(async()=>{
+  const j=await (await fetch(document.querySelector('#polyControlJson').href)).json();
+  const m=await (await fetch(document.querySelector('#polyControlMidi').href)).arrayBuffer(),d=new DataView(m);
+  return {frames:j.frames.length,duration:j.durationMs,cc:j.cc.map(x=>x.cc),schema:j.schema,header:d.getUint32(0),division:d.getUint16(12),last:j.frames.at(-1).tMs,canonical:j.canonical};
+ });
+ assert.equal(control.frames,100);assert.equal(control.duration,5000);assert.deepEqual(control.cc,[20,21,22,23,24,25,26,27]);assert.equal(control.header,0x4d546864);assert.equal(control.division,500);assert.equal(control.last,4950);assert.equal(control.canonical,false);
+ assert.ok(await page.locator('#polyMeters').isVisible());
  // The native player uses exactly the prepared WAV, never autoplays, and does not change provenance.
  const preview=page.locator('#polyBridgeAudio');await preview.waitFor({state:'visible'});
  assert.ok(await preview.evaluate(a=>a.paused&&a.loop&&a.src===document.querySelector('#polyDownload').href));
@@ -100,6 +107,7 @@ try{
  assert.equal(download.suggestedFilename(),'POLYLOOP-5s.wav');
  await page.locator('#polyFade2').selectOption('0');assert.ok(await page.locator('#polyDownload').isHidden());
  assert.ok(await preview.isHidden());assert.ok(await preview.evaluate(a=>a.paused&&!a.hasAttribute('src')));assert.ok(await page.locator('#polyShare').isDisabled());
+ assert.ok(await page.locator('#polyControlJson').isHidden());assert.ok(await page.locator('#polyControlMidi').isHidden());assert.ok(await page.locator('#polyMeters').isHidden());
  // An invalidation while an asynchronous render is pending suppresses stale bytes and provenance.
  await page.evaluate(async()=>{
   const original=renderPolyMix;let release;
