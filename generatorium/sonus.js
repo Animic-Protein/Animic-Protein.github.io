@@ -27,8 +27,8 @@ function suggest(){
  if(c.mode==='forward'&&c.rate===1)return{action:'quiet',basis:'La font ja pot ser escoltada sense transformació.',certainty:'medium'};
  return{action:'generate',basis:`Hi ha una possibilitat perceptible en ${c.mode} a velocitat ${c.rate}.`,certainty:'medium'};
 }
-function snapshot(trigger='manual'){
- const phenomenon={kind:'generated-phenomenon',generator:'SONUS',generatorVersion:VERSION,instrument:'Looperum',operation:activeMode(),parameters:{in:num(q('#inLabel')?.textContent),out:num(q('#outLabel')?.textContent),rate:activeRate()},source:source(),authorization:'human-interaction',trigger,canonical:false,reversible:true,decided:false,generatedAt:new Date().toISOString()};
+function snapshot(trigger='manual',details){
+ const phenomenon={kind:'generated-phenomenon',generator:'SONUS',generatorVersion:VERSION,instrument:'Looperum',operation:details?.operation??activeMode(),parameters:details?.parameters??{in:num(q('#inLabel')?.textContent),out:num(q('#outLabel')?.textContent),rate:activeRate()},source:source(),authorization:'human-interaction',trigger,canonical:false,reversible:true,decided:false,generatedAt:new Date().toISOString()};
  window.dispatchEvent(new CustomEvent('codex:generated-phenomenon',{detail:phenomenon}));
  if(window.parent!==window)window.parent.postMessage({type:'codex:generated-phenomenon',detail:phenomenon},location.origin);
  try{localStorage.setItem('animic.codex.last-generated-phenomenon',JSON.stringify(phenomenon));}catch{}

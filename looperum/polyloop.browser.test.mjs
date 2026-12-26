@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import {chromium,webkit} from 'playwright';
+const html=fs.readFileSync(new URL('./index.html',import.meta.url));
+const sonus=fs.readFileSync(new URL('../generatorium/sonus.js',import.meta.url));
+function wav(seconds){
+ const samples=seconds*8000,b=Buffer.alloc(44+samples*2);
+ b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(samples*2,40);return b;
+}
+const engine=process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium;
+const server=http.createServer((req,res)=>{
+ if(req.url==='/'){res.setHeader('content-type','text/html');res.end(html)}
+ else if(req.url==='/generatorium/sonus.js'){res.setHeader('content-type','text/javascript');res.end(sonus)}
+ else{res.writeHead(404);res.end()}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try{
+ browser=await engine.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ await page.goto('http://127.0.0.1:'+server.address().port);
+ // Render actual sample output, rather than merely testing UI status.
+ const values=await page.evaluate(async()=>{
+  const sr=44100,C=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new C(1,sr*2,sr);
+  const buffer=c.createBuffer(1,sr*4,sr),pcm=buffer.getChannelData(0);
+  for(let i=0;i<pcm.length;i++)pcm[i]=(.1+Math.floor(i/(sr/2))*.1);
+  const plan=polyPlan(buffer,[
+   {range:{in:0,out:1},enabled:true,direction:'forward',rate:1,level:1},
+   {range:{in:1,out:4},enabled:true,direction:'reverse',rate:2,level:1}
+  ]);
+  const voices=plan.map(lane=>polyVoice(c,buffer,lane,plan.length,c.destination));
+  for(const voice of voices)voice.node.start(0,voice.node.loopStart);
+  const result=await c.startRendering(),out=result.getChannelData(0);
+  return [.125,.375,.625,1.125,1.625].map(t=>out[Math.floor(t*sr)]);
+ });
+ [ .36,.32,.32,.20,.40 ].forEach((expected,i)=>assert.ok(Math.abs(values[i]-expected)<.025,'rendered audio mix '+i+': '+values[i]+' expected '+expected));
+ const file=page.locator('#file');await file.setInputFiles({name:'poly.wav',mimeType:'audio/wav',buffer:wav(4)});
+ await page.waitForFunction(()=>!document.querySelector('#polyCapture1').disabled);
+ const range=async(a,b)=>page.evaluate(([a,b])=>{
+  setIn(0);setOut(b);setIn(a);
+ },[a,b]);
+ await range(0,1);await page.locator('#polyCapture1').click();
+ await range(1,3);await page.locator('#polyCapture2').click();
+ await page.locator('#polyRate2').selectOption('2');await page.locator('#polyDirection2').selectOption('reverse');
+ await range(0,3);await page.locator('#polyCapture3').click();
+ await page.locator('#polyRate3').selectOption('0.5');
+ await page.locator('#polyPlay').click();
+ await page.waitForFunction(()=>polyRun?.voices?.length===3);
+ const run=await page.evaluate(()=>({voices:polyRun.voices.map(v=>({when:v.when,rate:v.node.playbackRate.value,loop:v.node.loop,period:v.lane.period})),controls:media.controls,paused:media.paused,record:JSON.parse(localStorage.getItem('animic.codex.last-generated-phenomenon')||'null')}));
+ assert.ok(run.voices.every(v=>v.loop&&v.when===run.voices[0].when));
+ assert.deepEqual(run.voices.map(v=>v.rate),[1,2,.5]);assert.deepEqual(run.voices.map(v=>v.period),[1,1,6]);
+ assert.ok(!run.controls&&run.paused);
+ assert.equal(run.record.operation,'polyloop');assert.equal(run.record.parameters.lanes.length,3);assert.equal(run.record.canonical,false);
+ await page.locator('#polyStop').click();assert.ok(await page.evaluate(()=>polyRun===null&&media.controls));
+ await page.locator('#polyPlay').click();await page.waitForFunction(()=>polyRun?.voices?.length===3);
+ await page.locator('#play').click();await page.waitForFunction(()=>polyRun===null&&!media.paused&&media.controls);
+ await page.locator('#polyPlay').click();await page.waitForFunction(()=>polyRun?.voices?.length===3);
+ await file.setInputFiles({name:'second.wav',mimeType:'audio/wav',buffer:wav(1)});
+ await page.waitForFunction(()=>!document.querySelector('#polyCapture1').disabled);
+ assert.ok(await page.evaluate(()=>polyRun===null&&polySlots.every(s=>!s.enabled&&!s.range)));
+ assert.ok(await page.locator('#polyPlay').isDisabled());
+ console.log('POLYLOOP: rendered PCM, independent periods, synchronized start, provenance, stop and source reset OK ('+engine.name()+')');
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
