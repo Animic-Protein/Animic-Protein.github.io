@@ -1,4 +1,4 @@
-<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Looperum · SONUS 0.1</title><style>:root{--bg:#03060b;--fg:#f8fbff;--mut:#aebdca;--blue:#00c8ff;--ochre:#e3a629;--green:#3fff67;--pink:#ff285f;--line:#244a64}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#00c8ff1c,transparent 28rem),var(--bg);color:var(--fg);font:16px/1.45 Arial,sans-serif}main{width:min(980px,calc(100% - 24px));margin:auto;padding:4vh 0 10vh}.ey{font-size:.72rem;letter-spacing:.18em;color:var(--blue);text-transform:uppercase}h1{font:400 clamp(3rem,9vw,6.5rem)/.9 Georgia,serif;letter-spacing:-.05em;margin:.2em 0}h1 em{color:var(--ochre);font-weight:400}.panel{margin:22px 0;padding:18px;border:1px solid #ffffff2b;border-radius:22px;background:#07111bdd}.picker,.btn{border:1px solid var(--blue);border-radius:999px;background:#0e1c27;color:var(--fg);padding:.75rem 1rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.picker{border-color:var(--pink);position:relative;overflow:hidden}.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:pointer;font-size:100px}.btn:disabled{opacity:.55;cursor:not-allowed}.picker:focus-within{outline:2px solid var(--blue);outline-offset:3px}.btn.active{border-color:var(--green);box-shadow:0 0 20px #3fff6740}.buttons{display:flex;gap:8px;flex-wrap:wrap}.stage{min-height:240px;margin:16px 0;border:1px solid #ffffff2d;border-radius:18px;display:grid;place-items:center;background:#01050a;overflow:hidden}.stage video{max-width:100%;max-height:52svh}.stage audio{width:min(100%,680px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.control{padding:14px;border:1px solid var(--line);border-radius:16px}.slider{width:100%;accent-color:var(--ochre)}.status{margin-top:14px;padding:12px;border-left:3px solid var(--green);background:#061019;color:var(--mut)}@media(max-width:700px){.grid{grid-template-columns:1fr}.buttons .btn{flex:1 1 30%}}</style></head><body><main><a href="../portal-multimedia/" style="color:var(--mut);text-decoration:none">← Portal multimèdia</a><p class="ey">ANÍMIC PROTEIN · CÒDEX VIU · LOOPERUM · ITERACIÓ 06 · GENERATORIUM SONUS 0.1</p><h1>El temps també<br><em>s’escolta al revés.</em></h1><p style="color:var(--mut)">Looperum genera fenòmens temporals audibles. GENERATORIUM en registra l’operació i la provenance; no decideix el seu sentit. La font original no es modifica.</p><section class="panel"><div class="buttons"><label class="picker" for="file">Carregar àudio o vídeo<input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov,.m4v" aria-label="Carregar àudio o vídeo del dispositiu"></label><button class="btn" id="recordare">RECORDARE · capturar font</button><button class="btn" id="codexNote" type="button" aria-describedby="codexNoteStatus" title="Reproduir una nota Còdex sense alterar la font">♪ NOTA CÒDEX · DO5</button></div><p class="status" id="codexNoteStatus" role="status" aria-live="polite">Nota guia opcional. No altera la font carregada.</p><div class="stage" id="stage">Carrega una font.</div><div><strong id="now">0.000s</strong> / <span id="dur">0.000s</span></div><input id="playhead" class="slider" type="range" min="0" max="1" step="0.001" value="0"><div class="buttons" style="margin-top:12px"><button class="btn" id="play">▶︎</button><button class="btn" id="inHere">IN</button><button class="btn" id="outHere">OUT</button><button class="btn" id="loop">LOOP →</button><button class="btn" id="reverse">MOVIOLA ↶</button><button class="btn" id="versarium">VERSARIUM ↔</button></div><div class="grid" style="margin-top:14px"><div class="control">IN <strong id="inLabel">0.000s</strong><input id="inRange" class="slider" type="range" min="0" max="1" step="0.001" value="0"></div><div class="control">OUT <strong id="outLabel">0.000s</strong><input id="outRange" class="slider" type="range" min="0" max="1" step="0.001" value="1"></div></div><div class="buttons" style="margin-top:14px"><span class="ey" style="align-self:center">VELOCITAT</span><button class="btn rate" data-rate="0.5">0.5×</button><button class="btn rate" data-rate="0.75">0.75×</button><button class="btn rate active" data-rate="1">1×</button><button class="btn rate" data-rate="1.25">1.25×</button><button class="btn rate" data-rate="1.5">1.5×</button><button class="btn rate" data-rate="2">2×</button></div><div class="status" id="status" role="status" aria-live="polite">Motor invers preparat.</div></section></main><script>
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Looperum · SONUS 0.1</title><style>:root{--bg:#03060b;--fg:#f8fbff;--mut:#aebdca;--blue:#00c8ff;--ochre:#e3a629;--green:#3fff67;--pink:#ff285f;--line:#244a64}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#00c8ff1c,transparent 28rem),var(--bg);color:var(--fg);font:16px/1.45 Arial,sans-serif}main{width:min(980px,calc(100% - 24px));margin:auto;padding:4vh 0 10vh}.ey{font-size:.72rem;letter-spacing:.18em;color:var(--blue);text-transform:uppercase}h1{font:400 clamp(3rem,9vw,6.5rem)/.9 Georgia,serif;letter-spacing:-.05em;margin:.2em 0}h1 em{color:var(--ochre);font-weight:400}.panel{margin:22px 0;padding:18px;border:1px solid #ffffff2b;border-radius:22px;background:#07111bdd}.picker,.btn{border:1px solid var(--blue);border-radius:999px;background:#0e1c27;color:var(--fg);padding:.75rem 1rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.picker{border-color:var(--pink);position:relative;overflow:hidden}.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:pointer;font-size:100px}.btn:disabled{opacity:.55;cursor:not-allowed}.picker:focus-within{outline:2px solid var(--blue);outline-offset:3px}.btn.active{border-color:var(--green);box-shadow:0 0 20px #3fff6740}.buttons{display:flex;gap:8px;flex-wrap:wrap}.stage{min-height:240px;margin:16px 0;border:1px solid #ffffff2d;border-radius:18px;display:grid;place-items:center;background:#01050a;overflow:hidden}.stage video{max-width:100%;max-height:52svh}.visualCanvas{display:block;width:auto;max-width:100%;max-height:52svh;margin:12px auto;background:#01050a}.visualCanvas[hidden]{display:none}.stage audio{width:min(100%,680px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.control{padding:14px;border:1px solid var(--line);border-radius:16px}.slider{width:100%;accent-color:var(--ochre)}.status{margin-top:14px;padding:12px;border-left:3px solid var(--green);background:#061019;color:var(--mut)}@media(max-width:700px){.grid{grid-template-columns:1fr}.buttons .btn{flex:1 1 30%}}</style></head><body><main><a href="../portal-multimedia/" style="color:var(--mut);text-decoration:none">← Portal multimèdia</a><p class="ey">ANÍMIC PROTEIN · CÒDEX VIU · LOOPERUM · ITERACIÓ 06 · GENERATORIUM SONUS 0.1</p><h1>El temps també<br><em>s’escolta al revés.</em></h1><p style="color:var(--mut)">Looperum genera fenòmens temporals audibles. GENERATORIUM en registra l’operació i la provenance; no decideix el seu sentit. La font original no es modifica.</p><section class="panel"><div class="buttons"><label class="picker" for="file">Carregar àudio o vídeo<input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov,.m4v" aria-label="Carregar àudio o vídeo del dispositiu"></label><button class="btn" id="recordare">RECORDARE · capturar font</button><button class="btn" id="codexNote" type="button" aria-describedby="codexNoteStatus" title="Reproduir una nota Còdex sense alterar la font">♪ NOTA CÒDEX · DO5</button></div><p class="status" id="codexNoteStatus" role="status" aria-live="polite">Nota guia opcional. No altera la font carregada.</p><div class="stage" id="stage">Carrega una font.</div><div><strong id="now">0.000s</strong> / <span id="dur">0.000s</span></div><input id="playhead" class="slider" type="range" min="0" max="1" step="0.001" value="0"><div class="buttons" style="margin-top:12px"><button class="btn" id="play">▶︎</button><button class="btn" id="inHere">IN</button><button class="btn" id="outHere">OUT</button><button class="btn" id="loop">LOOP →</button><button class="btn" id="reverse">MOVIOLA ↶</button><button class="btn" id="versarium">VERSARIUM ↔</button></div><div class="grid" style="margin-top:14px"><div class="control">IN <strong id="inLabel">0.000s</strong><input id="inRange" class="slider" type="range" min="0" max="1" step="0.001" value="0"></div><div class="control">OUT <strong id="outLabel">0.000s</strong><input id="outRange" class="slider" type="range" min="0" max="1" step="0.001" value="1"></div></div><div class="buttons" style="margin-top:14px"><span class="ey" style="align-self:center">VELOCITAT</span><button class="btn rate" data-rate="0.5">0.5×</button><button class="btn rate" data-rate="0.75">0.75×</button><button class="btn rate active" data-rate="1">1×</button><button class="btn rate" data-rate="1.25">1.25×</button><button class="btn rate" data-rate="1.5">1.5×</button><button class="btn rate" data-rate="2">2×</button></div><div class="status" id="status" role="status" aria-live="polite">Motor invers preparat.</div><section class="control" style="margin-top:14px" aria-label="Moviola visual experimental"><h2 style="margin-top:0;font:1.2rem Georgia,serif">MOVIOLA VISUAL · 0.1</h2><p>Inverteix els fotogrames (fins a 4 segons, 12 mostres/s, sense so). Selecciona IN i OUT al vídeo.</p><div class="buttons"><button class="btn" id="visualReverse" disabled>↶ Inverteix imatge</button><button class="btn" id="visualStop" disabled>Atura / tanca vista</button></div><canvas id="visualCanvas" class="visualCanvas" width="1" height="1" hidden aria-label="Vista invertida del vídeo"></canvas><p class="status" id="visualStatus" role="status">Carrega un vídeo compatible.</p></section></section></main><script>
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const LARGE_MEDIA_DECODE_BYTES=48*1024*1024;
 let media,url,kind,dur=0,IN=0,OUT=0,rate=1,mode='forward',ctx,buf,src,stepTimer,raf;
@@ -14,6 +14,7 @@ function sync(){
   for(const id of ['playhead','inRange','outRange'])q('#'+id).max=dur||1;
   for(const id of ['play','loop','inHere','outHere','playhead','inRange','outRange'])q('#'+id).disabled=!validRange()||nativeError;
   for(const id of ['reverse','versarium'])q('#'+id).disabled=!validRange()||decodeState!=='ready'||nativeError;
+  syncVisual();
 }
 function renderSourceStatus(){
   if(nativeError){status('El navegador no pot reproduir el còdec d’aquest fitxer.');return}
@@ -26,7 +27,7 @@ function stopAudio(){
   if(src){const old=src;src=null;old.onended=null;try{old.stop()}catch{}}
   clearTimeout(stepTimer);
 }
-function stop(){playEpoch++;stopAudio();cancelAnimationFrame(raf);if(media){media.pause();media.muted=false}}
+function stop(){stopVisual();playEpoch++;stopAudio();cancelAnimationFrame(raf);if(media){media.pause();media.muted=false}}
 function paintButtons(){
   qa('#loop,#reverse,#versarium').forEach(b=>b.classList.remove('active'));
   if(mode!=='forward')q('#'+mode).classList.add('active');
@@ -118,8 +119,8 @@ async function loadFile(f){
   catch{if(epoch!==sourceEpoch)return;buf=null;decodeState='unavailable'}
   sync();renderSourceStatus();
 }
-function setIn(value){if(!validRange())return;IN=Math.max(0,Math.min(value,OUT-Math.min(.001,dur)));sync()}
-function setOut(value){if(!validRange())return;OUT=Math.min(dur,Math.max(value,IN+Math.min(.001,dur)));sync()}
+function setIn(value){if(!validRange())return;stopVisual();IN=Math.max(0,Math.min(value,OUT-Math.min(.001,dur)));sync()}
+function setOut(value){if(!validRange())return;stopVisual();OUT=Math.min(dur,Math.max(value,IN+Math.min(.001,dur)));sync()}
 q('#file').addEventListener('change',e=>loadFile(e.target.files?.[0]));
 q('#play').onclick=()=>startMode('forward');
 q('#loop').onclick=()=>startMode(mode==='loop'?'forward':'loop');
@@ -129,7 +130,7 @@ q('#inHere').onclick=()=>setIn(media?.currentTime||0);
 q('#outHere').onclick=()=>setOut(media?.currentTime||0);
 q('#inRange').oninput=e=>setIn(+e.target.value);
 q('#outRange').oninput=e=>setOut(+e.target.value);
-q('#playhead').oninput=e=>{if(media&&validRange())media.currentTime=+e.target.value};
+q('#playhead').oninput=e=>{if(media&&validRange()){stopVisual();media.currentTime=+e.target.value}};
 qa('.rate').forEach(b=>b.onclick=()=>{
   rate=+b.dataset.rate;qa('.rate').forEach(x=>x.classList.toggle('active',x===b));
   if(media)media.playbackRate=rate;
@@ -137,5 +138,127 @@ qa('.rate').forEach(b=>b.onclick=()=>{
 });
 q('#recordare').onclick=()=>window.RecordareInvocatio?.open();
 window.addEventListener('codex:recordare-returned',e=>{status(`RECORDARE ha retornat ${e.detail?.name||'una captura'} com a font local no canònica. El binari no s’ha importat automàticament.`)});
+const VISUAL_FPS=12,VISUAL_MAX_SECONDS=4,VISUAL_MAX_PIXELS=480*270;
+let visualRun=null;
+function visualPlan(a,b,w,h){
+  if(![a,b,w,h].every(Number.isFinite)||a<0||b<=a||b-a>VISUAL_MAX_SECONDS||w<=0||h<=0)return null;
+  const scale=Math.min(1,480/w,480/h,Math.sqrt(VISUAL_MAX_PIXELS/(w*h)));
+  const width=Math.max(1,Math.floor(w*scale)),height=Math.max(1,Math.floor(h*scale));
+  const count=Math.ceil((b-a)*VISUAL_FPS),period=(b-a)/count;
+  return {width,height,period,times:Array.from({length:count},(_,i)=>a+(i+.5)*period)};
+}
+function visualStatus(message){q('#visualStatus').textContent=message}
+function syncVisual(){
+  const suitable=kind==='video'&&validRange()&&!nativeError;
+  const plan=suitable&&visualPlan(IN,OUT,media.videoWidth,media.videoHeight);
+  q('#visualReverse').disabled=!plan||!!visualRun;
+  q('#visualStop').disabled=!visualRun&&q('#visualCanvas').hidden!==false;
+  if(!visualRun&&q('#visualCanvas').hidden!==false){
+    visualStatus(!suitable?'Carrega un vídeo compatible.':!plan?'Selecciona un fragment IN–OUT de fins a 4 segons.':'Fragment preparat. Inversió visual sense so.');
+  }
+}
+function restoreVisual(run){
+  // La mateixa font queda en pausa, a la posició anterior a l'experiment.
+  if(media!==run.target)return;
+  run.target.pause();run.target.controls=run.controls;run.target.muted=run.muted;run.target.playbackRate=run.rate;
+  try{run.target.currentTime=run.position}catch{}
+}
+function stopVisual(){
+  const run=visualRun;
+  if(run){visualRun=null;run.abort.abort();restoreVisual(run)}
+  const canvas=q('#visualCanvas');
+  if(canvas.hidden===false){canvas.hidden=true;canvas.width=1;canvas.height=1;canvas.dataset.state='idle';delete canvas.dataset.frameIndex}
+  syncVisual();
+}
+function captureVisualFrames(target,plan,context,signal,frames){
+  return new Promise((resolve,reject)=>{
+    if(signal.aborted){reject(new DOMException('Cancel·lat','AbortError'));return}
+    let frameId,timeout,finished=false;
+    const useVideoCallback=typeof target.requestVideoFrameCallback==='function';
+    function cleanup(){
+      clearTimeout(timeout);
+      signal.removeEventListener('abort',cancel);
+      target.removeEventListener('error',error);
+      target.removeEventListener('ended',ended);
+      if(frameId!==undefined){if(useVideoCallback)target.cancelVideoFrameCallback(frameId);else cancelAnimationFrame(frameId)}
+    }
+    function finish(failure){if(finished)return;finished=true;cleanup();target.pause();failure?reject(failure):resolve()}
+    function cancel(){finish(new DOMException('Cancel·lat','AbortError'))}
+    function error(){finish(new Error('No s’ha pogut llegir el vídeo'))}
+    function take(time){
+      if(finished||signal.aborted||target.seeking||target.readyState<2)return;
+      try{
+        while(frames.length<plan.times.length&&time+plan.period/2+.006>=plan.times[frames.length]){
+          context.drawImage(target,0,0,plan.width,plan.height);
+          frames.push(context.getImageData(0,0,plan.width,plan.height));
+          visualStatus('Preparant fotogrames '+frames.length+'/'+plan.times.length+'…');
+        }
+        if(frames.length===plan.times.length)finish();
+      }catch(e){finish(e)}
+    }
+    function ended(){take(target.duration);if(!finished)finish(new Error('El vídeo ha acabat abans de completar les mostres'))}
+    function schedule(){
+      if(finished)return;
+      if(useVideoCallback)frameId=target.requestVideoFrameCallback((_,metadata)=>{take(metadata.mediaTime);schedule()});
+      else frameId=requestAnimationFrame(()=>{take(target.currentTime);schedule()});
+    }
+    signal.addEventListener('abort',cancel,{once:true});target.addEventListener('error',error);target.addEventListener('ended',ended);
+    timeout=setTimeout(()=>finish(new Error('Temps de captura excedit; '+frames.length+'/'+plan.times.length+' mostres; time='+target.currentTime+'; paused='+target.paused+'; seeking='+target.seeking+'; readyState='+target.readyState)),15000);
+    try{
+      const start=plan.times[0]-plan.period/2;
+      if(Math.abs(target.currentTime-start)>.001)target.currentTime=start;
+      target.playbackRate=1;
+      // WebKit pot deixar de presentar fotogrames quan el vídeo queda fora de pantalla.
+      target.scrollIntoView({block:'center',behavior:'instant'});
+      schedule();
+      const p=target.play();p?.catch(finish);
+    }catch(e){finish(e)}
+  });
+}
+function visualDelay(ms,signal){
+  return new Promise((resolve,reject)=>{
+    if(signal.aborted){reject(new DOMException('Cancel·lat','AbortError'));return}
+    const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve()},ms);
+    function abort(){clearTimeout(timer);reject(new DOMException('Cancel·lat','AbortError'))}
+    signal.addEventListener('abort',abort,{once:true});
+  });
+}
+async function startVisual(){
+  if(kind!=='video'||!validRange()||nativeError||visualRun)return;
+  const plan=visualPlan(IN,OUT,media.videoWidth,media.videoHeight);
+  if(!plan){syncVisual();return}
+  stop();mode='forward';paintButtons();
+  const target=media,canvas=q('#visualCanvas'),abort=new AbortController();
+  const run={target,abort,position:target.currentTime,controls:target.controls,muted:target.muted,rate:target.playbackRate};
+  visualRun=run;target.controls=false;target.muted=true;
+  const signal=abort.signal,frames=[];
+  canvas.width=plan.width;canvas.height=plan.height;canvas.hidden=false;canvas.dataset.state='capturing';
+  syncVisual();
+  try{
+    const c=canvas.getContext('2d',{willReadFrequently:true});
+    if(!c)throw new Error('Canvas no disponible');
+    await captureVisualFrames(target,plan,c,signal,frames);
+    if(signal.aborted)throw new DOMException('Cancel·lat','AbortError');
+    visualStatus('MOVIOLA VISUAL · inversió sense so');
+    canvas.dataset.state='playing';
+    canvas.scrollIntoView({block:'center',behavior:'instant'});
+    for(let i=frames.length-1;i>=0;i--){
+      if(signal.aborted)throw new DOMException('Cancel·lat','AbortError');
+      c.putImageData(frames[i],0,0);
+      canvas.dataset.frameIndex=String(i);
+      frames[i]=null;
+      await visualDelay(plan.period*1000,signal);
+    }
+    if(visualRun!==run)return;
+    visualRun=null;restoreVisual(run);canvas.dataset.state='complete';
+    visualStatus('Inversió visual completada. Font original intacta.');syncVisual();
+  }catch(error){
+    if(visualRun!==run)return;
+    stopVisual();canvas.dataset.state='error';visualStatus('Inversió visual no disponible: '+(error.message||'error de descodificació')+'. La font original es conserva.');
+  }finally{frames.length=0}
+}
+
+q('#visualReverse').onclick=startVisual;
+q('#visualStop').onclick=stopVisual;
 sync();
 </script><script src="../recordare/invocatio.js"></script><script src="../generatorium/receptor.js"></script><script src="../generatorium/sonus.js"></script></body></html>

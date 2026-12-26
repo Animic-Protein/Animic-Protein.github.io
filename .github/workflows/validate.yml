@@ -53,6 +53,7 @@ jobs:
         run: |
           node --test looperum/media.test.mjs
           node looperum/media.browser.test.mjs
+          node looperum/visual.browser.test.mjs
       - name: Primera travessa funcional de Còdex Creature
         run: node codex-creature/first-traverse.browser.test.mjs
       - name: INTERFACE VIVUM · Chromium
@@ -114,7 +115,9 @@ jobs:
       - name: Looperum · regressions multimèdia WebKit
         env:
           PLAYWRIGHT_BROWSER: webkit
-        run: node looperum/media.browser.test.mjs
+        run: |
+          node looperum/media.browser.test.mjs
+          node looperum/visual.browser.test.mjs
       - name: Llindar mòbil NAVIGATOR MATRIX · WebKit
         env:
           NAVIGATOR_MATRIX_BROWSER: webkit

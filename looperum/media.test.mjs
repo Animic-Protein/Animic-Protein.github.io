@@ -49,3 +49,13 @@ test('media error cannot be overwritten by successful stale decode status',async
 test('audio MIME takes precedence over ambiguous MP4 extension',()=>{
  const x=setup();assert.equal(x.run("looksVideo({name:'audio.mp4',type:'audio/mp4'})"),false);assert.equal(x.run("looksVideo({name:'clip.MOV',type:''})"),true);
 });
+test('visual sampling is bounded, chronological and preserves aspect ratio',()=>{
+ const x=setup(),p=x.run('visualPlan(1,5,3840,2160)');
+ assert.equal(p.times.length,48);assert.equal(p.width,480);assert.equal(p.height,270);
+ assert.ok(p.times[0]>1&&p.times.at(-1)<5);
+ assert.ok(p.width*p.height*p.times.length*4<=480*270*48*4);
+ assert.equal(x.run('visualPlan(0,4.01,640,480)'),null);
+ assert.equal(x.run('visualPlan(1,1,640,480)'),null);
+ const portrait=x.run('visualPlan(0,1,1080,1920)');
+ assert.ok(portrait.height===480&&portrait.width===270);
+});
