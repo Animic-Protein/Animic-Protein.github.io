@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}};
+function setup(){
+ const elements=new Map(),timers=new Map();let tid=0,reads=0,playCalls=0,decodes=[];
+ const element=()=>({value:0,textContent:'',disabled:false,dataset:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},replaceChildren(){},setAttribute(){},removeAttribute(){},load(){},pause(){},play(){playCalls++;return Promise.resolve()},currentTime:0});
+ const get=s=>{if(!elements.has(s))elements.set(s,element());return elements.get(s)};
+ class AudioContext{constructor(){this.state='suspended'}resume(){this.state='running';return Promise.resolve()}decodeAudioData(){const d=deferred();decodes.push(d);return d.promise}}
+ const c=vm.createContext({document:{querySelector:get,querySelectorAll:()=>[],createElement:element},window:{AudioContext,addEventListener(){}},URL:{createObjectURL:()=> 'blob:local',revokeObjectURL(){}},DOMException,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:f=>{timers.set(++tid,f);return tid},clearTimeout:id=>timers.delete(id)});
+ vm.runInContext(code,c);const run=s=>vm.runInContext(s,c);
+ const file=(name='test.wav',type='audio/wav',size=100)=>({name,type,size,arrayBuffer:async()=>{reads++;return new ArrayBuffer(8)}});
+ const load=f=>{c.f=f;return run('loadFile(f)')};
+ const metadata=duration=>{c.duration=duration;run('media.duration=duration;media.onloadedmetadata()')};
+ return {run,get,file,load,metadata,decodes,timers,reads:()=>reads,plays:()=>playCalls};
+}
+const flush=()=>new Promise(r=>setImmediate(r));
+test('new source resets markers and stale decode cannot replace current buffer',async()=>{
+ const x=setup(),a=x.load(x.file('a.wav'));await flush();x.metadata(4);x.run('setIn(3)');
+ const b=x.load(x.file('b.wav'));await flush();x.metadata(1);
+ assert.equal(x.run('IN'),0);assert.equal(x.run('OUT'),1);
+ x.decodes[1].resolve({id:'B'});await b;x.decodes[0].resolve({id:'A'});await a;
+ assert.equal(x.run('buf.id'),'B');assert.equal(x.get('#reverse').disabled,false);
+});
+test('large audio and video skip full decode, preserve native capabilities',async()=>{
+ for(const [name,type] of [['large.wav','audio/wav'],['large.MOV','']]){
+  const x=setup();await x.load(x.file(name,type,49*1024*1024));x.metadata(5);
+  assert.equal(x.reads(),0);assert.equal(x.get('#play').disabled,false);assert.equal(x.get('#loop').disabled,false);
+  assert.equal(x.get('#reverse').disabled,true);assert.equal(x.get('#versarium').disabled,true);
+  assert.match(x.get('#status').textContent,/Reproducció normal disponible/);
+ }
+});
+test('decode rejection before metadata is retained and never enables inversion',async()=>{
+ const x=setup(),p=x.load(x.file());await flush();x.decodes[0].reject(new Error('unsupported'));await p;x.metadata(2);
+ assert.equal(x.get('#reverse').disabled,true);assert.match(x.get('#status').textContent,/inversió d’àudio no està disponible/);
+});
+test('denied play cancels loop and prevents autonomous retry',async()=>{
+ const x=setup(),p=x.load(x.file());await flush();x.metadata(2);x.decodes[0].resolve({});await p;
+ x.run("media.play=()=>Promise.reject(new DOMException('blocked','NotAllowedError'));startMode('loop')");await flush();
+ assert.equal(x.run('mode'),'forward');assert.equal(x.timers.size,0);assert.match(x.get('#status').textContent,/autoritzar/);
+});
+test('media error cannot be overwritten by successful stale decode status',async()=>{
+ const x=setup(),p=x.load(x.file());await flush();x.run('media.onerror()');x.decodes[0].resolve({});await p;
+ assert.equal(x.get('#play').disabled,true);assert.match(x.get('#status').textContent,/no pot reproduir/);
+});
+test('audio MIME takes precedence over ambiguous MP4 extension',()=>{
+ const x=setup();assert.equal(x.run("looksVideo({name:'audio.mp4',type:'audio/mp4'})"),false);assert.equal(x.run("looksVideo({name:'clip.MOV',type:''})"),true);
+});
