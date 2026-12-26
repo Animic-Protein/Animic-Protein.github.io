@@ -42,6 +42,19 @@ try{
  assert.ok(await page.locator('#stage video').evaluate(e=>e.controls&&e.paused&&!e.muted));
  await page.locator('#visualStop').click();
  assert.ok(await canvas.evaluate(e=>e.hidden&&e.width===1&&e.height===1));
+ await page.evaluate(()=>{
+  window.observedFrames=[];
+  for(const [id,value] of [['inRange',.5],['outRange',1]]){
+   const el=document.getElementById(id);el.value=String(value);el.dispatchEvent(new Event('input'));
+  }
+ });
+ await page.locator('#visualReverse').click();
+ await page.waitForFunction(()=>['complete','error'].includes(document.querySelector('#visualCanvas').dataset.state),{},{timeout:20000});
+ assert.equal(await canvas.getAttribute('data-state'),'complete',await page.locator('#visualStatus').textContent());
+ const segment=await page.evaluate(()=>window.observedFrames);
+ assert.deepEqual(segment.map(f=>f.index),[5,4,3,2,1,0]);
+ assert.ok(segment.every(f=>f.rgb[1]>80&&f.rgb[0]<50&&f.rgb[2]<50),'nonzero IN/OUT segment should be green');
+ await page.locator('#visualStop').click();
  await page.locator('#visualReverse').click();
  await page.locator('#visualStop').click();
  assert.ok(await canvas.evaluate(e=>e.hidden));
