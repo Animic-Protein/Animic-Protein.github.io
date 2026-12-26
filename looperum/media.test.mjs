@@ -94,3 +94,26 @@ test('POLYLOOP WAV is interleaved little endian PCM16 with bounded format and fi
  assert.equal(b.readUInt32LE(40),12);assert.deepEqual(Array.from({length:6},(_,i)=>b.readInt16LE(44+2*i)),[-32768,32767,-16384,16384,32767,0]);
  assert.throws(()=>x.run("polyWav({length:44100*31,numberOfChannels:2,sampleRate:44100})"),/límits/);
 });
+
+test('SYNCHRONIA measures stereo energy and time, including opposite-phase channels',()=>{
+ const x=setup();
+ const d=x.run(`(()=>{const n=44100*5,b=new ArrayBuffer(44+n*4),v=new DataView(b);for(let i=0;i<n;i++){const a=i<44100?0:Math.round(10000*Math.sin(i*2*Math.PI*100/44100));v.setInt16(44+i*4,a,true);v.setInt16(46+i*4,-a,true)}return polyControlTimeline(b,[{id:1,period:.4}],5)})()`);
+ assert.equal(d.frames.length,100);assert.equal(d.frames[99].tMs,4950);assert.equal(d.durationMs,5000);
+ assert.equal(d.frames[0].values[0],0);assert.ok(d.frames[20].values[4]>0);
+ assert.ok(d.frames[30].values[0]>.2&&d.frames[30].values[1]>d.frames[30].values[3]);
+ assert.ok(Math.abs(d.frames[3].values[5]-.375)<.001);assert.equal(d.frames[3].values[6],0);
+ assert.ok(d.frames.every(f=>f.values.every(v=>Number.isFinite(v)&&v>=0&&v<=1)));
+});
+test('INTERAPP emits standard MIDI CC only, on channel 1, ending at duration with reset',()=>{
+ const x=setup();const bytes=x.run("polyControlMidi({frames:[{tMs:0,values:[0,.5,1,0,0,0,0,0]},{tMs:50,values:[1,0,0,0,0,0,0,0]}],durationMs:500})");
+ const b=Buffer.from(bytes);assert.equal(b.toString('ascii',0,4),'MThd');assert.equal(b.readUInt16BE(8),0);assert.equal(b.readUInt16BE(10),1);assert.equal(b.readUInt16BE(12),500);
+ assert.equal(b.toString('ascii',14,18),'MTrk');assert.equal(b.readUInt32BE(18),b.length-22);
+ let p=22,t=0;const controls=[];let tempo,ended;
+ while(p<b.length){let delta=0,byte;do{byte=b[p++];delta=(delta<<7)|(byte&127)}while(byte&128);t+=delta;const status=b[p++];
+  if(status===255){const type=b[p++],len=b[p++];if(type===81)tempo=b.readUIntBE(p,3);if(type===47)ended=t;p+=len}
+  else {assert.equal(status,176);controls.push({t,cc:b[p++],v:b[p++]})}
+ }
+ assert.equal(tempo,500000);assert.equal(ended,500);assert.equal(controls.length,24);
+ assert.deepEqual(controls[1],{t:0,cc:21,v:64});assert.deepEqual(controls[8],{t:50,cc:20,v:127});
+ assert.ok(controls.slice(-8).every(c=>c.t===500&&c.v===0));
+});
