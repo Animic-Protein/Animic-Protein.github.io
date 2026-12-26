@@ -59,3 +59,20 @@ test('visual sampling is bounded, chronological and preserves aspect ratio',()=>
  const portrait=x.run('visualPlan(0,1,1080,1920)');
  assert.ok(portrait.height===480&&portrait.width===270);
 });
+test('POLYLOOP plans bounded independent periods and rejects invalid layers',()=>{
+ const x=setup();
+ const p=x.run("polyPlan({sampleRate:1000,length:10000,numberOfChannels:1},[{range:{in:0,out:2},enabled:true,direction:'forward',rate:1,level:.8},{range:{in:1,out:4},enabled:true,direction:'reverse',rate:2,level:.5}])");
+ assert.equal(p.length,2);assert.equal(p[0].period,2);assert.equal(p[1].period,1.5);
+ assert.equal(x.run("polySpec({sampleRate:1000,length:10000},0,8.1)"),null);
+ assert.equal(x.run("polySpec({sampleRate:1000,length:10000},0,.01)"),null);
+ assert.equal(x.run("polyPlan({sampleRate:192000,length:1920000,numberOfChannels:8},[{range:{in:0,out:8},enabled:true,direction:'reverse',rate:1,level:.8}])"),null);
+});
+test('POLYLOOP captures independent marks and cancels slots on source change',async()=>{
+ const x=setup(),p=x.load(x.file());await flush();x.metadata(4);x.decodes[0].resolve({sampleRate:1000,length:4000,numberOfChannels:1});await p;
+ x.run('setOut(2);capturePoly(0);setIn(1);setOut(3);capturePoly(1)');
+ assert.equal(x.run('polySlots[0].range.in'),0);assert.equal(x.run('polySlots[1].range.in'),1);
+ assert.equal(x.run('polySlots[0].range.out'),2);assert.equal(x.run('polySlots[1].range.out'),3);
+ assert.equal(x.get('#polyPlay').disabled,false);
+ const next=x.load(x.file('new.wav'));await flush();x.metadata(1);x.decodes[1].resolve({sampleRate:1000,length:1000,numberOfChannels:1});await next;
+ assert.equal(x.run('polySlots.every(s=>!s.enabled&&!s.range)'),true);assert.equal(x.get('#polyPlay').disabled,true);
+});
