@@ -23,3 +23,7 @@ Fonts:
 - https://caniuse.com/midi (Web MIDI no disponible a Safari iOS)
 - https://developer.apple.com/documentation/avfaudio/avaudiosession/category-swift.struct/playback
 - https://developer.apple.com/documentation/avfaudio/avaudiosession/categoryoptions-swift.struct/mixwithothers
+
+## Integració seqüencial · 26/12/2026
+
+PONT VISUAL (#227) fusionat a main (`966ffa3df5ebc7ffd4a05acce976fea95a003a47`), validat i desplegat a l'execució [#920](https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/51986194148). #228 reorientada a main sota HUMANDECISSION diferenciada; cal superar novament Chromium i WebKit abans de fusionar i publicar. No implica validació física del pont iOS.
