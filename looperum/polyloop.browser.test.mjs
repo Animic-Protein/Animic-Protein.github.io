@@ -6,7 +6,7 @@ const html=fs.readFileSync(new URL('./index.html',import.meta.url));
 const sonus=fs.readFileSync(new URL('../generatorium/sonus.js',import.meta.url));
 function wav(seconds){
  const samples=seconds*8000,b=Buffer.alloc(44+samples*2);
- b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(samples*2,40);return b;
+ b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(samples*2,40);for(let i=0;i<samples;i++)b.writeInt16LE(i%8000<4000?4000:-4000,44+i*2);return b;
 }
 const engine=process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium;
 const server=http.createServer((req,res)=>{
@@ -35,6 +35,22 @@ try{
   return [.125,.375,.625,1.125,1.625].map(t=>out[Math.floor(t*sr)]);
  });
  [ .36,.32,.32,.20,.40 ].forEach((expected,i)=>assert.ok(Math.abs(values[i]-expected)<.025,'rendered audio mix '+i+': '+values[i]+' expected '+expected));
+ // Direct and inverse overlap are rendered, source is unmodified, and both seams are continuous.
+ const fades=await page.evaluate(async()=>{
+  const sr=44100,C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const results=[];
+  for(const direction of ['forward','reverse']){
+   const c=new C(1,sr,sr),buffer=c.createBuffer(1,sr,sr),pcm=buffer.getChannelData(0);
+   for(let i=0;i<pcm.length;i++)pcm[i]=i/sr;
+   const lane=polyPlan(buffer,[{range:{in:0,out:1},enabled:true,direction,rate:1,level:1,fadeMs:100}])[0];
+   const v=polyVoice(c,buffer,lane,1,c.destination);v.node.start(0,v.node.loopStart);
+   const output=(await c.startRendering()).getChannelData(0),seam=sr-lane.fadeSamples;
+   results.push({period:lane.period,fade:lane.fadeMs,jump:Math.abs(output[seam]-output[seam-1]),raw:pcm[sr-1],len:v.node.buffer.length,first:output[0]});
+  }
+  return results;
+ });
+ for(const f of fades){assert.equal(f.period,.9);assert.equal(f.fade,100);assert.ok(f.jump<.005);assert.ok(f.raw>.99);assert.equal(f.len,39690)}
+ assert.ok(Math.abs(fades[0].first-.08)<.005&&Math.abs(fades[1].first-.72)<.005);
  const file=page.locator('#file');await file.setInputFiles({name:'poly.wav',mimeType:'audio/wav',buffer:wav(4)});
  await page.waitForFunction(()=>!document.querySelector('#polyCapture1').disabled);
  const range=async(a,b)=>page.evaluate(([a,b])=>{
@@ -53,6 +69,32 @@ try{
  assert.ok(!run.controls&&run.paused);
  assert.equal(run.record.operation,'polyloop');assert.equal(run.record.parameters.lanes.length,3);assert.equal(run.record.canonical,false);
  await page.locator('#polyStop').click();assert.ok(await page.evaluate(()=>polyRun===null&&media.controls));
+ await page.locator('#polyFade2').selectOption('50');
+ await page.locator('#polyDuration').selectOption('5');
+ await page.locator('#polyExport').click();
+ await page.locator('#polyDownload').waitFor({state:'visible'});
+ const exported=await page.evaluate(async()=>{
+  const a=document.querySelector('#polyDownload'),b=await (await fetch(a.href)).arrayBuffer(),d=new DataView(b);
+  let peak=0;for(let i=44;i<b.byteLength;i+=2)peak=Math.max(peak,Math.abs(d.getInt16(i,true)));
+  return {name:a.download,bytes:b.byteLength,rate:d.getUint32(24,true),channels:d.getUint16(22,true),bits:d.getUint16(34,true),peak,record:JSON.parse(localStorage.getItem('animic.codex.last-generated-phenomenon')||'null')};
+ });
+ assert.equal(exported.name,'POLYLOOP-5s.wav');assert.equal(exported.bytes,44+5*44100*4);
+ assert.equal(exported.rate,44100);assert.equal(exported.channels,2);assert.equal(exported.bits,16);assert.ok(exported.peak>0&&exported.peak<32767);
+ assert.equal(exported.record.operation,'polyloop-export');assert.equal(exported.record.parameters.seconds,5);
+ assert.equal(exported.record.parameters.lanes[1].fadeMs,50);assert.equal(exported.record.parameters.lanes[1].period,.975);
+ assert.equal(exported.record.canonical,false);
+ // A download must be requested by the user; changing arrangement invalidates the URL.
+ const downloading=page.waitForEvent('download');await page.locator('#polyDownload').click();const download=await downloading;
+ assert.equal(download.suggestedFilename(),'POLYLOOP-5s.wav');
+ await page.locator('#polyFade2').selectOption('0');assert.ok(await page.locator('#polyDownload').isHidden());
+ // An invalidation while an asynchronous render is pending suppresses stale bytes and provenance.
+ await page.evaluate(async()=>{
+  const original=renderPolyMix;let release;
+  renderPolyMix=(...args)=>new Promise(resolve=>{release=()=>resolve(original(...args))});
+  const pending=preparePolyExport();invalidatePolyExport();release();await pending;renderPolyMix=original;
+ });
+ assert.ok(await page.locator('#polyDownload').isHidden());
+
  await page.locator('#polyPlay').click();await page.waitForFunction(()=>polyRun?.voices?.length===3);
  await page.locator('#play').click();await page.waitForFunction(()=>polyRun===null&&!media.paused&&media.controls);
  await page.locator('#polyPlay').click();await page.waitForFunction(()=>polyRun?.voices?.length===3);
@@ -60,5 +102,6 @@ try{
  await page.waitForFunction(()=>!document.querySelector('#polyCapture1').disabled);
  assert.ok(await page.evaluate(()=>polyRun===null&&polySlots.every(s=>!s.enabled&&!s.range)));
  assert.ok(await page.locator('#polyPlay').isDisabled());
- console.log('POLYLOOP: rendered PCM, independent periods, synchronized start, provenance, stop and source reset OK ('+engine.name()+')');
+ console.log('POLYLOOP: rendered PCM, crossfade, WAV download, independent periods, synchronized start, provenance, stop and source reset OK ('+engine.name()+')');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
+
