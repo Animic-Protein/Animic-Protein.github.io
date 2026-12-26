@@ -76,3 +76,21 @@ test('POLYLOOP captures independent marks and cancels slots on source change',as
  const next=x.load(x.file('new.wav'));await flush();x.metadata(1);x.decodes[1].resolve({sampleRate:1000,length:1000,numberOfChannels:1});await next;
  assert.equal(x.run('polySlots.every(s=>!s.enabled&&!s.range)'),true);assert.equal(x.get('#polyPlay').disabled,true);
 });
+
+test('POLYLOOP crossfade clips to a quarter of the fragment and accounts for effective period',()=>{
+ const x=setup();
+ const lane=x.run("polyPlan({sampleRate:1000,length:10000,numberOfChannels:1},[{range:{in:0,out:.08},enabled:true,direction:'forward',rate:2,level:1,fadeMs:100}])[0]");
+ assert.equal(lane.fadeSamples,20);assert.equal(lane.fadeMs,20);assert.equal(lane.requestedFadeMs,100);assert.equal(lane.period,.03);
+ assert.equal(x.run("polyPlan({sampleRate:192000,length:1920000,numberOfChannels:8},[{range:{in:0,out:8},enabled:true,direction:'forward',rate:1,level:1,fadeMs:100}])"),null);
+ assert.equal(x.run("polyPlan({sampleRate:1000,length:10000,numberOfChannels:1},[{range:{in:0,out:1},enabled:true,direction:'reverse',rate:1,level:1,fadeMs:999}])"),null);
+});
+test('POLYLOOP WAV is interleaved little endian PCM16 with bounded format and finite samples',()=>{
+ const x=setup();
+ const bytes=x.run("polyWav({length:3,numberOfChannels:2,sampleRate:44100,getChannelData:c=>c?[1,.5,NaN]:[-1,-.5,2]})");
+ const b=Buffer.from(bytes);
+ assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WAVE');
+ assert.equal(b.readUInt32LE(4),48);assert.equal(b.readUInt16LE(20),1);
+ assert.equal(b.readUInt16LE(22),2);assert.equal(b.readUInt32LE(24),44100);assert.equal(b.readUInt16LE(34),16);
+ assert.equal(b.readUInt32LE(40),12);assert.deepEqual(Array.from({length:6},(_,i)=>b.readInt16LE(44+2*i)),[-32768,32767,-16384,16384,32767,0]);
+ assert.throws(()=>x.run("polyWav({length:44100*31,numberOfChannels:2,sampleRate:44100})"),/límits/);
+});
