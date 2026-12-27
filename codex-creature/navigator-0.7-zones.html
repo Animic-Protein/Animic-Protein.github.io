@@ -37,13 +37,26 @@
 </div>
 <section class="card" aria-labelledby="observatioHeading" id="observatioViva">
 <h2 id="observatioHeading">OBSERVATIO VIVA · 0.3</h2>
-<p>PA-03 · GitHub Actions, evidència històrica real del 26 de desembre de 2026. Tria una execució: NAVIGATOR en classifica automàticament el símptoma i mostra la línia del test.</p>
+<p>PA-03 · GitHub Actions, evidència històrica real del 26 de desembre de 2026. Tria una de les cinc execucions de PA-03: NAVIGATOR en classifica automàticament el símptoma i mostra la línia del test.</p>
 <p class="notice">Només lectura, fragments seleccionats i fixats amb SHA-256. No és vigilància en temps real ni autenticació del registre. No concedeix permisos, no invoca INITIATIVA AUTÒNOMA ni EXECUTOR. Cost addicional 0 €.</p>
 <label for="observatioCase">Execució històrica</label><select id="observatioCase" data-observatio-case><option value="">Selecciona un registre</option></select>
 <p class="status" data-observatio-status role="status" aria-live="polite">Sense observació activa.</p>
 <p data-observatio-detail></p><p><a data-observatio-link hidden target="_blank" rel="noopener noreferrer">Obrir el job original a GitHub</a></p>
 <details><summary>Evidència i procedència</summary><pre data-observatio-trace>{}</pre></details>
 <div class="actions"><button type="button" class="secondary" data-observatio-clear disabled>Dissoldre observació</button></div>
+</section>
+<section class="card" id="memoriaExperientiae" aria-labelledby="memoriaHeading">
+<h2 id="memoriaHeading">MEMORIA EXPERIENTIAE · 0.1</h2>
+<p>Conserva referències verificades d’OBSERVATIO VIVA i recupera precedents de la mateixa família diagnòstica. La memòria viu només en aquest navegador; no s’envia a cap servei.</p>
+<p class="notice">Per defecte, només lectura. Armar permet desar automàticament les observacions seleccionades durant aquesta pestanya. En recarregar, queda desarmada; els precedents continuen disponibles. L’experiència no és autoritat ni prova d’una causa comuna. EXECUTOR real desactivat.</p>
+<p class="status" data-memoria-status role="status" aria-live="polite">Verificant el catàleg…</p>
+<p data-memoria-count>Sense memòria carregada.</p>
+<div class="actions"><button type="button" class="primary" data-memoria-arm disabled>Armar memòria local</button><button type="button" class="secondary" data-memoria-disarm disabled>Desarmar memòria</button></div>
+<p class="status" data-memoria-recall aria-live="polite">Selecciona una observació per recuperar precedents.</p>
+<details><summary>Experiències conservades</summary><ul data-memoria-list></ul></details>
+<div class="actions"><button type="button" class="secondary" data-memoria-export disabled>Exportar memòria JSON</button><button type="button" class="danger" data-memoria-forget disabled>Oblidar observació seleccionada</button><button type="button" class="danger" data-memoria-clear disabled>Dissoldre tota la memòria</button></div>
+<label for="memoriaImport">Restaurar una còpia JSON (substitueix la memòria existent)</label><input id="memoriaImport" type="file" accept=".json,application/json" data-memoria-file disabled>
+<button type="button" class="secondary" data-memoria-restore disabled>Validar i substituir memòria</button>
 </section>
 <section class="card" aria-labelledby="adaptiveHeading">
 <h2 id="adaptiveHeading">EXECUTOR · AUTONOMIA ADAPTATIVA 0.1</h2>
@@ -67,9 +80,12 @@ import {createNavigatorZoneMandate,requestNavigatorZoneOperation,approveNavigato
 import {createExplorationSession,EXPLORATION_CASES} from '../governanca/navigator-exploration.mjs';
 import {mountInitiative} from '../governanca/initiative-ui.mjs';
 import {mountObservatio} from '../governanca/observatio-viva-ui.mjs';
+import {mountMemoria} from '../governanca/memoria-experientiae-ui.mjs';
+import {memoryCatalog} from '../governanca/probatio-autonomiae/PA-03-memory-catalog.mjs';
 import {createAdaptiveExecutorSandbox,EXECUTOR_ADAPTIVE_CASES} from '../governanca/executor-adaptive-sandbox.mjs';
 const $=selector=>document.querySelector(selector),REPOSITORY='Animic-Protein/Animic-Protein.github.io';
-mountObservatio($('#observatioViva'));
+const memoria=mountMemoria($('#memoriaExperientiae'),memoryCatalog);
+mountObservatio($('#observatioViva'),{catalog:memoryCatalog,onObservation:memoria.observe,onReset:memoria.reset});
 let mandate=null,requests=[],events=[];
 function snapshot(){return mandate?{format:'navigator-zone-request/v1',zone:mandate.zone,mandate,requests,events,execution:'not-executed'}:{}}
 function eligibleTransfer(){const now=Date.now();if(!mandate||mandate.status!=='active'||!Number.isFinite(Date.parse(mandate.expiresAt))||Date.parse(mandate.expiresAt)<=now)return {reason:'Mandat absent, revocat o caducat. Emet-ne un de nou.'};if(mandate.capabilities.length!==1||mandate.capabilities[0]!=='repository.read')return {reason:'Cal un mandat exclusivament repository.read.'};const eligible=requests.filter(r=>r.operation==='repository.read'&&r.status==='authorized-awaiting-adapter'&&r.execution==='not-executed'&&r.mandateId===mandate.id&&r.expiresAt===mandate.expiresAt);if(eligible.length!==1||requests.length!==1)return {reason:'Cal exactament una petició repository.read en aquest mandat.'};if(eligible[0].resource!=='.github/workflows/validate.yml')return {reason:'NAV-R01 requereix .github/workflows/validate.yml amb el punt inicial. Dissol el rastre i prepara un mandat nou.'};return {request:eligible[0]}}
