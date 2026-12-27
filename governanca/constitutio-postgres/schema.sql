@@ -1,4 +1,4 @@
--- CONSTITUTIO DISTRIBUTA 0.1: disposable PostgreSQL 17 fixture only.
+-- CONSTITUTIO DISTRIBUTA 0.2: disposable PostgreSQL 17 fixture only.
 -- Never apply to Supabase, PHOENIX, HD-210, main data or production.
 BEGIN;
 DO $$
@@ -66,10 +66,12 @@ CREATE FUNCTION constitutio_fixture.reserve(
 ) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE m constitutio_fixture.mandates%ROWTYPE; a constitutio_fixture.actions%ROWTYPE;
 BEGIN
+  -- Historical snapshots restored to quarantine convey evidence, never authority.
+  IF current_database() <> 'constitutio_fixture' THEN RETURN false; END IF;
   IF p_request IS NULL THEN RETURN false; END IF;
   SELECT * INTO m FROM constitutio_fixture.mandates WHERE id=p_mandate FOR UPDATE;
   IF NOT FOUND OR m.actor IS DISTINCT FROM p_actor OR m.state <> 'active'
-     OR clock_timestamp() >= m.expires_at OR m.consumed >= m.max_requests THEN RETURN false; END IF;
+     OR clock_timestamp() < m.issued_at OR clock_timestamp() >= m.expires_at OR m.consumed >= m.max_requests THEN RETURN false; END IF;
   SELECT * INTO a FROM constitutio_fixture.actions WHERE id=p_action AND mandate_id=p_mandate FOR UPDATE;
   IF NOT FOUND OR clock_timestamp() >= m.expires_at OR a.state <> 'pending' OR a.operation IS DISTINCT FROM p_operation
      OR a.resource IS DISTINCT FROM p_resource OR a.digest IS DISTINCT FROM p_digest THEN RETURN false; END IF;
@@ -86,10 +88,12 @@ CREATE FUNCTION constitutio_fixture.dispatch(
 ) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE m constitutio_fixture.mandates%ROWTYPE; a constitutio_fixture.actions%ROWTYPE;
 BEGIN
+  -- Historical snapshots restored to quarantine convey evidence, never authority.
+  IF current_database() <> 'constitutio_fixture' THEN RETURN false; END IF;
   IF p_request IS NULL THEN RETURN false; END IF;
   SELECT * INTO m FROM constitutio_fixture.mandates WHERE id=p_mandate FOR UPDATE;
   IF NOT FOUND OR m.actor IS DISTINCT FROM p_actor OR m.state <> 'active'
-     OR clock_timestamp() >= m.expires_at THEN RETURN false; END IF;
+     OR clock_timestamp() < m.issued_at OR clock_timestamp() >= m.expires_at THEN RETURN false; END IF;
   SELECT * INTO a FROM constitutio_fixture.actions WHERE id=p_action AND mandate_id=p_mandate FOR UPDATE;
   IF NOT FOUND OR clock_timestamp() >= m.expires_at OR a.state <> 'reserved' OR a.request_id IS DISTINCT FROM p_request
      OR a.digest IS DISTINCT FROM p_digest THEN RETURN false; END IF;
@@ -103,6 +107,8 @@ CREATE FUNCTION constitutio_fixture.revoke(p_mandate uuid,p_actor text)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE m constitutio_fixture.mandates%ROWTYPE; a constitutio_fixture.actions%ROWTYPE;
 BEGIN
+  -- Historical snapshots restored to quarantine convey evidence, never authority.
+  IF current_database() <> 'constitutio_fixture' THEN RETURN false; END IF;
   SELECT * INTO m FROM constitutio_fixture.mandates WHERE id=p_mandate FOR UPDATE;
   IF NOT FOUND OR m.actor IS DISTINCT FROM p_actor OR m.state <> 'active' THEN RETURN false; END IF;
   UPDATE constitutio_fixture.mandates SET state='revoked',revoked_at=clock_timestamp() WHERE id=p_mandate;
@@ -122,6 +128,8 @@ CREATE FUNCTION constitutio_fixture.settle(
 ) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE m constitutio_fixture.mandates%ROWTYPE; a constitutio_fixture.actions%ROWTYPE;
 BEGIN
+  -- Historical snapshots restored to quarantine convey evidence, never authority.
+  IF current_database() <> 'constitutio_fixture' THEN RETURN false; END IF;
   IF p_request IS NULL OR p_outcome IS NULL OR p_outcome NOT IN ('settled','uncertain')
      OR (p_outcome='settled' AND (p_result_digest IS NULL OR p_result_digest !~ '^[0-9a-f]{64}$'))
      OR (p_outcome='uncertain' AND p_result_digest IS NOT NULL) THEN RETURN false; END IF;
