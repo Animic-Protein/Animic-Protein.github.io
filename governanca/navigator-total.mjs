@@ -4,14 +4,15 @@ import {memoryCatalog} from './probatio-autonomiae/PA-03-memory-catalog.mjs';
 const REPOSITORY='Animic-Protein/Animic-Protein.github.io';
 const statusLabels={need:'NECESSITAT DETECTADA', 'no-need':'NO-NEED', quiet:'QUIES'};
 const checkLabels={'inspect-wait-condition':'Examinar la condició d’espera al test històric.', 'inspect-asserted-state':'Examinar l’estat esperat i el missatge de l’assercció.'};
-const validRunId=id=>typeof id==='string'&&/^[1-9][0-9]{0,19}$/.test(id);
+const validRunId=id=>typeof id==='string'&&/^[1-9][0-9]{0,15}$/.test(id)&&Number.isSafeInteger(Number(id));
 
 // This describes a proposed future mandate, not one issued by an authenticated server.
-export function prepareReadPilot(runId){
-  if(!validRunId(runId))return null;
+export function prepareReadPilot(runId,now=Date.now()){
+  if(!validRunId(runId)||!Number.isFinite(now))return null;
   return {
     schema:'navigator-total-read-pilot-proposal/0.1',
     status:'prepared-not-authorized', repository:REPOSITORY, ref:'main',
+    preparedAt:new Date(now).toISOString(), expiresAt:new Date(now+15*60*1000).toISOString(),
     requests:[
       {operation:'repository.read',resource:'.github/workflows/validate.yml'},
       {operation:'workflow.status.read',resource:'actions/runs/'+runId}
@@ -42,6 +43,7 @@ async function loadCases(){
 export async function mountNavigatorTotal(root){
   const $=s=>root.querySelector(s);
   const select=$('[data-total-case]'),status=$('[data-total-status]'),detail=$('[data-total-detail]'),trace=$('[data-total-trace]'),link=$('[data-total-link]'),clear=$('[data-total-clear]');
+  const transfer=$('[data-total-activatio-transfer]'),dispatch=$('[data-total-activatio-link]'),preparedAt=$('[data-total-prepared-at]'),target=$('[data-total-activation-run]');
   const run=$('[data-total-run]'),prepare=$('[data-total-prepare]'),revoke=$('[data-total-revoke]'),pilotStatus=$('[data-total-pilot-status]'),pilotTrace=$('[data-total-pilot-trace]'),download=$('[data-total-export]');
   let generation=0,cases=[],proposal=null;
   const reset=()=>{
@@ -69,7 +71,7 @@ export async function mountNavigatorTotal(root){
   clear.addEventListener('click',()=>{select.value='';reset();});
   const revokeDraft=(message='Proposta dissolta. No hi ha cap mandat real actiu.')=>{
     proposal=null;pilotTrace.textContent='{}';pilotStatus.textContent=message;
-    revoke.disabled=true;download.disabled=true;
+    revoke.disabled=true;download.disabled=true;transfer.hidden=true;preparedAt.value='';target.value='';
   };
   run.addEventListener('input',()=>{
     if(proposal)revokeDraft('La selecció ha canviat: proposta anterior dissolta.');
@@ -79,10 +81,14 @@ export async function mountNavigatorTotal(root){
     proposal=prepareReadPilot(run.value.trim());
     if(!proposal){revokeDraft('QUIES · identificador de run no vàlid.');return;}
     pilotTrace.textContent=JSON.stringify(proposal,null,2);
-    pilotStatus.textContent='Proposta preparada · sense autorització autenticada ni execució.';
+    pilotStatus.textContent='Proposta preparada · sense autorització autenticada ni execució. Caduca: '+proposal.expiresAt;
+    target.value=run.value.trim();preparedAt.value=proposal.preparedAt;transfer.hidden=false;
     revoke.disabled=false;download.disabled=false;
   });
   revoke.addEventListener('click',()=>revokeDraft());
+  dispatch.addEventListener('click',event=>{
+    if(!proposal||Date.now()>=Date.parse(proposal.expiresAt)){event.preventDefault();revokeDraft('QUIES · proposta caducada.');}
+  });
   download.addEventListener('click',()=>{
     if(!proposal)return;
     const url=URL.createObjectURL(new Blob([JSON.stringify(proposal,null,2)],{type:'application/json'}));

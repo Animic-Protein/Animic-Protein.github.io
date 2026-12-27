@@ -1,0 +1,42 @@
+name: EXECUTOR · ACTIVATIO 0.1 (només lectura)
+on:
+  workflow_dispatch:
+    inputs:
+      target_run_id:
+        description: Identificador exacte del run de validació
+        required: true
+        type: string
+      prepared_at:
+        description: Marca ISO UTC de la proposta NAVIGATOR TOTAL (15 minuts)
+        required: true
+        type: string
+      confirm:
+        description: HUMANDECISSION · autoritzo només les dues lectures delimitades
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read:
+    if: github.repository == 'Animic-Protein/Animic-Protein.github.io' && github.ref == 'refs/heads/main' && github.actor_id == '313819743' && github.run_attempt == 1 && inputs.confirm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout del codi del mandat (sense credencials persistents)
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: scripts/navigator-activatio-read.mjs
+          sparse-checkout-cone-mode: false
+      - name: Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: EXECUTOR · dues lectures delimitades i rebut
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/navigator-activatio-read.mjs

@@ -47,13 +47,19 @@
 </section>
 <section class="card" id="executorRealPilot" aria-labelledby="executorRealHeading">
 <h2 id="executorRealHeading">EXECUTOR real · lectura pilot</h2>
-<p class="notice"><strong>Preparació de mandat, no execució.</strong> Adaptador autenticat no connectat. EXECUTOR real desactivat. Sense escriptura, fusió, desplegament ni credencials al navegador.</p>
+<p class="notice"><strong>Preparació de mandat, no execució automàtica.</strong> ACTIVATIO 0.1 · adaptador GitHub Actions de només lectura, pendent de prova real. Sense escriptura, fusió, desplegament ni credencials al navegador.</p>
 <p>Abast: llegir <code>.github/workflows/validate.yml</code> a <code>main</code> i comprovar un run concret del mateix repositori. Màxim dues operacions, mandat servidor de 15 minuts, cost 0 €.</p>
-<label for="totalRun">Identificador numèric del run de GitHub Actions</label><input id="totalRun" data-total-run inputmode="numeric" maxlength="20" autocomplete="off" placeholder="52133893682">
+<label for="totalRun">Identificador numèric del run de GitHub Actions</label><input id="totalRun" data-total-run inputmode="numeric" maxlength="16" autocomplete="off" placeholder="52133893682">
 <div class="actions"><button class="primary" type="button" data-total-prepare disabled>Preparar proposta</button><button class="danger" type="button" data-total-revoke disabled>Dissoldre proposta</button><button type="button" data-total-export disabled>Exportar proposta</button></div>
 <p data-total-pilot-status class="status" role="status" aria-live="polite">Sense proposta activa.</p>
 <details><summary>Abast i requisits del mandat proposat</summary><pre data-total-pilot-trace>{}</pre></details>
-<p>Per activar-lo cal un servidor autenticat amb revocació i consum atòmic del mandat. El flux manual 0.8 no acredita aquestes garanties. <a href="../governanca/NAVIGATOR_TOTAL_0.1.md">Contracte pilot i llindars</a>.</p>
+<div data-total-activatio-transfer hidden>
+<p>Transferència manual autenticada: copia els dos valors al workflow ACTIVATIO, selecciona <code>main</code> i confirma la decisió humana al compte GitHub propietari. No se sol·licita res en obrir l’enllaç.</p>
+<label for="totalActivationRun">target_run_id</label><input id="totalActivationRun" data-total-activation-run readonly>
+<label for="totalPreparedAt">prepared_at (UTC)</label><input id="totalPreparedAt" data-total-prepared-at readonly>
+<p><a data-total-activatio-link href="https://github.com/Animic-Protein/Animic-Protein.github.io/actions/workflows/navigator-activatio-read.yml" target="_blank" rel="noopener noreferrer">Obrir ACTIVATIO a GitHub Actions</a></p>
+</div>
+<p>El run GitHub és la custòdia del pilot; no admet rerun i es pot cancel·lar abans del despatx. No és un ledger transaccional distribuït ni un mecanisme d’escriptura. La cancel·lació posterior a una lectura no la desfà. <a href="../governanca/NAVIGATOR_ACTIVATIO_0.1.md">Contracte ACTIVATIO i llindars</a>.</p>
 </section>
 </div>
 
