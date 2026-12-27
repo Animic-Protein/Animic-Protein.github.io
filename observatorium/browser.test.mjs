@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {chromium,webkit} from 'playwright';
 const root=process.cwd(),prefix='/codex/';
+let networkUnavailable=false,refusedOfflineRequests=0;
 const [home,sw,seedRaw]=await Promise.all(['index.html','sw.js','observatorium/seed.json'].map(f=>readFile(path.join(root,f),'utf8')));
 assert.match(home,/href="\.\/observatorium\/"/);
 for(const file of ['','index.html','observatorium.css','app.mjs','model.mjs','seed.json'])assert.ok(sw.includes("'./observatorium/"+file+"'"));
@@ -12,6 +13,7 @@ const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if(!pathname.startsWith(prefix))throw Error('outside');
+    if(networkUnavailable){refusedOfflineRequests++;req.socket.destroy();return;}
     const file=path.resolve(root,pathname.slice(prefix.length),pathname.endsWith('/')?'index.html':'');
     if(!file.startsWith(root+path.sep))throw Error('outside');
     const body=await readFile(file);res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'});res.end(body);
@@ -110,9 +112,27 @@ try{
   assert.equal(await page.locator('#weekly').isChecked(),false);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:30000});
+  assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL),base+'sw.js');
+  const required=['observatorium/','observatorium/index.html','observatorium/app.mjs','observatorium/model.mjs','observatorium/observatorium.css','observatorium/seed.json'];
+  const cached=await page.evaluate(async({base,required})=>{
+    const keys=await caches.keys();
+    const cacheName=keys.find(k=>k.startsWith('codex-viu-canonical-'));
+    if(!cacheName)return [];
+    const cache=await caches.open(cacheName);
+    const matches=await Promise.all(required.map(p=>cache.match(base+p)));
+    return matches.map(Boolean);
+  },{base,required});
+  assert.deepEqual(cached,required.map(()=>true),'All OBSERVATORIUM resources are in the canonical cache');
   const before=await calls();
-  await context.setOffline(true);
+  // As in the already verified Creature and DISSENSUS suites, deny origin
+  // connections rather than using WebKit's browser-level offline emulation.
+  // This is a genuine failed fetch recovered by the actual service worker.
+  networkUnavailable=true;
+  await page.goto(base);
+  await page.locator('a[href="./observatorium/"]').click();
+  await waitText('#total',33);
   await page.reload();await waitText('#total',33);
+  assert.ok(refusedOfflineRequests>0,'An unavailable origin was actually exercised');
   assert.equal(await calls(),isWebKit?0:before,'Offline initial snapshot makes no external request');
   if(isWebKit)assert.equal(unexpectedExternal,0,'No real external GitHub request in WebKit fixture');
   await page.selectOption('#area','navigator');await waitText('#total',19);
