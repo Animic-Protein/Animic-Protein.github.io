@@ -113,6 +113,22 @@ try{
     localStorage.getItem(fragmentKey)===realFragments&&localStorage.getItem(arrangementKey)===realArrangements,
   {fragmentKey,realFragments,arrangementKey,realArrangements}),true);
   await ia.locator('[data-initiative-revoke]').click();
+  await ia.locator('[data-initiative-auto]').click();
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-initiative-panel="creature"] [data-initiative-output]').textContent).autodetection?.observation?.status==='waiting');
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  // A new MATRIX fixture becomes ready. No initiative invocation is clicked.
+  await page.locator('#matrixMandateForm button[type="submit"]').click();
+  const originalMatrix=await page.evaluate(key=>sessionStorage.getItem(key),stateKey);
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-initiative-panel="creature"] [data-initiative-output]').textContent).autodetection?.triggered===true);
+  const autoCreature=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(autoCreature.status,'completed');
+  assert.equal(autoCreature.result.committed,false);
+  assert.equal(await page.evaluate(key=>sessionStorage.getItem(key),stateKey),originalMatrix);
+  assert.equal(await page.evaluate(({fragmentKey,realFragments,arrangementKey,realArrangements})=>
+    localStorage.getItem(fragmentKey)===realFragments&&localStorage.getItem(arrangementKey)===realArrangements,
+  {fragmentKey,realFragments,arrangementKey,realArrangements}),true);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#matrixDissolve').click();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'The iPhone viewport has no horizontal overflow');
   assert.equal(blockedOrigins.length,0,'The MATRIX threshold made no external requests');
   assert.deepEqual(pageErrors,[]);

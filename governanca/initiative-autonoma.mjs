@@ -94,6 +94,18 @@ export function issueInitiative({actorKind,scope,target,clock=Date.now}={}) {
     }catch{close('quiet','operation-failed',last);return snapshot()}
     finally{busy=false}
   }
+  // Automatic invalidation is deliberately NOT a human revocation.
+  // An isolated child is discarded without invoking its human-only rollback API.
+  function invalidate({actorKind,reason}={}){
+    if(busy)return denied('transition-in-progress');
+    if(actorKind!=='artificial'||status!=='active'||![
+      'mandate-expired','invalid-clock','target-changed','eligibility-lost','page-hidden',
+      'observation-no-need','observation-uncertain','observation-boundary','observation-error'
+    ].includes(reason))return denied('invalid-invalidation');
+    busy=true;
+    try{engine=null;close('quiet',reason,time()??last);return snapshot()}
+    finally{busy=false}
+  }
   function revoke({actorKind}={}){
     if(busy)return denied('transition-in-progress');
     if(actorKind!=='human'||status!=='active')return denied('human-active-revocation-required');
@@ -101,5 +113,5 @@ export function issueInitiative({actorKind,scope,target,clock=Date.now}={}) {
     try{if(engine){const e=engine.snapshot();engine.revoke({actorKind:'human',targetRef:e.targetRef,expectedRevision:e.revision})}close('revoked','local-human-revocation',time()??last);return snapshot()}
     finally{busy=false}
   }
-  return {accepted:true,session:Object.freeze({snapshot,run,revoke})};
+  return {accepted:true,session:Object.freeze({snapshot,run,revoke,invalidate})};
 }

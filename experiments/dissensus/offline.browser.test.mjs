@@ -145,6 +145,7 @@ try {
   await page.locator('#evidenceStatus').selectOption('requested');
   const ia=page.locator('[data-initiative-panel="dissensus"]');
   assert.equal(await ia.locator('[data-initiative-grant]').isDisabled(),true,'rejection blocks autonomous initiative');
+  assert.equal(await ia.locator('[data-initiative-auto]').isDisabled(),true,'rejection blocks autodetection');
   assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
   const draft='SIM-UNCONFIRMED-ROUTE';
   await page.locator('#otherRoute').fill(draft);
@@ -177,6 +178,18 @@ try {
   assert.equal(cleared.autonomousInitiative.command,'INITIATIVA_AUTONOMA');
   await ia.locator('[data-initiative-revoke]').click();
   assert.deepEqual(cleared.decisionHistory,[]);
+  // Already offline: reviewed evidence remains human-reported.
+  await page.locator('#evidenceStatus').selectOption('human-reviewed');
+  await ia.locator('[data-initiative-auto]').click();
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-initiative-panel="dissensus"] [data-initiative-output]').textContent).autodetection?.triggered===true);
+  const autoDissensus=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(autoDissensus.status,'completed');
+  assert.equal(autoDissensus.result.independentlyVerified,false);
+  assert.equal(autoDissensus.result.decisionChanged,false);
+  assert.equal((await exportTrace()).humanDecision,null);
+  await page.locator('[data-decision="reject"]').click();
+  assert.equal(await ia.locator('[data-initiative-auto]').isDisabled(),true);
+  await ia.locator('[data-initiative-revoke]').click();
   const pdf='experiments/dissensus/DISSENSUS-guia-CAT-RU-KO-YUE-reparat.pdf';
   const bytes=await page.evaluate(async url=>{
     const response=await fetch(url);
