@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071521">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>OBSERVATORIUM AP · Còdex Viu</title>
+  <link rel="stylesheet" href="./observatorium.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="back" href="../">← Còdex Viu</a>
+      <div class="topline"><span>ANÍMIC PROTEIN</span><span class="mode">Només lectura · 0 €</span></div>
+      <h1>OBSERVATORIUM <span>AP</span></h1>
+      <p class="subtitle">Evolució documentada dels instruments</p>
+      <p id="provenance" class="provenance" aria-live="polite">Carregant la fotografia local…</p>
+    </header>
+    <section class="panel controls" aria-label="Filtres">
+      <label>Període<select id="period"><option value="4">4 setmanes</option><option value="2">2 setmanes</option><option value="1">Setmana de la fotografia</option></select></label>
+      <label>Instrument / àmbit<select id="area"><option value="all">Tot el Còdex</option></select></label>
+    </section>
+    <section class="metrics" aria-label="Resum del filtre">
+      <div><span>PR fusionades</span><strong id="total">—</strong></div>
+      <div><span>PR transversals</span><strong id="transversal">—</strong></div>
+      <div><span>PR setmana de la fotografia</span><strong id="latest">—</strong></div>
+    </section>
+    <section class="panel">
+      <h2>Ritme d’evolució</h2>
+      <p class="hint">PR fusionades per setmana UTC. La darrera setmana és parcial.</p>
+      <div id="trend" class="bars"></div>
+    </section>
+    <section class="panel">
+      <h2>Activitat comparada</h2>
+      <p class="hint">Tots els àmbits en el període seleccionat; una PR pot relacionar-ne diversos. El total general no es duplica.</p>
+      <div id="comparison" class="bars"></div>
+    </section>
+    <section class="panel">
+      <h2>PR documentades <span id="evidenceCount" class="count"></span></h2>
+      <div id="evidence"></div>
+      <button id="more" class="secondary" hidden>Mostra totes les PR</button>
+    </section>
+    <section class="panel refresh">
+      <h2>Actualització setmanal</h2>
+      <p id="freshness" role="status" aria-live="polite">Esperant dades…</p>
+      <div class="actions">
+        <button id="refresh" disabled>Consulta GitHub ara</button>
+        <button id="forget" class="secondary" disabled>Oblida la còpia local</button>
+      </div>
+      <label class="optin"><input type="checkbox" id="weekly" disabled> Consulta setmanal en obrir l’instrument (opcional)</label>
+      <p class="hint">Desactivat per defecte. Si l’actives, només es desa en aquest dispositiu la preferència i la fotografia de metadades públiques. Cap seguiment d’ús, identificador, cookie, secret ni operació de GitHub escrita; GitHub rep les consultes GET i les metadades normals de la connexió. No hi ha tasques de fons.</p>
+      <p class="hint">Si la font és inaccessible, la xarxa és offline o el límit de consultes s’ha assolit, es manté l’última fotografia vàlida; no s’omplen buits amb zeros.</p>
+    </section>
+    <footer>
+      <p><strong>Observació ≠ autoritat.</strong> Activitat tècnica, no visites, usuaris, qualitat artística, validacions de CI ni prova de desplegament.</p>
+      <p>Font: <a href="https://github.com/Animic-Protein/Animic-Protein.github.io/pulls?q=is%3Apr+is%3Amerged" rel="noreferrer noopener" target="_blank">PR fusionades del repositori</a>. Atribució per rutes de fitxers modificats, incloent-hi proves. Els àmbits sense PR no impliquen absència d’activitat creativa.</p>
+      <p>VALIDATIO i EXPERIENTIA: sense mètrica integrada. EXECUTOR real no s’invoca.</p>
+    </footer>
+  </main>
+</body>
+</html>
