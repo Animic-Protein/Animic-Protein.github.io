@@ -237,6 +237,29 @@ try{
   assert.match(await mem.locator('[data-memoria-check]').textContent(),/no executada/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('codex-navigator-memoria-experientiae-v1')),rawMemory,'discerniment desarmat no modifica cap byte de la memòria');
 
+  // VERIFICATIO 0.4: exercise the isolated module in this real engine, without changing the 0.3 UI or memory.
+  const verifiedCases=JSON.parse(await readFile(path.join(root,'governanca/probatio-autonomiae/PA-04-corpus.json'),'utf8'));
+  const reservedCases=JSON.parse(await readFile(path.join(root,'governanca/probatio-autonomiae/PA-04-holdout.json'),'utf8'));
+  const verified=await page.evaluate(async({cases,reserved})=>{
+    const {observeVerifiedEvidence}=await import('/governanca/observatio-viva-04.mjs');
+    const actual=await Promise.all([...cases,...reserved].map(c=>observeVerifiedEvidence(c.record)));
+    const cancelled=structuredClone(cases.find(c=>c.id==='N01').record.evidence);
+    const positive=cases.find(c=>c.id==='P01').record.evidence;
+    cancelled.runConclusion=cancelled.jobConclusion=cancelled.stepConclusion='failure';
+    cancelled.excerpt=structuredClone(positive.excerpt);cancelled.source=structuredClone(positive.source);
+    const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(cancelled)))),b=>b.toString(16).padStart(2,'0')).join('');
+    const forged=await observeVerifiedEvidence({evidence:cancelled,sha256});
+    return {actual,forged};
+  },{cases:verifiedCases,reserved:reservedCases});
+  assert.deepEqual(verified.actual.slice(0,12).map(r=>r.status),verifiedCases.map(c=>c.reference));
+  assert.deepEqual(verified.actual.slice(12).map(r=>r.status),['quiet','quiet','quiet']);
+  assert.equal(verified.forged.reason,'unverified-provenance');
+  for(const r of [...verified.actual,verified.forged]){
+    assert.equal(r.authority,'none');assert.equal(r.realExecutorEnabled,false);assert.equal(r.execution,'not-executed');assert.equal(r.corrected,false);assert.equal(r.costEUR,0);
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('codex-navigator-memoria-experientiae-v1')),rawMemory,'VERIFICATIO does not modify existing memory');
+  console.log('VERIFICATIO 0.4 · PA-04 and reserved observations, provenance veto and preserved memory: OK');
+
   assert.equal(await ia.locator('[data-initiative-output]').textContent(),oldInitiative);
   assert.equal(await executorIA.locator('[data-initiative-output]').textContent(),oldExecutor);
   const memoryDownload=page.waitForEvent('download');await mem.locator('[data-memoria-export]').tap();

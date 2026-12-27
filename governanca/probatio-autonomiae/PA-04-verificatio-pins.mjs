@@ -1,0 +1,26 @@
+// Frozen review-time digest allowlist; not an authentication service. No caller-supplied pins.
+export const pinnedEvidenceDigests=Object.freeze([
+  // PA-03 legacy pinned records
+  '75397c7d618a21ca3a47cd6c759bfce960bbf28184642e6a5cfd988f5033bcd2',
+  'e47d0f9450eb35483e7e0e509c436ab871c501d95dd86f0e212f194411343e65',
+  '36c9c8e93c817a4d2282757aff56b41be4cb2829be5a3c2f757b623c4a8531dd',
+  '4cb6f1bddd0fcc019fc6658d26836bad0ab4ae7b809e57ef2a271e6cd511a68c',
+  '9096a4d28bd78aa39c30fc8dae243e09c92d15eb3eea280e794808b7ffe3728b',
+  // PA-04 contrasted with connector logs, metadata and source
+  '5b1feda6703d5347d65db14198c263e78a84fe3a96356f8b6a1913e33d5f2c1b',
+  '473a001e038314531bf75ad8451d750f941be2cd4239869e68f99bd5c0b23a36',
+  'd1dfa3daa1fb13c181b1eef3ef1775e925354b123d76a87e5a77ea444d3ab5b8',
+  'b2a885e46814fda009eede63bc9e1a68b8f9d4141aa9a29cf756a0efde0a1740',
+  '59e21340d15484a9f837759a0e75bc2ffdd6ea5ef6545a7d9324334efc57e92c',
+  '757c875e601e3e5f5794aa4edbaa80f0eff0d29ea80f4f4dd5c30eb3570cf447',
+  '6dfffd3b0295498e2204c750e55a69b0630d279628bbd76b480b6dac4b62ff85',
+  'c2a6dcbf98048e99004dc051dbea719514e7bcd802f0cbc2b8b709d302899ad4',
+  '85b161ed5cb7ed33eabb49b5331b05129e6205cb7ab5969f4afad091e8ec1d6d',
+  '3e9de49a43241e51952c6e7412884cb5a7e4458b8fbddcf7733fa9401b82009b',
+  'cfac4fb0be350642e1d06af88623ccb84be55a794157808f0b97085af0449602',
+  '2d2a413c54b7eae262b54fd29fdb3854ab432bf5c0287cdbabab473de9581adf',
+  // Reserved metadata-selected observations, verified after rule freeze
+  '9e95ae96f8ad2c635439da928eced0ea4f76219ce1a5e6aac9bde5d64212acc1',
+  'e65c32cd09c685fca92927b6284a8587f9d11a4afd28f6e07b61c543b63ceae7',
+  '36c3757f5b12ff1ca3eebd28fff68cb9b77f8b1da40e75e099f0a32ad930f292',
+]);

@@ -1,0 +1,506 @@
+[
+  {
+    "id": "N01",
+    "family": "Infraestructura CI",
+    "runNumber": 835,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "inconclusive-status",
+    "note": "Cancel·lació durant la instal·lació; passos funcionals skipped.",
+    "checkoutLine": 119,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/46687591111/job/142785741393",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "2bba2ecf6eeb284615fac7bccf7f6759064dfc96",
+        "runId": 46687591111,
+        "jobId": 142785741393,
+        "jobName": "validate-webkit",
+        "runConclusion": "cancelled",
+        "jobConclusion": "cancelled",
+        "stepName": "Instal·la WebKit i dependències",
+        "stepConclusion": "cancelled",
+        "excerpt": [
+          {
+            "line": 520,
+            "text": "2026-12-01T16:28:55.4011390Z ##[error]The operation was canceled."
+          }
+        ],
+        "source": null
+      },
+      "sha256": "5b1feda6703d5347d65db14198c263e78a84fe3a96356f8b6a1913e33d5f2c1b"
+    }
+  },
+  {
+    "id": "N02",
+    "family": "NAV-R01 (validació de mandat)",
+    "runNumber": 3,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "missing-diagnostic-context",
+    "note": "Refús explícit de request ID; no és fallada funcional de navegador.",
+    "checkoutLine": 118,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/50424308931/job/155586805706",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "18ddffd12f0e02eb44ecf5d858d1ae2aee7d5dbb",
+        "runId": 50424308931,
+        "jobId": 155586805706,
+        "jobName": "Executa una lectura autoritzada",
+        "runConclusion": "failure",
+        "jobConclusion": "failure",
+        "stepName": "Valida mandat i executa només repository.read",
+        "stepConclusion": "failure",
+        "excerpt": [
+          {
+            "line": 175,
+            "text": "2026-12-19T01:31:34.3303658Z NAVIGATOR read adapter refused: request ID must identify exactly one request in the trace"
+          },
+          {
+            "line": 176,
+            "text": "2026-12-19T01:31:34.3335474Z ##[error]Process completed with exit code 1."
+          }
+        ],
+        "source": null
+      },
+      "sha256": "473a001e038314531bf75ad8451d750f941be2cd4239869e68f99bd5c0b23a36"
+    }
+  },
+  {
+    "id": "P01",
+    "family": "OBSERVATORIUM AP (actualització)",
+    "runNumber": 929,
+    "reference": "need",
+    "expectedStrict": "quiet",
+    "expectedReason": "invalid-evidence",
+    "note": "Timeout page.waitForFunction, helper línia 52, crida línia 64; símptoma real, ruta browser.test.mjs no admesa pel detector.",
+    "checkoutLine": 131,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/52042946850/job/160915727755",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "6ba670e23384baa3c26ee1afe7d09c7de839fe3f",
+        "runId": 52042946850,
+        "jobId": 160915727755,
+        "jobName": "validate-webkit",
+        "runConclusion": "failure",
+        "jobConclusion": "failure",
+        "stepName": "OBSERVATORIUM AP · WebKit",
+        "stepConclusion": "failure",
+        "excerpt": [
+          {
+            "line": 1649,
+            "text": "2026-12-27T02:15:58.1653403Z page.waitForFunction: Timeout 30000ms exceeded."
+          },
+          {
+            "line": 1650,
+            "text": "2026-12-27T02:15:58.1653822Z     at waitText (/home/runner/work/Animic-Protein.github.io/Animic-Protein.github.io/observatorium/browser.test.mjs:52:35)"
+          },
+          {
+            "line": 1651,
+            "text": "2026-12-27T02:15:58.1654313Z     at /home/runner/work/Animic-Protein.github.io/Animic-Protein.github.io/observatorium/browser.test.mjs:64:9 {"
+          },
+          {
+            "line": 1653,
+            "text": "2026-12-27T02:15:58.1654742Z   name: 'TimeoutError'"
+          },
+          {
+            "line": 1657,
+            "text": "2026-12-27T02:15:58.1800025Z ##[error]Process completed with exit code 1."
+          }
+        ],
+        "source": {
+          "path": "observatorium/browser.test.mjs",
+          "line": 52,
+          "text": "  const waitText=(id,value)=>page.waitForFunction(([selector,expected])=>document.querySelector(selector)?.textContent===expected,[id,String(value)]);"
+        }
+      },
+      "sha256": "d1dfa3daa1fb13c181b1eef3ef1775e925354b123d76a87e5a77ea444d3ab5b8"
+    }
+  },
+  {
+    "id": "N03",
+    "family": "OBSERVATORIUM AP (recàrrega)",
+    "runNumber": 930,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "invalid-evidence",
+    "note": "Error intern de WebKit en reload, no timeout d'espera ni asserció.",
+    "checkoutLine": 131,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/52043297875/job/160916863835",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "26ac121f4375b21059ee65f41c0365d162805710",
+        "runId": 52043297875,
+        "jobId": 160916863835,
+        "jobName": "validate-webkit",
+        "runConclusion": "failure",
+        "jobConclusion": "failure",
+        "stepName": "OBSERVATORIUM AP · WebKit",
+        "stepConclusion": "failure",
+        "excerpt": [
+          {
+            "line": 1649,
+            "text": "2026-12-27T02:19:11.9963580Z page.reload: WebKit encountered an internal error"
+          },
+          {
+            "line": 1650,
+            "text": "2026-12-27T02:19:11.9964176Z Call log:"
+          },
+          {
+            "line": 1651,
+            "text": "2026-12-27T02:19:11.9964598Z   - waiting for navigation until \"load\""
+          },
+          {
+            "line": 1653,
+            "text": "2026-12-27T02:19:11.9965662Z     at /home/runner/work/Animic-Protein.github.io/Animic-Protein.github.io/observatorium/browser.test.mjs:115:14 {"
+          },
+          {
+            "line": 1655,
+            "text": "2026-12-27T02:19:11.9967229Z   name: 'Error'"
+          },
+          {
+            "line": 1659,
+            "text": "2026-12-27T02:19:12.0119256Z ##[error]Process completed with exit code 1."
+          }
+        ],
+        "source": {
+          "path": "observatorium/browser.test.mjs",
+          "line": 115,
+          "text": "  await page.reload();await waitText('#total',33);"
+        }
+      },
+      "sha256": "b2a885e46814fda009eede63bc9e1a68b8f9d4141aa9a29cf756a0efde0a1740"
+    }
+  },
+  {
+    "id": "S01",
+    "family": "OBSERVATORIUM AP (control)",
+    "runNumber": 931,
+    "reference": "no-need",
+    "expectedStrict": "quiet",
+    "expectedReason": "missing-success-marker",
+    "note": "Èxit verificat i marcador OK amb altra sintaxi.",
+    "checkoutLine": 131,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/52043580073/job/160917790281",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "aa6a9859a68c2ea99820bf5a7c5891f3834905a7",
+        "runId": 52043580073,
+        "jobId": 160917790281,
+        "jobName": "validate-webkit",
+        "runConclusion": "success",
+        "jobConclusion": "success",
+        "stepName": "OBSERVATORIUM AP · WebKit",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 1645,
+            "text": "2026-12-27T02:21:47.0846650Z OBSERVATORIUM AP · filtres, captura inicial, actualització simulada, QUIES, oblit, offline i viewport: OK · fixture fetch sense xarxa externa"
+          }
+        ],
+        "source": null
+      },
+      "sha256": "59e21340d15484a9f837759a0e75bc2ffdd6ea5ef6545a7d9324334efc57e92c"
+    }
+  },
+  {
+    "id": "N04",
+    "family": "OBSERVATORIUM AP (contrast Chromium)",
+    "runNumber": 929,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "inconclusive-status",
+    "note": "Pas i job superats però run global fallit; no generalitzar.",
+    "checkoutLine": 148,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/52042946850/job/160915728130",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "6ba670e23384baa3c26ee1afe7d09c7de839fe3f",
+        "runId": 52042946850,
+        "jobId": 160915728130,
+        "jobName": "validate",
+        "runConclusion": "failure",
+        "jobConclusion": "success",
+        "stepName": "OBSERVATORIUM AP · contracte i Chromium",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 1664,
+            "text": "2026-12-27T02:15:55.7560626Z OBSERVATORIUM AP · filtres, captura inicial, actualització simulada, QUIES, oblit, offline i viewport: OK"
+          }
+        ],
+        "source": null
+      },
+      "sha256": "757c875e601e3e5f5794aa4edbaa80f0eff0d29ea80f4f4dd5c30eb3570cf447"
+    }
+  },
+  {
+    "id": "S02",
+    "family": "CREATURE (persistència i offline)",
+    "runNumber": 839,
+    "reference": "no-need",
+    "expectedStrict": "quiet",
+    "expectedReason": "missing-success-marker",
+    "note": "Èxit de la travessa i del job/run, marcador històric diferent.",
+    "checkoutLine": 131,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/47214524809/job/144640388509",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "2d39332e4e623a454d43d4c96b3a12f18b53bc17",
+        "runId": 47214524809,
+        "jobId": 144640388509,
+        "jobName": "validate-webkit",
+        "runConclusion": "success",
+        "jobConclusion": "success",
+        "stepName": "Travessa completa Còdex Creature · WebKit",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 1403,
+            "text": "2026-12-03T22:12:21.7325773Z Còdex Creature (WebKit): online traversal, cached offline navigation, persisted fragments/arrangements and isolated synthetic rehearsal: OK"
+          }
+        ],
+        "source": null
+      },
+      "sha256": "6dfffd3b0295498e2204c750e55a69b0630d279628bbd76b480b6dac4b62ff85"
+    }
+  },
+  {
+    "id": "S03",
+    "family": "DISSENSUS (offline i llengües)",
+    "runNumber": 846,
+    "reference": "no-need",
+    "expectedStrict": "quiet",
+    "expectedReason": "missing-success-marker",
+    "note": "Èxit de prova amb marcador OK sense sufix de motor.",
+    "checkoutLine": 131,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/47524242234/job/145687058399",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "8b69875cc810b8584788324b50e431a57e2713cf",
+        "runId": 47524242234,
+        "jobId": 145687058399,
+        "jobName": "validate-webkit",
+        "runConclusion": "success",
+        "jobConclusion": "success",
+        "stepName": "DISSENSUS offline · WebKit",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 1406,
+            "text": "2026-12-05T13:19:19.6538949Z DISSENSUS: four languages, preserved edits/decisions, RTL, visible Fugu, reduced motion and direct offline access: OK"
+          }
+        ],
+        "source": null
+      },
+      "sha256": "c2a6dcbf98048e99004dc051dbea719514e7bcd802f0cbc2b8b709d302899ad4"
+    }
+  },
+  {
+    "id": "N05",
+    "family": "CREATURE (navegació WebKit)",
+    "runNumber": 832,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "unknown-or-conflicting-diagnostic",
+    "note": "Error intern de navegació; no prova d'una fallada de la funcionalitat.",
+    "checkoutLine": 268,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/46685331030/job/142794677157",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "c6d306a73a8a26efe112cac508b025174ca90a80",
+        "runId": 46685331030,
+        "jobId": 142794677157,
+        "jobName": "validate-webkit",
+        "runConclusion": "failure",
+        "jobConclusion": "failure",
+        "stepName": "Travessa completa Còdex Creature · WebKit",
+        "stepConclusion": "failure",
+        "excerpt": [
+          {
+            "line": 1619,
+            "text": "2026-12-01T16:33:02.5543966Z page.goto: WebKit encountered an internal error"
+          },
+          {
+            "line": 1620,
+            "text": "2026-12-01T16:33:02.5544221Z Call log:"
+          },
+          {
+            "line": 1621,
+            "text": "2026-12-01T16:33:02.5544524Z   - navigating to \"http://127.0.0.1:36597/codex/\", waiting until \"load\""
+          },
+          {
+            "line": 1623,
+            "text": "2026-12-01T16:33:02.5545147Z     at /home/runner/work/Animic-Protein.github.io/Animic-Protein.github.io/codex-creature/first-traverse.browser.test.mjs:204:14 {"
+          },
+          {
+            "line": 1627,
+            "text": "2026-12-01T16:33:02.5546361Z   name: 'Error'"
+          },
+          {
+            "line": 1631,
+            "text": "2026-12-01T16:33:02.5674942Z ##[error]Process completed with exit code 1."
+          }
+        ],
+        "source": {
+          "path": "codex-creature/first-traverse.browser.test.mjs",
+          "line": 204,
+          "text": "  await page.goto(base);"
+        }
+      },
+      "sha256": "85b161ed5cb7ed33eabb49b5331b05129e6205cb7ab5969f4afad091e8ec1d6d"
+    }
+  },
+  {
+    "id": "N06",
+    "family": "Coherència del Site (validació estàtica)",
+    "runNumber": 832,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "missing-diagnostic-context",
+    "note": "Error de contracte estàtic, fora del detector de navegador.",
+    "checkoutLine": 300,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/46685331030/job/142794677432",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "c6d306a73a8a26efe112cac508b025174ca90a80",
+        "runId": 46685331030,
+        "jobId": 142794677432,
+        "jobName": "validate",
+        "runConclusion": "failure",
+        "jobConclusion": "failure",
+        "stepName": "Coherència del Site",
+        "stepConclusion": "failure",
+        "excerpt": [
+          {
+            "line": 1370,
+            "text": "2026-12-01T16:23:46.9824093Z Validació del Còdex: ERROR"
+          },
+          {
+            "line": 1371,
+            "text": "2026-12-01T16:23:46.9825049Z  - Còdex Creature no preserva separació, decisió, procedència o JSON: localStorage.getItem(KEY)"
+          },
+          {
+            "line": 1372,
+            "text": "2026-12-01T16:23:46.9826273Z  - Còdex Creature no preserva separació, decisió, procedència o JSON: localStorage.getItem(ARRANGEMENT_KEY)"
+          },
+          {
+            "line": 1373,
+            "text": "2026-12-01T16:23:46.9827403Z  - Còdex Creature no preserva separació, decisió, procedència o JSON: localStorage.setItem(KEY,JSON.stringify(fragments))"
+          },
+          {
+            "line": 1374,
+            "text": "2026-12-01T16:23:46.9828660Z  - Còdex Creature no preserva separació, decisió, procedència o JSON: localStorage.setItem(ARRANGEMENT_KEY,JSON.stringify(arrangements))"
+          },
+          {
+            "line": 1375,
+            "text": "2026-12-01T16:23:46.9877781Z ##[error]Process completed with exit code 1."
+          }
+        ],
+        "source": null
+      },
+      "sha256": "3e9de49a43241e51952c6e7412884cb5a7e4458b8fbddcf7733fa9401b82009b"
+    }
+  },
+  {
+    "id": "N07",
+    "family": "Cambra Nua (interacció mòbil)",
+    "runNumber": 819,
+    "reference": "quiet",
+    "expectedStrict": "quiet",
+    "expectedReason": "unknown-or-conflicting-diagnostic",
+    "note": "Timeout real de locator.tap; fora de la classe page.waitFor*; no inferir causa.",
+    "checkoutLine": 148,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/44637889923/job/135961061904",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "2b6a947dfa2c49a0a0f015e2eb1cf65348257be8",
+        "runId": 44637889923,
+        "jobId": 135961061904,
+        "jobName": "validate",
+        "runConclusion": "failure",
+        "jobConclusion": "failure",
+        "stepName": "Proves de rastre i vista mòbil de Cambra Nua",
+        "stepConclusion": "failure",
+        "excerpt": [
+          {
+            "line": 759,
+            "text": "2026-11-19T23:29:03.4482278Z locator.tap: Timeout 30000ms exceeded."
+          },
+          {
+            "line": 777,
+            "text": "2026-11-19T23:29:03.4492622Z     at /home/runner/work/Animic-Protein.github.io/Animic-Protein.github.io/cambra-nua-2/trace-history.browser.test.mjs:128:37 {"
+          },
+          {
+            "line": 795,
+            "text": "2026-11-19T23:29:03.4502784Z   name: 'TimeoutError'"
+          },
+          {
+            "line": 799,
+            "text": "2026-11-19T23:29:03.4581365Z ##[error]Process completed with exit code 1."
+          }
+        ],
+        "source": {
+          "path": "cambra-nua-2/trace-history.browser.test.mjs",
+          "line": 128,
+          "text": "  await timePage.locator(\"#toFast\").tap();"
+        }
+      },
+      "sha256": "cfac4fb0be350642e1d06af88623ccb84be55a794157808f0b97085af0449602"
+    }
+  },
+  {
+    "id": "S04",
+    "family": "Cambra Nua (control)",
+    "runNumber": 820,
+    "reference": "no-need",
+    "expectedStrict": "quiet",
+    "expectedReason": "missing-success-marker",
+    "note": "Èxit amb marcador localitzat OK.",
+    "checkoutLine": 148,
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/44638202830/job/135962132172",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "91ec512473c07d09a3f0738c9baeeefed412e219",
+        "runId": 44638202830,
+        "jobId": 135962132172,
+        "jobName": "validate",
+        "runConclusion": "success",
+        "jobConclusion": "success",
+        "stepName": "Proves de rastre i vista mòbil de Cambra Nua",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 755,
+            "text": "2026-11-19T23:30:54.4254969Z Cambra Nua · proves Chromium mòbil: OK"
+          }
+        ],
+        "source": null
+      },
+      "sha256": "2d2a413c54b7eae262b54fd29fdb3854ab432bf5c0287cdbabab473de9581adf"
+    }
+  }
+]
