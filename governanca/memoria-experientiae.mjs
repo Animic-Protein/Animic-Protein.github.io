@@ -19,6 +19,14 @@ export async function createExperienceMemory({catalog,storage}){
   verified.set(entry.sha256,result);
  }
  let armed=false;
+ // A deliberately fixed provisional reading lives only in this instance, never in storage.
+ let reflection=null,reflectionWithdrawn=false;
+ function invalidateReflection(){
+  if(reflection){reflection=null;reflectionWithdrawn=true}
+ }
+ function checkReflection(doc){
+  if(reflection&&reflection.references.some(id=>!doc.entries.includes(id)))invalidateReflection();
+ }
  function parse(text){
   if(typeof text!=='string'||text.length>MAX_TEXT)throw Error('invalid-memory');
   const obj=JSON.parse(text);
@@ -27,16 +35,20 @@ export async function createExperienceMemory({catalog,storage}){
  }
  function read(){
   let raw;
-  try{raw=storage.getItem(MEMORY_KEY)}catch{armed=false;return{status:'unavailable'}}
-  if(raw===null)return{status:'valid',doc:empty()};
-  try{return{status:'valid',doc:parse(raw)}}catch{armed=false;return{status:'invalid'}}
+  try{raw=storage.getItem(MEMORY_KEY)}catch{armed=false;invalidateReflection();return{status:'unavailable'}}
+  try{
+   const doc=raw===null?empty():parse(raw);
+   checkReflection(doc);
+   return{status:'valid',doc};
+  }catch{armed=false;invalidateReflection();return{status:'invalid'}}
  }
  function write(doc){
   try{
    const value=JSON.stringify(doc);storage.setItem(MEMORY_KEY,value);
    if(storage.getItem(MEMORY_KEY)!==value)throw Error('write-not-confirmed');
+   checkReflection(doc);
    return true;
-  }catch{armed=false;return false}
+  }catch{armed=false;invalidateReflection();return false}
  }
  function publicEntry(id){
   const r=verified.get(id);
@@ -70,8 +82,8 @@ export async function createExperienceMemory({catalog,storage}){
  }
  // Read-only, recomputed from verified historical records on every invocation.
  // A named test context is not an identical experiment (commits may differ).
- function discern(id){
-  const current=verified.get(id),state=read();
+ function interpret(id,state){
+  const current=verified.get(id);
   const context='repository-job-step';
   const base={disposition:'quiet',causality:'not-established',contradiction:'not-established',context,check:null,comparisons:[]};
   if(!current||state.status!=='valid')return frame('quiet',{...base,reason:!current?'unknown-observation':state.status});
@@ -88,13 +100,49 @@ export async function createExperienceMemory({catalog,storage}){
    ?'review-historical-context':comparable.length?current.localCheck??'review-historical-context':null;
   return frame(comparable.length?'comparison':'quiet',{...base,reason:comparable.length?'historical-comparison':'insufficient-precedents',current:publicEntry(id),comparisons,check});
  }
+ function discern(id){return interpret(id,read())}
+ // REFLEXIO compares two readings of the same selected observation. A change of
+ // suggestion is a revision of a proposal, not proof the old reading was false.
+ const basis=result=>JSON.stringify(result.comparisons.filter(c=>c.relation!=='different-context').map(c=>[c.entry.sha256,c.relation]).sort((a,b)=>a[0].localeCompare(b[0])));
+ const summary=result=>({status:result.status,check:result.check,comparableCount:result.comparisons.filter(c=>c.relation!=='different-context').length});
+ const reflectionFrame=(status,details={})=>frame(status,{...details,disposition:'quiet',causality:'not-established',contradiction:'not-established',judgmentError:'not-established'});
+ function reflectionState(id){
+  const state=read(),valid=state.status==='valid',known=verified.has(id);
+  const same=valid&&!!reflection&&reflection.id===id;
+  return reflectionFrame(reflection?'anchored':'idle',{
+   reason:!valid?state.status:reflection? (same?'same-observation':'different-observation'):reflectionWithdrawn?'basis-withdrawn':'no-anchor',
+   canAnchor:valid&&known,canReview:!!same,canRelease:!!reflection||reflectionWithdrawn
+  });
+ }
+ function anchorReflection(id){
+  const state=read();
+  if(state.status!=='valid'||!verified.has(id))return reflectionFrame('quiet',{reason:state.status!=='valid'?state.status:'unknown-observation'});
+  const result=interpret(id,state);
+  reflection={id,references:[...state.doc.entries],basis:basis(result),summary:summary(result)};
+  reflectionWithdrawn=false;
+  return reflectionFrame('anchored',{current:clone(reflection.summary)});
+ }
+ function reviewReflection(id){
+  const state=read();
+  if(state.status!=='valid'||!reflection||reflection.id!==id)return reflectionFrame('quiet',{reason:state.status!=='valid'?state.status:!reflection?(reflectionWithdrawn?'basis-withdrawn':'no-anchor'):'different-observation'});
+  const result=interpret(id,state),current=summary(result),previous=clone(reflection.summary);
+  const changed=basis(result)!==reflection.basis;
+  const status=previous.check!==current.check?'revised':changed?'expanded':'stable';
+  return reflectionFrame(status,{reason:status==='revised'?'proposal-revised':status==='expanded'?'comparable-evidence-expanded':'same-comparable-basis',previous,current});
+ }
+ function releaseReflection(){
+  reflection=null;reflectionWithdrawn=false;
+  return reflectionFrame('released');
+ }
  function forget(id){
   const state=read();if(state.status!=='valid')return frame(state.status);
   if(!state.doc.entries.includes(id))return frame('not-found');
-  return frame(write({schema:MEMORY_SCHEMA,entries:state.doc.entries.filter(key=>key!==id)})?'forgotten':'write-failed');
+  const saved=write({schema:MEMORY_SCHEMA,entries:state.doc.entries.filter(key=>key!==id)});
+  if(saved)invalidateReflection();
+  return frame(saved?'forgotten':'write-failed');
  }
  function clear(){
-  armed=false;
+  armed=false;invalidateReflection();
   try{storage.removeItem(MEMORY_KEY);if(storage.getItem(MEMORY_KEY)!==null)throw Error('clear-not-confirmed');return frame('cleared')}
   catch{return frame('clear-failed')}
  }
@@ -107,5 +155,5 @@ export async function createExperienceMemory({catalog,storage}){
   let next;try{next=parse(text)}catch{return frame('invalid-import')}
   return frame(write(next)?'restored':'write-failed');
  }
- return Object.freeze({snapshot,arm,disarm,remember,recall,discern,forget,clear,exportMemory,restore});
+ return Object.freeze({snapshot,arm,disarm,remember,recall,discern,reflectionState,anchorReflection,reviewReflection,releaseReflection,forget,clear,exportMemory,restore});
 }

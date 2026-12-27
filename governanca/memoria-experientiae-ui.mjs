@@ -21,12 +21,40 @@ export function mountMemoria(root,catalog){
  const $=s=>root.querySelector('[data-memoria-'+s+']');
  const status=$('status'),count=$('count'),list=$('list'),recall=$('recall'),arm=$('arm'),disarm=$('disarm'),clear=$('clear'),forget=$('forget'),exportButton=$('export'),file=$('file'),restore=$('restore');
  const discern=$('discern'),comparisonList=$('comparisons'),comparisonCheck=$('check');
+ const reflectionStatus=$('reflection-status'),reflectionAnchor=$('reflection-anchor'),reflectionReview=$('reflection-review'),reflectionRelease=$('reflection-release'),reflectionDetail=$('reflection-detail');
+ const reflectionReady=!!(reflectionStatus&&reflectionAnchor&&reflectionReview&&reflectionRelease&&reflectionDetail);
  const relationLabels={'same-family':'Mateixa família diagnòstica','different-symptom':'Símptoma diferent','outcome-contrast':'Contrast èxit/fallada','different-context':'Context diferent; no comparable'};
  const checkLabels={'inspect-wait-condition':'Examinar la condició d’espera del test històric (lectura).','inspect-asserted-state':'Examinar l’estat esperat de l’assercció (lectura).','review-historical-context':'Comparar els fragments i les revisions dels tests històrics (lectura).'};
  let memory=null,selected=null,restoreEpoch=0;
  const setStatus=code=>{status.textContent=statusLabels[code]??code};
  const formatEntry=e=>'GitHub '+e.provenance.runId+' · '+e.reason+' · '+e.provenance.commit.slice(0,8);
- function render(){
+ const describeReading=r=>r.comparableCount+' precedents comparables · '+(r.check?checkLabels[r.check]:'cap comprovació proposada');
+ function renderReflection(action){
+  if(!reflectionReady)return;
+  reflectionDetail.textContent='';
+  const supported=['reflectionState','anchorReflection','reviewReflection','releaseReflection'].every(key=>typeof memory[key]==='function');
+  if(!supported){
+   reflectionStatus.textContent='QUIES · versió no sincronitzada; recarrega quan tinguis connexió.';
+   reflectionAnchor.disabled=reflectionReview.disabled=reflectionRelease.disabled=true;
+   root.dataset.reflectionState='quiet';return;
+  }
+  const state=memory.reflectionState(selected);
+  reflectionAnchor.disabled=!state.canAnchor;
+  reflectionReview.disabled=!state.canReview;
+  reflectionRelease.disabled=!state.canRelease;
+  root.dataset.reflectionState=state.reason==='basis-withdrawn'?'withdrawn':['invalid','unavailable'].includes(state.reason)?'quiet':state.status;
+  reflectionStatus.textContent=state.reason==='basis-withdrawn'?'QUIES · base retirada; lectura provisional caducada.':state.reason==='invalid'||state.reason==='unavailable'?'QUIES · memòria no verificable.':state.canReview?'Lectura provisional fixada. Pots revisar-la amb la memòria actual.':state.status==='anchored'?'Lectura fixada per a una altra observació; torna-hi per revisar-la.':'Sense lectura provisional fixada.';
+  if(action==='anchor'&&state.canReview){
+   reflectionStatus.textContent='Lectura provisional fixada només per a aquesta sessió.';
+  }else if(action==='review'&&state.canReview){
+   const result=memory.reviewReflection(selected);
+   root.dataset.reflectionState=result.status;
+   if(result.status==='quiet'){reflectionStatus.textContent='QUIES · lectura no revisable.';return}
+   reflectionStatus.textContent=result.status==='revised'?'RECTIFICACIÓ PROPOSADA · la comprovació suggerida ha canviat.':result.status==='expanded'?'EVIDÈNCIA AMPLIADA · la proposta no canvia.':'ESTABLE · la base comparable no ha canviat.';
+   reflectionDetail.textContent='Lectura anterior: '+describeReading(result.previous)+'. Lectura actual: '+describeReading(result.current)+'. No es demostra un error anterior ni una causa comuna; res executat.';
+  }
+ }
+ function render(reflectionAction=null){
   if(!memory)return;
   const state=memory.snapshot(),valid=state.status==='valid';
   list.replaceChildren();
@@ -54,11 +82,17 @@ export function mountMemoria(root,catalog){
    root.dataset.discernimentState=supported?comparison?.status??'idle':'quiet';
    root.dataset.discernimentCount=String(comparison?.comparisons.filter(item=>item.relation!=='different-context').length??0);
   }
+  renderReflection(reflectionAction);
   root.dataset.memoryState=state.armed?'armed':'disarmed';root.dataset.memoryCount=String(state.count);root.dataset.memoryPrecedents=String(related?.precedents.length??0);
  }
  function perform(fn){if(!memory)return;setStatus(fn().status);render()}
  arm.addEventListener('click',()=>perform(()=>memory.arm()));
  disarm.addEventListener('click',()=>perform(()=>memory.disarm()));
+ if(reflectionReady){
+  reflectionAnchor.addEventListener('click',()=>{if(memory?.anchorReflection){memory.anchorReflection(selected);render('anchor')}});
+  reflectionReview.addEventListener('click',()=>render('review'));
+  reflectionRelease.addEventListener('click',()=>{memory?.releaseReflection?.();render()});
+ }
  forget.addEventListener('click',()=>perform(()=>memory.forget(selected)));
  clear.addEventListener('click',()=>{restoreEpoch++;file.value='';perform(()=>memory.clear())});
  exportButton.addEventListener('click',()=>{
@@ -77,7 +111,7 @@ export function mountMemoria(root,catalog){
   }catch{if(token===restoreEpoch)setStatus('invalid-import')}
  });
  window.addEventListener('storage',e=>{if(e.key===MEMORY_KEY||e.key===null){if(e.newValue===null)memory?.disarm();render()}});
- window.addEventListener('pagehide',()=>{restoreEpoch++;memory?.disarm();selected=null;file.value='';render()});
+ window.addEventListener('pagehide',()=>{restoreEpoch++;memory?.disarm();memory?.releaseReflection?.();selected=null;file.value='';render()});
  // Access to localStorage itself can throw. The observation panel remains usable.
  let storage;try{storage=window.localStorage}catch{}
  createExperienceMemory({catalog,storage}).then(instance=>{
