@@ -20,6 +20,9 @@ const statusLabels={
 export function mountMemoria(root,catalog){
  const $=s=>root.querySelector('[data-memoria-'+s+']');
  const status=$('status'),count=$('count'),list=$('list'),recall=$('recall'),arm=$('arm'),disarm=$('disarm'),clear=$('clear'),forget=$('forget'),exportButton=$('export'),file=$('file'),restore=$('restore');
+ const discern=$('discern'),comparisonList=$('comparisons'),comparisonCheck=$('check');
+ const relationLabels={'same-family':'Mateixa família diagnòstica','different-symptom':'Símptoma diferent','outcome-contrast':'Contrast èxit/fallada','different-context':'Context diferent; no comparable'};
+ const checkLabels={'inspect-wait-condition':'Examinar la condició d’espera del test històric (lectura).','inspect-asserted-state':'Examinar l’estat esperat de l’assercció (lectura).','review-historical-context':'Comparar els fragments i les revisions dels tests històrics (lectura).'};
  let memory=null,selected=null,restoreEpoch=0;
  const setStatus=code=>{status.textContent=statusLabels[code]??code};
  const formatEntry=e=>'GitHub '+e.provenance.runId+' · '+e.reason+' · '+e.provenance.commit.slice(0,8);
@@ -36,6 +39,21 @@ export function mountMemoria(root,catalog){
   if(!valid)setStatus(state.status);
   const related=selected?memory.recall(selected):null;
   recall.textContent=!related?'Selecciona una observació per recuperar precedents.':related.status==='precedents'?'Precedents comparables: '+related.precedents.map(formatEntry).join(' | ')+'. Mateixa família diagnòstica, no prova d’una causa comuna.':related.status==='quiet'?'QUIES · no hi ha precedents verificables.':'Cap precedent comparable conservat; no s’infereix cap causa.';
+  // A stale HTML/module pair must not break the existing 0.1 memory controls.
+  if(discern&&comparisonList&&comparisonCheck){
+   const supported=typeof memory.discern==='function';
+   const comparison=selected&&supported?memory.discern(selected):null;
+   comparisonList.replaceChildren();
+   for(const item of comparison?.comparisons??[]){
+    const li=document.createElement('li');
+    li.textContent=relationLabels[item.relation]+': '+formatEntry(item.entry)+' · '+(item.sameCommit?'mateix commit':'commit diferent');
+    comparisonList.append(li);
+   }
+   discern.textContent=!supported?'QUIES · versió no sincronitzada; recarrega quan tinguis connexió.':!comparison?'Selecciona una observació per contrastar-la amb la memòria.':comparison.status==='comparison'?'QUIES · contrast històric; ni causa ni contradicció demostrades.':'QUIES · evidència comparable insuficient.';
+   comparisonCheck.textContent=comparison?.check?'Comprovació proposada, no executada: '+checkLabels[comparison.check]:'Cap comprovació proposada.';
+   root.dataset.discernimentState=supported?comparison?.status??'idle':'quiet';
+   root.dataset.discernimentCount=String(comparison?.comparisons.filter(item=>item.relation!=='different-context').length??0);
+  }
   root.dataset.memoryState=state.armed?'armed':'disarmed';root.dataset.memoryCount=String(state.count);root.dataset.memoryPrecedents=String(related?.precedents.length??0);
  }
  function perform(fn){if(!memory)return;setStatus(fn().status);render()}

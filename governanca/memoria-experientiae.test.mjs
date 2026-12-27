@@ -63,3 +63,62 @@ test('MEMORIA: denied storage or unconfirmed write never becomes saved experienc
  const silent={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
  const s=await create(silent);s.arm();assert.equal(s.remember(ids[0]).status,'write-failed');assert.equal(s.snapshot().armed,false);assert.equal(s.snapshot().count,0);
 });
+
+test('DISCERNIMENTUM: contrasts three relationships without confusing historical outcomes, causation or authority',async()=>{
+ const s=storage(),m=await create(s);
+ // Restore an existing 0.1 document exactly; comparison must make no writes.
+ const original=JSON.stringify({schema:MEMORY_SCHEMA,entries:[ids[0],ids[1],ids[2],ids[4]]},null,2);
+ s.setItem(MEMORY_KEY,original);
+ const r=m.discern(ids[3]);boundary(r);
+ assert.equal(r.status,'comparison');assert.equal(r.disposition,'quiet');
+ assert.equal(r.causality,'not-established');assert.equal(r.contradiction,'not-established');
+ assert.equal(r.context,'repository-job-step');
+ assert.deepEqual(r.comparisons.map(c=>[c.entry.provenance.runId,c.relation,c.sameCommit]),[
+  [51978756788,'same-family',false],[51978983688,'different-symptom',false],
+  [51979397420,'outcome-contrast',false],[51979182663,'different-symptom',false]
+ ]);
+ assert.equal(r.check,'review-historical-context');
+ assert.equal(s.getItem(MEMORY_KEY),original);assert.equal(m.snapshot().armed,false);
+ r.comparisons[0].entry.provenance.runId=0;
+ assert.equal(m.discern(ids[3]).comparisons[0].entry.provenance.runId,51978756788);
+ assert.equal(s.getItem(MEMORY_KEY),original);
+});
+test('DISCERNIMENTUM: insufficient evidence is QUIES; own case is excluded and no capture is implied',async()=>{
+ const s=storage(),m=await create(s);
+ const a=m.discern(ids[0]);boundary(a);
+ assert.equal(a.status,'quiet');assert.equal(a.reason,'insufficient-precedents');assert.equal(a.check,null);
+ assert.equal(s.getItem(MEMORY_KEY),null);
+ s.setItem(MEMORY_KEY,json([ids[0]]));
+ const raw=s.getItem(MEMORY_KEY);
+ assert.deepEqual(m.discern(ids[0]).comparisons,[]);
+ const r=m.discern(ids[3]);assert.equal(r.check,'inspect-wait-condition');
+ assert.deepEqual(r.comparisons.map(x=>x.relation),['same-family']);
+ assert.equal(s.getItem(MEMORY_KEY),raw);assert.equal(m.discern('unknown').status,'quiet');
+});
+test('DISCERNIMENTUM: reinterpretation tracks current references; invalid storage fails closed',async()=>{
+ const s=storage(),m=await create(s);
+ // Test fixture only; no real stored data is touched.
+ assert.equal(m.restore(json([ids[0],ids[2]])).status,'restored');
+ assert.equal(m.discern(ids[3]).check,'review-historical-context');
+ assert.equal(m.restore(json([ids[0]])).status,'restored');
+ assert.equal(m.discern(ids[3]).check,'inspect-wait-condition');
+ assert.equal(m.discern(ids[3]).comparisons.length,1);
+ const corrupt=JSON.stringify({schema:MEMORY_SCHEMA,entries:[ids[0]],authority:'merge'});
+ s.setItem(MEMORY_KEY,corrupt);
+ const r=m.discern(ids[3]);boundary(r);
+ assert.equal(r.status,'quiet');assert.equal(r.reason,'invalid');assert.deepEqual(r.comparisons,[]);
+ assert.equal(r.check,null);assert.equal(s.getItem(MEMORY_KEY),corrupt);
+});
+test('DISCERNIMENTUM: different job/step contexts and duplicate run identity cannot count as precedents',async()=>{
+ const hash=async e=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(e)))),b=>b.toString(16).padStart(2,'0')).join('');
+ const a=structuredClone(memoryCatalog[0].evidence);
+ const other={...a,runId:a.runId+100000,stepName:'Context sintètic diferent'};
+ const sameRun={...a,commit:'a'.repeat(40)};
+ const extra=[{evidence:other,sha256:await hash(other)},{evidence:sameRun,sha256:await hash(sameRun)}];
+ const s=storage(),m=await createExperienceMemory({catalog:[...memoryCatalog,...extra],storage:s});
+ assert.equal(m.restore(json(extra.map(e=>e.sha256))).status,'restored');
+ const before=s.getItem(MEMORY_KEY),r=m.discern(ids[0]);boundary(r);
+ assert.equal(r.status,'quiet');assert.equal(r.check,null);
+ assert.deepEqual(r.comparisons.map(c=>c.relation),['different-context']);
+ assert.equal(s.getItem(MEMORY_KEY),before);
+});
