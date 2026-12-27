@@ -1,0 +1,98 @@
+[
+  {
+    "id": "H01",
+    "family": "BIGLAB · portada experimental",
+    "reference": "no-need",
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/52049619758/job/160937315290",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "493d9c897e87c7a7e7a9dcf165969c19d7a1eff4",
+        "runId": 52049619758,
+        "jobId": 160937315290,
+        "jobName": "validate-webkit",
+        "runConclusion": "success",
+        "jobConclusion": "success",
+        "stepName": "BIGLAB · portada experimental WebKit",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 1652,
+            "text": "2026-12-27T03:19:50.4032924Z BIGLAB · webkit: tres amplades, filtres, accessos sense JS i absència de rastre verificats."
+          }
+        ],
+        "source": null
+      },
+      "sha256": "9e95ae96f8ad2c635439da928eced0ea4f76219ce1a5e6aac9bde5d64212acc1"
+    }
+  },
+  {
+    "id": "H02",
+    "family": "INTERFACE VIVUM · diàleg sintètic",
+    "reference": "no-need",
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/50961752414/job/157325606552",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "73e71f66586887c131b24cb8c6747ece37115ed9",
+        "runId": 50961752414,
+        "jobId": 157325606552,
+        "jobName": "validate",
+        "runConclusion": "success",
+        "jobConclusion": "success",
+        "stepName": "INTERFACE VIVUM · Chromium",
+        "stepConclusion": "success",
+        "excerpt": [
+          {
+            "line": 906,
+            "text": "2026-12-22T03:18:33.0307564Z 1..6"
+          },
+          {
+            "line": 907,
+            "text": "2026-12-22T03:18:33.0307993Z # tests 6"
+          },
+          {
+            "line": 909,
+            "text": "2026-12-22T03:18:33.0308574Z # pass 6"
+          },
+          {
+            "line": 910,
+            "text": "2026-12-22T03:18:33.0308804Z # fail 0"
+          }
+        ],
+        "source": null
+      },
+      "sha256": "e65c32cd09c685fca92927b6284a8587f9d11a4afd28f6e07b61c543b63ceae7"
+    }
+  },
+  {
+    "id": "H03",
+    "family": "Cambra Nua · cancel·lació",
+    "reference": "quiet",
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/42296761848/job/128163909450",
+    "record": {
+      "evidence": {
+        "schema": "observatio-viva/0.3",
+        "repository": "Animic-Protein/Animic-Protein.github.io",
+        "commit": "6986779763a51ce38f8706c056b68c47d1b38d5b",
+        "runId": 42296761848,
+        "jobId": 128163909450,
+        "jobName": "validate",
+        "runConclusion": "cancelled",
+        "jobConclusion": "cancelled",
+        "stepName": "Proves de rastre i vista mòbil de Cambra Nua",
+        "stepConclusion": "cancelled",
+        "excerpt": [
+          {
+            "line": 682,
+            "text": "2026-11-06T21:36:54.2485216Z ##[error]The operation was canceled."
+          }
+        ],
+        "source": null
+      },
+      "sha256": "36c3757f5b12ff1ca3eebd28fff68cb9b77f8b1da40e75e099f0a32ad930f292"
+    }
+  }
+]

@@ -283,3 +283,6 @@ import '../scripts/probatio-pa03.test.mjs';
 
 // MEMORIA 0.1: local experience retention without authority.
 import './memoria-experientiae.test.mjs';
+
+// VERIFICATIO 0.4: isolated retrospective classifier, provenance veto and fixed corpus.
+import './observatio-viva-04.test.mjs';
