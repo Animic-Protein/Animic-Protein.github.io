@@ -280,3 +280,6 @@ import '../scripts/probatio-pa02.test.mjs';
 
 // PA-03: read-only historical evidence classifier and separate reserved cases.
 import '../scripts/probatio-pa03.test.mjs';
+
+// MEMORIA 0.1: local experience retention without authority.
+import './memoria-experientiae.test.mjs';
