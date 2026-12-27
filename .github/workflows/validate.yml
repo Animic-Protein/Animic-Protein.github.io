@@ -92,6 +92,8 @@ jobs:
         run: |
           node --test observatorium/model.test.mjs
           node observatorium/browser.test.mjs
+      - name: BIGLAB · portada experimental Chromium
+        run: node experiments/biglab/browser.test.mjs
       - name: Coherència del Site
         run: node scripts/validate-site.mjs
       - name: Homeòstasi del Portal
@@ -163,6 +165,11 @@ jobs:
         env:
           PLAYWRIGHT_BROWSER: webkit
         run: node observatorium/browser.test.mjs
+
+      - name: BIGLAB · portada experimental WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: node experiments/biglab/browser.test.mjs
 
   deploy:
     needs: [validate, validate-webkit]
