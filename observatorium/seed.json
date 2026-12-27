@@ -1,0 +1,432 @@
+{
+  "schema": "observatorium-ap/v1",
+  "repository": "Animic-Protein/Animic-Protein.github.io",
+  "retrievedAt": "2026-12-27T02:11:14Z",
+  "windowStart": "2026-11-30",
+  "records": [
+    {
+      "number": 199,
+      "mergedAt": "2026-12-01T16:08:35Z",
+      "title": "Fix Còdex Creature persistence across reloads",
+      "files": [
+        ".github/workflows/validate.yml",
+        "codex-creature/first-traverse.browser.test.mjs",
+        "codex-creature/index.html"
+      ]
+    },
+    {
+      "number": 200,
+      "mergedAt": "2026-12-03T17:52:05Z",
+      "title": "WebKit CI · ampliar el marge d’instal·lació",
+      "files": [
+        ".github/workflows/validate.yml"
+      ]
+    },
+    {
+      "number": 201,
+      "mergedAt": "2026-12-04T17:42:00Z",
+      "title": "Còdex Creature · validar navegació offline amb WebKit",
+      "files": [
+        "codex-creature/first-traverse.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 202,
+      "mergedAt": "2026-12-04T21:55:53Z",
+      "title": "NAVIGATOR / DISSENSUS · lectures sobre evidència, reversibilitat i aturada",
+      "files": [
+        "codex-creature/navigator-0.7-zones.html",
+        "experiments/dissensus/dissensus-i18n.mjs",
+        "experiments/dissensus/dissensus.mjs",
+        "experiments/dissensus/index.html",
+        "governanca/LECTURES_NAVIGATOR_DISSENSUS_0.1.md",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 203,
+      "mergedAt": "2026-12-05T09:01:43Z",
+      "title": "test: regressio evidencia NAVIGATOR i DISSENSUS (202-R.2)",
+      "files": [
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "experiments/dissensus/offline.browser.test.mjs",
+        "governanca/navigator-zones.test.mjs"
+      ]
+    },
+    {
+      "number": 204,
+      "mergedAt": "2026-12-05T13:22:09Z",
+      "title": "NAVIGATOR 0.7 i DISSENSUS · regressió WebKit",
+      "files": [
+        ".github/workflows/validate.yml",
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "experiments/dissensus/offline.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 205,
+      "mergedAt": "2026-12-19T01:44:04Z",
+      "title": "NAV-R01 · Transferència segura de JSON i request_id a GitHub Actions",
+      "files": [
+        ".github/workflows/validate.yml",
+        "codex-creature/navigator-0.7-zones.html",
+        "codex-creature/navigator-r01-transfer.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 206,
+      "mergedAt": "2026-12-19T03:56:26Z",
+      "title": "NAV-R01.1 · Un únic JSON i comprovació del recurs exacte",
+      "files": [
+        ".github/workflows/navigator-zone-read.yml",
+        "codex-creature/navigator-0.7-zones.html",
+        "codex-creature/navigator-r01-transfer.browser.test.mjs",
+        "governanca/navigator-zones.test.mjs",
+        "scripts/navigator-zone-read-adapter.mjs"
+      ]
+    },
+    {
+      "number": 207,
+      "mergedAt": "2026-12-20T08:00:06Z",
+      "title": "T08 · mecanismes de recerca en sandbox sintètic",
+      "files": [
+        "t08/README.md",
+        "t08/research-mechanisms.mjs",
+        "t08/research-mechanisms.test.mjs"
+      ]
+    },
+    {
+      "number": 208,
+      "mergedAt": "2026-12-20T08:29:59Z",
+      "title": "T08 · interfície d’assaig integrada als instruments",
+      "files": [
+        ".github/workflows/validate.yml",
+        "codex-creature/index.html",
+        "experiments/dissensus/index.html",
+        "sw.js",
+        "t08/README.md",
+        "t08/index.html",
+        "t08/interface.browser.test.mjs",
+        "t08/interface.mjs",
+        "t08/research-mechanisms.mjs",
+        "t08/research-mechanisms.test.mjs"
+      ]
+    },
+    {
+      "number": 209,
+      "mergedAt": "2026-12-21T08:41:47Z",
+      "title": "DISSENSUS · Protegir els esborranys de ruta en exportar el rastre",
+      "files": [
+        "experiments/dissensus/dissensus.mjs",
+        "experiments/dissensus/offline.browser.test.mjs",
+        "experiments/dissensus/protocol.mjs",
+        "experiments/dissensus/protocol.test.mjs"
+      ]
+    },
+    {
+      "number": 210,
+      "mergedAt": "2026-12-22T03:02:46Z",
+      "title": "NAVIGATOR · CONSTITUTIO: custòdia d’ús únic en sandbox",
+      "files": [
+        ".github/workflows/validate.yml",
+        "governanca/NAVIGATOR_CUSTODY_ROADMAP.md",
+        "governanca/navigator-custody-sandbox.mjs",
+        "governanca/navigator-custody-sandbox.test.mjs"
+      ]
+    },
+    {
+      "number": 211,
+      "mergedAt": "2026-12-22T03:21:11Z",
+      "title": "NAVIGATOR · INTERFACE VIVUM 0.1 — diàleg sintètic local",
+      "files": [
+        ".github/workflows/validate.yml",
+        "experiments/interface-vivum/README.md",
+        "experiments/interface-vivum/index.html",
+        "experiments/interface-vivum/vivum.browser.test.mjs",
+        "experiments/interface-vivum/vivum.css",
+        "experiments/interface-vivum/vivum.mjs",
+        "experiments/interface-vivum/vivum.test.mjs"
+      ]
+    },
+    {
+      "number": 212,
+      "mergedAt": "2026-12-22T03:51:13Z",
+      "title": "NAVIGATOR · INTERFACE VIVUM 0.2 — IDENTITAS i clausura HD-210",
+      "files": [
+        ".github/workflows/validate.yml",
+        "experiments/interface-vivum/CLAUSURA-HD210.md",
+        "experiments/interface-vivum/identitas.mjs",
+        "experiments/interface-vivum/identitas.test.mjs",
+        "experiments/interface-vivum/staging.html",
+        "experiments/interface-vivum/staging.mjs",
+        "experiments/interface-vivum/staging.test.mjs"
+      ]
+    },
+    {
+      "number": 213,
+      "mergedAt": "2026-12-22T04:10:21Z",
+      "title": "CÒDEX VIVUS · HD-210 · CLAUSURA canònica",
+      "files": [
+        "codex-creature/navigator-0.7-zones.html",
+        "governanca/HD-210/index.html",
+        "index.html",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 214,
+      "mergedAt": "2026-12-22T04:40:50Z",
+      "title": "HD-210 · Aïllament de memòria cau i integració MATRIX",
+      "files": [
+        ".github/workflows/validate.yml",
+        "codex-creature/navigator-matrix-iphone.mjs",
+        "scripts/sw-private-cache.test.mjs",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 215,
+      "mergedAt": "2026-12-22T17:49:45Z",
+      "title": "SET RESPOSTES · CREATURE × DISSENSUS amb lectura de NAVIGATOR",
+      "files": [
+        "codex-creature/attachments.test.mjs",
+        "codex-creature/first-traverse.browser.test.mjs",
+        "codex-creature/index.html",
+        "codex-creature/navigator-matrix-iphone.mjs",
+        "experiments/dissensus/dissensus-i18n.mjs",
+        "experiments/dissensus/dissensus.mjs",
+        "experiments/dissensus/index.html",
+        "scripts/sw-private-cache.test.mjs",
+        "set-respostes/Set-respostes.mp3",
+        "set-respostes/cas.mjs",
+        "set-respostes/instrument.mjs",
+        "set-respostes/lectura.mjs",
+        "set-respostes/partitura.mjs",
+        "set-respostes/prova.mjs",
+        "set-respostes/travessa.mjs",
+        "sw.js",
+        "t08/interface.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 216,
+      "mergedAt": "2026-12-24T04:31:53Z",
+      "title": "T08 · Codi de sessió opcional i dret a no deixar rastre",
+      "files": [
+        "scripts/sw-private-cache.test.mjs",
+        "sw.js",
+        "t08/README.md",
+        "t08/index.html",
+        "t08/interface.browser.test.mjs",
+        "t08/interface.mjs",
+        "t08/research-mechanisms.mjs",
+        "t08/research-mechanisms.test.mjs"
+      ]
+    },
+    {
+      "number": 217,
+      "mergedAt": "2026-12-25T20:00:37Z",
+      "title": "NAVIGATOR · AUTONOMIA EXPLORATORIA 0.1 · assaig reversible",
+      "files": [
+        "codex-creature/index.html",
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "codex-creature/navigator-0.7-zones.html",
+        "governanca/NAVIGATOR_AUTONOMIA_EXPLORATORIA_0.1.md",
+        "governanca/navigator-contract.test.mjs",
+        "governanca/navigator-exploration.mjs",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 218,
+      "mergedAt": "2026-12-25T20:02:53Z",
+      "title": "EXECUTOR · AUTONOMIA ADAPTATIVA 0.1 · sandbox",
+      "files": [
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "codex-creature/navigator-0.7-zones.html",
+        "governanca/EXECUTOR_AUTONOMIA_ADAPTATIVA_0.1.md",
+        "governanca/executor-adaptive-sandbox.mjs",
+        "governanca/navigator-contract.test.mjs",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 219,
+      "mergedAt": "2026-12-25T20:20:26Z",
+      "title": "NAVIGATOR · PROBATIO AUTONOMIAE PA-01 · incidència històrica CI",
+      "files": [
+        "governanca/PROBATIO_AUTONOMIAE_0.1.md",
+        "governanca/navigator-contract.test.mjs",
+        "governanca/probatio-autonomiae/PA-01-evidence.json",
+        "scripts/probatio-autonomiae.mjs",
+        "scripts/probatio-autonomiae.test.mjs"
+      ]
+    },
+    {
+      "number": 220,
+      "mergedAt": "2026-12-25T20:36:18Z",
+      "title": "PROBATIO AUTONOMIAE · PA-02 — Descoberta delimitada i contrast separat",
+      "files": [
+        "governanca/PROBATIO_AUTONOMIAE_PA02.md",
+        "governanca/navigator-contract.test.mjs",
+        "governanca/probatio-autonomiae/PA-02-result.json",
+        "governanca/probatio-autonomiae/PA-02-source.json",
+        "scripts/probatio-discovery.mjs",
+        "scripts/probatio-pa02.mjs",
+        "scripts/probatio-pa02.test.mjs"
+      ]
+    },
+    {
+      "number": 221,
+      "mergedAt": "2026-12-25T20:38:46Z",
+      "title": "INITIATIVA AUTÒNOMA 0.1 · Comandament transversal de Còdex",
+      "files": [
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "codex-creature/navigator-0.7-zones.html",
+        "codex-creature/navigator-matrix-iphone.browser.test.mjs",
+        "codex-creature/navigator-matrix-iphone.mjs",
+        "experiments/dissensus/dissensus-i18n.mjs",
+        "experiments/dissensus/dissensus.mjs",
+        "experiments/dissensus/index.html",
+        "experiments/dissensus/offline.browser.test.mjs",
+        "experiments/dissensus/protocol.mjs",
+        "governanca/INITIATIVA_AUTONOMA_0.1.md",
+        "governanca/initiative-autonoma.mjs",
+        "governanca/initiative-autonoma.test.mjs",
+        "governanca/initiative-ui.mjs",
+        "governanca/navigator-contract.test.mjs",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 222,
+      "mergedAt": "2026-12-26T03:25:06Z",
+      "title": "CREATURE · Plantilla escènica de cinc solistes, cor i orquestra de cambra",
+      "files": [
+        "codex-creature/first-traverse.browser.test.mjs",
+        "codex-creature/index.html"
+      ]
+    },
+    {
+      "number": 223,
+      "mergedAt": "2026-12-26T16:46:13Z",
+      "title": "Looperum · estabilitza la càrrega i la reproducció multimèdia després de PR #85",
+      "files": [
+        ".github/workflows/validate.yml",
+        "looperum/index.html",
+        "looperum/media.browser.test.mjs",
+        "looperum/media.test.mjs"
+      ]
+    },
+    {
+      "number": 224,
+      "mergedAt": "2026-12-26T17:04:30Z",
+      "title": "LOOPERUM · MOVIOLA VISUAL 0.1 · prototip de fotogrames inversos",
+      "files": [
+        ".github/workflows/validate.yml",
+        "looperum/index.html",
+        "looperum/media.test.mjs",
+        "looperum/visual.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 225,
+      "mergedAt": "2026-12-26T17:16:56Z",
+      "title": "LOOPERUM · POLYLOOP 0.1 · tres temporalitats sonores independents",
+      "files": [
+        ".github/workflows/validate.yml",
+        "generatorium/sonus.js",
+        "looperum/index.html",
+        "looperum/media.test.mjs",
+        "looperum/polyloop.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 226,
+      "mergedAt": "2026-12-26T17:39:25Z",
+      "title": "LOOPERUM · POLYLOOP 0.2 · Crossfade i exportació WAV",
+      "files": [
+        "looperum/index.html",
+        "looperum/media.test.mjs",
+        "looperum/polyloop.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 227,
+      "mergedAt": "2026-12-26T17:58:11Z",
+      "title": "LOOPERUM · POLYLOOP 0.3 · PONT VISUAL",
+      "files": [
+        "looperum/index.html",
+        "looperum/polyloop.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 228,
+      "mergedAt": "2026-12-26T18:06:40Z",
+      "title": "LOOPERUM · POLYLOOP 0.4/0.5 · SYNCHRONIA / INTERAPP",
+      "files": [
+        "looperum/INTERAPP.md",
+        "looperum/index.html",
+        "looperum/media.test.mjs",
+        "looperum/polyloop.browser.test.mjs"
+      ]
+    },
+    {
+      "number": 229,
+      "mergedAt": "2026-12-27T01:32:39Z",
+      "title": "INITIATIVA AUTÒNOMA 0.2 · Autodetecció delimitada",
+      "files": [
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "codex-creature/navigator-matrix-iphone.browser.test.mjs",
+        "codex-creature/navigator-matrix-iphone.mjs",
+        "experiments/dissensus/dissensus-i18n.mjs",
+        "experiments/dissensus/dissensus.mjs",
+        "experiments/dissensus/offline.browser.test.mjs",
+        "governanca/INITIATIVA_AUTONOMA_0.2.md",
+        "governanca/executor-adaptive-sandbox.mjs",
+        "governanca/initiative-autodetection.mjs",
+        "governanca/initiative-autodetection.test.mjs",
+        "governanca/initiative-autonoma.mjs",
+        "governanca/initiative-ui.mjs",
+        "governanca/navigator-contract.test.mjs",
+        "governanca/navigator-exploration.mjs",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 230,
+      "mergedAt": "2026-12-27T01:49:26Z",
+      "title": "OBSERVATIO VIVA 0.3 · PROBATIO AUTONOMIAE PA-03",
+      "files": [
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "codex-creature/navigator-0.7-zones.html",
+        "governanca/OBSERVATIO_VIVA_0.3_PA03.md",
+        "governanca/navigator-contract.test.mjs",
+        "governanca/observatio-viva-ui.mjs",
+        "governanca/observatio-viva.mjs",
+        "governanca/probatio-autonomiae/PA-03-observations.mjs",
+        "governanca/probatio-autonomiae/PA-03-reserved.json",
+        "scripts/probatio-pa03.test.mjs",
+        "sw.js"
+      ]
+    },
+    {
+      "number": 231,
+      "mergedAt": "2026-12-27T02:02:18Z",
+      "title": "MEMORIA EXPERIENTIAE 0.1 · experiència sense autoritat",
+      "files": [
+        "codex-creature/navigator-0.7-zones.browser.test.mjs",
+        "codex-creature/navigator-0.7-zones.html",
+        "governanca/MEMORIA_EXPERIENTIAE_0.1.md",
+        "governanca/memoria-experientiae-ui.mjs",
+        "governanca/memoria-experientiae.mjs",
+        "governanca/memoria-experientiae.test.mjs",
+        "governanca/navigator-contract.test.mjs",
+        "governanca/observatio-viva-ui.mjs",
+        "governanca/probatio-autonomiae/PA-03-memory-catalog.mjs",
+        "governanca/probatio-autonomiae/PA-03-reserved.mjs",
+        "sw.js"
+      ]
+    }
+  ]
+}
