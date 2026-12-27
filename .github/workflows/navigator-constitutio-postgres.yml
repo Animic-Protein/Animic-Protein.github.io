@@ -1,0 +1,36 @@
+name: CONSTITUTIO DISTRIBUTA · PostgreSQL 17 fixture
+on:
+  pull_request:
+    paths:
+      - 'governanca/constitutio-postgres/**'
+      - '.github/workflows/navigator-constitutio-postgres.yml'
+permissions:
+  contents: read
+jobs:
+  custody:
+    name: Transaccions entre clients independents · sense EXECUTOR
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: local-disposable-fixture-only
+          POSTGRES_DB: constitutio_fixture
+        options: >-
+          --health-cmd "pg_isready -U fixture -d constitutio_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Proves PG17 (clients independents, cap port publicat)
+        env:
+          CONSTITUTIO_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: node --test governanca/constitutio-postgres/ledger.test.mjs
