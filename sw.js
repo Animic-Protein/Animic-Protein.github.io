@@ -1,4 +1,4 @@
-const CACHE = 'codex-viu-canonical-v152';
+const CACHE = 'codex-viu-canonical-v153';
 const ASSETS = [
   './', './index.html', './styles.css', './rosa.css', './rosa-lamina.css', './rosa-enhanced.css', './rosa-inter-nos.css', './cartographia.css',
   './germinacio.css', './error-fertil-i.css', './radices-brodsky.css', './vortex-ant.css', './temps-nu.css', './app.js', './foundation.js', './core.js', './germinacio.js', './phase3.js', './seed-bridge.js', './compost-cycle.js', './error-fertil-i.js', './metabolism.js', './homeostasis.js', './lineage.js',
@@ -64,6 +64,7 @@ ASSETS.push('./set-respostes/partitura.mjs','./set-respostes/lectura.mjs','./set
 ASSETS.push('./governanca/initiative-autonoma.mjs','./governanca/initiative-ui.mjs','./governanca/initiative-autodetection.mjs');
 ASSETS.push('./governanca/observatio-viva.mjs','./governanca/observatio-viva-ui.mjs','./governanca/probatio-autonomiae/PA-03-observations.mjs');
 ASSETS.push('./governanca/memoria-experientiae.mjs','./governanca/memoria-experientiae-ui.mjs','./governanca/probatio-autonomiae/PA-03-memory-catalog.mjs','./governanca/probatio-autonomiae/PA-03-reserved.mjs');
+ASSETS.push('./governanca/navigator-total.mjs','./governanca/observatio-viva-04.mjs','./governanca/probatio-autonomiae/PA-04-verificatio-pins.mjs','./governanca/probatio-autonomiae/PA-04-corpus.json','./governanca/probatio-autonomiae/PA-04-holdout.json');
 ASSETS.push('./observatorium/','./observatorium/index.html','./observatorium/observatorium.css','./observatorium/app.mjs','./observatorium/model.mjs','./observatorium/seed.json');
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});

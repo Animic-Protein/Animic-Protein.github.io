@@ -260,6 +260,62 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('codex-navigator-memoria-experientiae-v1')),rawMemory,'VERIFICATIO does not modify existing memory');
   console.log('VERIFICATIO 0.4 · PA-04 and reserved observations, provenance veto and preserved memory: OK');
 
+  // NAVIGATOR TOTAL: actual 0.4 UI; historical evidence cannot issue an executor mandate.
+  assert.equal(await page.locator('h1').textContent(),'NAVIGATOR TOTAL');
+  const total=page.locator('#verificatio04');
+  const totalCase=total.locator('[data-total-case]');
+  await page.waitForFunction(()=>!document.querySelector('[data-total-case]').disabled);
+  assert.equal(await totalCase.locator('option').count(),21);
+  const inspectTotal=async(id,status,runId)=>{
+    await totalCase.selectOption(id);
+    await page.waitForFunction(({status,runId})=>{
+      const r=JSON.parse(document.querySelector('[data-total-trace]').textContent);
+      return r.status===status&&r.provenance?.runId===runId;
+    },{status,runId});
+    const result=JSON.parse(await total.locator('[data-total-trace]').textContent());
+    assert.equal(result.authority,'none');
+    assert.equal(result.realExecutorEnabled,false);
+    assert.equal(result.execution,'not-executed');
+    return result;
+  };
+  const cancel=await inspectTotal('PA04-N01','quiet',46687591111);
+  assert.equal(cancel.provenance.jobId,142785741393);
+  assert.match(await total.locator('[data-total-status]').textContent(),/QUIES/);
+  assert.match(await total.locator('[data-total-link]').getAttribute('href'),/46687591111\/job\/142785741393$/);
+  await inspectTotal('PA04-P01','need',52042946850);
+  await inspectTotal('PA04-S01','no-need',52043580073);
+  await inspectTotal('RESERVA-H01','quiet',52049619758);
+  await total.locator('[data-total-clear]').tap();
+  assert.equal(await total.locator('[data-total-trace]').textContent(),'{}');
+  assert.equal(await total.locator('[data-total-link]').isHidden(),true);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('codex-navigator-memoria-experientiae-v1')),rawMemory);
+  const pilot=page.locator('#executorRealPilot');
+  const runInput=pilot.locator('[data-total-run]'),prepare=pilot.locator('[data-total-prepare]');
+  assert.equal(await prepare.isDisabled(),true);
+  await runInput.fill('https://invalid');assert.equal(await prepare.isDisabled(),true);
+  await runInput.fill('52133893682');await prepare.tap();
+  const proposal=JSON.parse(await pilot.locator('[data-total-pilot-trace]').textContent());
+  assert.deepEqual(proposal.requests,[
+    {operation:'repository.read',resource:'.github/workflows/validate.yml'},
+    {operation:'workflow.status.read',resource:'actions/runs/52133893682'}
+  ]);
+  assert.equal(proposal.status,'prepared-not-authorized');
+  assert.equal(proposal.execution,'not-executed');
+  assert.equal(proposal.realExecutorEnabled,false);
+  assert.equal(proposal.authority,'none');
+  assert.equal(proposal.scope.maxRequests,2);
+  assert.equal(proposal.scope.lifetimeMinutes,15);
+  assert.equal(proposal.scope.readOnly,true);
+  await runInput.fill('52133893683');
+  assert.equal(await pilot.locator('[data-total-pilot-trace]').textContent(),'{}');
+  assert.equal(await pilot.locator('[data-total-export]').isDisabled(),true);
+  await prepare.tap();await pilot.locator('[data-total-revoke]').tap();
+  assert.equal(await pilot.locator('[data-total-pilot-trace]').textContent(),'{}');
+  assert.equal(await pilot.locator('[data-total-export]').isDisabled(),true);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('codex-navigator-memoria-experientiae-v1')),rawMemory);
+  console.log('NAVIGATOR TOTAL · historical VERIFICATIO UI, read-only proposal, cancellation, isolation and preserved memory: OK');
+
+
   assert.equal(await ia.locator('[data-initiative-output]').textContent(),oldInitiative);
   assert.equal(await executorIA.locator('[data-initiative-output]').textContent(),oldExecutor);
   const memoryDownload=page.waitForEvent('download');await mem.locator('[data-memoria-export]').tap();
