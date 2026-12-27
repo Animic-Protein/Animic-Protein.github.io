@@ -185,6 +185,25 @@ try{
   assert.equal(autoExecutor.result.restored.originalVerified,true);
   assert.equal(autoExecutor.realExecutorEnabled,false);
   await executorIA.locator('[data-initiative-revoke]').tap();
+  // 0.3: retrospective evidence is classified, never elevated to a mandate.
+  const obs=page.locator('#observatioViva');
+  assert.match(await obs.locator('[data-observatio-status]').textContent(),/Sense observació/);
+  const oldInitiative=await ia.locator('[data-initiative-output]').textContent();
+  const oldExecutor=await executorIA.locator('[data-initiative-output]').textContent();
+  for(const [index,reason,status] of [[0,'browser-wait-timeout','need'],[1,'browser-assertion-failed','need'],[2,'observed-step-passed','no-need']]){
+    await obs.locator('[data-observatio-case]').selectOption(String(index));
+    await page.waitForFunction(reason=>JSON.parse(document.querySelector('[data-observatio-trace]').textContent).reason===reason,reason);
+    const r=JSON.parse(await obs.locator('[data-observatio-trace]').textContent());
+    assert.equal(r.status,status);assert.equal(r.authority,'none');assert.equal(r.realExecutorEnabled,false);assert.equal(r.execution,'not-executed');
+    assert.match(await obs.locator('[data-observatio-link]').getAttribute('href'),/^https:\/\/github\.com\/Animic-Protein\/Animic-Protein\.github\.io\/actions\/runs\/\d+\/job\/\d+$/);
+  }
+  await obs.locator('[data-observatio-clear]').tap();
+  assert.equal(await obs.locator('[data-observatio-trace]').textContent(),'{}');
+  assert.equal(await obs.locator('[data-observatio-link]').isHidden(),true);
+  assert.equal(await ia.locator('[data-initiative-output]').textContent(),oldInitiative);
+  assert.equal(await executorIA.locator('[data-initiative-output]').textContent(),oldExecutor);
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  assert.equal(await executorIA.locator('[data-initiative-run]').isDisabled(),true);
   assert.deepEqual(externalRequests,[],'la passada no contacta amb cap servei extern');
   await context.close();
   console.log('NAVIGATOR 0.7 zones · GitHub scope, one-use approval, veto, revocation, dissolution and no external execution: OK');
@@ -192,4 +211,5 @@ try{
   await browser?.close();
   await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
 }
+
 

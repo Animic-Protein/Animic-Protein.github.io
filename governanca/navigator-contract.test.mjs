@@ -277,3 +277,6 @@ import '../scripts/probatio-autonomiae.test.mjs';
 
 // PA-02: discovery and independent policy evaluation in the existing CI.
 import '../scripts/probatio-pa02.test.mjs';
+
+// PA-03: read-only historical evidence classifier and separate reserved cases.
+import '../scripts/probatio-pa03.test.mjs';
