@@ -68,6 +68,26 @@ export async function createExperienceMemory({catalog,storage}){
   const peers=state.doc.entries.filter(key=>key!==id&&verified.get(key).status===current.status&&verified.get(key).reason===current.reason);
   return frame(peers.length?'precedents':'no-precedent',{reason:current.reason,precedents:peers.map(publicEntry),localCheck:current.localCheck??null,causality:'not-established',scope:'same-diagnostic-family-only'});
  }
+ // Read-only, recomputed from verified historical records on every invocation.
+ // A named test context is not an identical experiment (commits may differ).
+ function discern(id){
+  const current=verified.get(id),state=read();
+  const context='repository-job-step';
+  const base={disposition:'quiet',causality:'not-established',contradiction:'not-established',context,check:null,comparisons:[]};
+  if(!current||state.status!=='valid')return frame('quiet',{...base,reason:!current?'unknown-observation':state.status});
+  const comparisons=[];
+  for(const key of state.doc.entries){
+   const other=verified.get(key),a=current.provenance,b=other.provenance;
+   if(key===id||a.runId===b.runId)continue;
+   const sameContext=a.repository===b.repository&&a.jobName===b.jobName&&a.stepName===b.stepName;
+   const relation=!sameContext?'different-context':current.status!==other.status?'outcome-contrast':current.reason===other.reason?'same-family':'different-symptom';
+   comparisons.push({relation,sameCommit:a.commit===b.commit,entry:publicEntry(key)});
+  }
+  const comparable=comparisons.filter(item=>item.relation!=='different-context');
+  const check=comparable.some(item=>item.relation==='outcome-contrast'||item.relation==='different-symptom')
+   ?'review-historical-context':comparable.length?current.localCheck??'review-historical-context':null;
+  return frame(comparable.length?'comparison':'quiet',{...base,reason:comparable.length?'historical-comparison':'insufficient-precedents',current:publicEntry(id),comparisons,check});
+ }
  function forget(id){
   const state=read();if(state.status!=='valid')return frame(state.status);
   if(!state.doc.entries.includes(id))return frame('not-found');
@@ -87,5 +107,5 @@ export async function createExperienceMemory({catalog,storage}){
   let next;try{next=parse(text)}catch{return frame('invalid-import')}
   return frame(write(next)?'restored':'write-failed');
  }
- return Object.freeze({snapshot,arm,disarm,remember,recall,forget,clear,exportMemory,restore});
+ return Object.freeze({snapshot,arm,disarm,remember,recall,discern,forget,clear,exportMemory,restore});
 }
