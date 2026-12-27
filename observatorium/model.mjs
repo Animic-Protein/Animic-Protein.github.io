@@ -62,7 +62,11 @@ export function validate(snapshot) {
   return {schema:SCHEMA,repository:REPO,retrievedAt:snapshot.retrievedAt,windowStart:snapshot.windowStart,
     records:snapshot.records.map(({number,mergedAt,title,files})=>({number,mergedAt,title,files:[...files]}))};
 }
-export function due(snapshot,now) {return Date.parse(now)>=Date.parse(snapshot.retrievedAt)&&monday(snapshot.retrievedAt)!==monday(now);}
+export function due(snapshot,now) {
+  // Avoid Date.parse(Date), which coerces the instance to a locale-dependent string.
+  const instant=new Date(now).getTime();
+  return Number.isFinite(instant)&&instant>=Date.parse(snapshot.retrievedAt)&&monday(snapshot.retrievedAt)!==monday(instant);
+}
 export function summarize(snapshot,period=4,area='all') {
   const s=validate(snapshot);
   if(![1,2,4].includes(period)||!(area==='all'||AREAS.some(a=>a.id===area))) throw new Error('Filtre invàlid');

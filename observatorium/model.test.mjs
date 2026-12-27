@@ -40,6 +40,8 @@ test('weekly boundaries are UTC and no future weeks are inferred from old snapsh
   assert.equal(monday('2026-12-27T23:59:59Z'),'2026-12-21');
   assert.equal(monday('2026-12-28T00:00:00Z'),'2026-12-28');
   assert.equal(windowStart(now),'2026-12-14');assert.ok(due(seed,now));
+  assert.ok(due(seed,new Date(now)));
+  assert.equal(due(seed,new Date(NaN)),false);
   assert.equal(due(seed,'2026-12-27T22:00:00Z'),false);
   assert.equal(due(seed,'2026-12-01T22:00:00Z'),false);
 });

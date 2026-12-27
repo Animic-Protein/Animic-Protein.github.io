@@ -21,3 +21,7 @@ VALIDATIO (execucions CI amb evidència pròpia) i EXPERIENTIA (declaracions hum
 ## Validació i retrodansa
 
 Proves de dades sintètiques separades del corpus real; filtre, duplicació, frontera UTC, fallada API, pressupost de consultes, mode sense xarxa externa per defecte, actualització setmanal simulada, oblit i offline. Les portes Chromium i WebKit existents executen el test de navegador; la publicació segueix condicionada a ambdues validacions i HUMANDECISSION diferenciada. La branca es pot tancar sense tocar main; si s'aprova posteriorment, la integració és reversible retirant la ruta, enllaç, assets i tests, amb una nova generació de cache.
+
+### Revisió de la prova WebKit · 27-12-2026
+
+La primera execució oficial, 52042946850, supera Chromium però WebKit esgota 30 s a l'espera del resultat de la consulta GitHub simulada (línia 64 del test). No acredita una fallada de l'API pública real ni una causa de transport concreta. S'endureix el càlcul de la cadència per evitar la coerció de Date a cadena local. Chromium conserva la intercepció HTTP; WebKit usa una resposta de transport determinista injectada exclusivament al test, amb comprovació de GET, absència de credencials, de cache i de referrer, i bloqueig de peticions GitHub inesperades. Tots dos executen la UI, persistència opt-in, QUIES i oblit; la càrrega i la cache offline pròpies no estan simulades. La consulta pública real en Safari iPhone requereix prova física diferenciada. No es redueix cap llindar, condició de dades ni permís de producció.

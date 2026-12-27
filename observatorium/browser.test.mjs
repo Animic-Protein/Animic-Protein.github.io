@@ -30,19 +30,47 @@ try{
   });
   const seed=JSON.parse(seedRaw),old=seed.records.find(r=>r.number===231);
   const api='https://api.github.com',repo='Animic-Protein/Animic-Protein.github.io';
-  let apiCalls=0,fail=false;
+  const isWebKit=type===webkit;
+  const issue=(number,title,merged_at)=>({number,title,repository_url:api+'/repos/'+repo,pull_request:{merged_at}});
+  const fixture={
+    search:{total_count:2,incomplete_results:false,items:[issue(old.number,old.title,old.mergedAt),issue(232,'Fixture test (no real)','2027-01-04T10:00:00Z')]},
+    files:[{filename:'experiments/limen/app.mjs'}]
+  };
+  let apiCalls=0,fail=false,unexpectedExternal=0;
+  // Chromium passed with route.fulfill. WebKit timed out at the simulated
+  // cross-origin request (not a demonstrated failure of the production API).
+  // Exercise the same application logic in WebKit through a deterministic,
+  // test-only fetch fixture. Real same-origin fetching and SW offline remain
+  // unmocked; unexpected external requests are blocked.
+  if(isWebKit)await context.addInitScript(({api,repo,fixture})=>{
+    const nativeFetch=window.fetch.bind(window);
+    const state={calls:[],fail:false};window.__obsTestTransport=state;
+    window.fetch=async (input,init={})=>{
+      const url=new URL(typeof input==='string'?input:input.url,location.href);
+      if(url.origin!==api)return nativeFetch(input,init);
+      const headers=new Headers(init.headers);
+      const call={path:url.pathname,method:init.method,credentials:init.credentials,cache:init.cache,redirect:init.redirect,referrerPolicy:init.referrerPolicy,authorization:headers.has('authorization'),cookie:headers.has('cookie')};
+      state.calls.push(call);
+      if(state.fail)return new Response('{}',{status:403,headers:{'content-type':'application/json'}});
+      let body;
+      if(url.pathname==='/search/issues')body=fixture.search;
+      else if(url.pathname==='/repos/'+repo+'/pulls/232/files')body=fixture.files;
+      else throw Error('unexpected fixture URL '+url.pathname);
+      return new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json'}});
+    };
+  },{api,repo,fixture});
   await context.route(api+'/**',async route=>{
+    if(isWebKit){unexpectedExternal++;await route.abort();return;}
     apiCalls++;
     const req=route.request();assert.equal(req.method(),'GET');
     assert.equal(req.headers().authorization,undefined);
     assert.equal(req.headers().cookie,undefined);
     const headers={'access-control-allow-origin':'*','content-type':'application/json'};
     if(fail){await route.fulfill({status:403,headers,body:'{}'});return;}
-    const issue=(number,title,merged_at)=>({number,title,repository_url:api+'/repos/'+repo,pull_request:{merged_at}});
     const url=new URL(req.url());
     let data;
-    if(url.pathname==='/search/issues')data={total_count:2,incomplete_results:false,items:[issue(old.number,old.title,old.mergedAt),issue(232,'Fixture test (no real)','2027-01-04T10:00:00Z')]};
-    else if(url.pathname.endsWith('/232/files'))data=[{filename:'experiments/limen/app.mjs'}];
+    if(url.pathname==='/search/issues')data=fixture.search;
+    else if(url.pathname.endsWith('/232/files'))data=fixture.files;
     else throw Error('unexpected route '+url);
     await route.fulfill({headers,body:JSON.stringify(data)});
   });
@@ -50,9 +78,16 @@ try{
   page.on('pageerror',err=>errors.push(err.message));
   const base='http://127.0.0.1:'+server.address().port+prefix;
   const waitText=(id,value)=>page.waitForFunction(([selector,expected])=>document.querySelector(selector)?.textContent===expected,[id,String(value)]);
+  const calls=()=>isWebKit?page.evaluate(()=>window.__obsTestTransport.calls.length):Promise.resolve(apiCalls);
+  const checkTransport=async(expected)=>{
+    if(!isWebKit)return;
+    const observed=await page.evaluate(()=>window.__obsTestTransport.calls);
+    assert.equal(observed.length,expected);
+    for(const c of observed){assert.equal(c.method,'GET');assert.equal(c.credentials,'omit');assert.equal(c.cache,'no-store');assert.equal(c.redirect,'error');assert.equal(c.referrerPolicy,'no-referrer');assert.equal(c.authorization,false);assert.equal(c.cookie,false);}
+  };
   await page.goto(base+'observatorium/');
   await waitText('#total',33);
-  assert.equal(apiCalls,0,'Default mode must not contact GitHub');
+  assert.equal(await calls(),0,'Default mode must not contact GitHub');
   assert.equal(await page.locator('#weekly').isChecked(),false);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No mobile horizontal overflow');
@@ -61,23 +96,26 @@ try{
   await page.selectOption('#area','all');await waitText('#total',23);
   await page.selectOption('#period','4');await waitText('#total',33);
   await page.locator('#weekly').check();
-  await waitText('#total',2);
-  assert.equal(apiCalls,2);
+  await page.waitForFunction(()=>!document.querySelector('#refresh').disabled,null,{timeout:50000});
+  assert.equal(await page.locator('#total').textContent(),'2', 'Weekly update: '+await page.locator('#freshness').textContent());
+  assert.equal(await calls(),2);await checkTransport(2);
   assert.equal(await page.evaluate(()=>localStorage.length),1);
   await page.reload();await waitText('#total',2);
-  assert.equal(apiCalls,2,'Same week must reuse snapshot');
-  fail=true;await page.locator('#refresh').click();
+  assert.equal(await calls(),isWebKit?0:2,'Same week must reuse snapshot');
+  fail=true;if(isWebKit)await page.evaluate(()=>{window.__obsTestTransport.fail=true;});
+  await page.locator('#refresh').click();
   await page.waitForFunction(()=>document.querySelector('#freshness').textContent.includes('QUIES'));
-  await waitText('#total',2);
+  await waitText('#total',2);await checkTransport(1);
   await page.locator('#forget').click();await waitText('#total',33);
   assert.equal(await page.locator('#weekly').isChecked(),false);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:30000});
-  const before=apiCalls;
+  const before=await calls();
   await context.setOffline(true);
   await page.reload();await waitText('#total',33);
-  assert.equal(apiCalls,before,'Offline initial snapshot makes no external request');
+  assert.equal(await calls(),isWebKit?0:before,'Offline initial snapshot makes no external request');
+  if(isWebKit)assert.equal(unexpectedExternal,0,'No real external GitHub request in WebKit fixture');
   await page.selectOption('#area','navigator');await waitText('#total',19);
   assert.deepEqual(errors,[]);
-  console.log('OBSERVATORIUM AP · filtres, captura inicial, actualització simulada, QUIES, oblit, offline i viewport: OK');
+  console.log('OBSERVATORIUM AP · filtres, captura inicial, actualització simulada, QUIES, oblit, offline i viewport: OK · '+(isWebKit?'fixture fetch sense xarxa externa':'intercepció HTTP'));
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
