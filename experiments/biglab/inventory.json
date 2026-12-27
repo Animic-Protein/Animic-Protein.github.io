@@ -1,0 +1,455 @@
+{
+  "schema": "biglab.mutatio.inventory/0.2",
+  "date": "2026-12-27",
+  "status": "proposal_not_canonical",
+  "source": {
+    "repository": "Animic-Protein/Animic-Protein.github.io",
+    "ref": "c413006637da41e5149d5c1c05052fdb60238c19",
+    "treeEntries": 538,
+    "truncated": false,
+    "homepageBlob": "741380697736558855f7ba464721c0ecb2292fa4",
+    "scope": "Selecció funcional de portes i òrgans, no cens exhaustiu ni comprovació HTTP. Les entrades integrades poden compartir ruta."
+  },
+  "entries": [
+    {
+      "id": 1,
+      "nom": "Llindar del Còdex",
+      "area": "PORTALIS",
+      "ruta": "https://animic-protein.github.io/",
+      "source": "index.html",
+      "funcio": "Portada canònica actual; punt de retorn.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 2,
+      "nom": "CONIUNCTIO",
+      "area": "PORTALIS",
+      "ruta": "https://animic-protein.github.io/universe/",
+      "source": "universe/index.html",
+      "funcio": "Fisiologia i recorregut per gestos.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 3,
+      "nom": "Fusió Total 2.4",
+      "area": "PORTALIS",
+      "ruta": "https://animic-protein.github.io/fusio-total/",
+      "source": "fusio-total/index.html",
+      "funcio": "Mapa, sembra, Z i Rosa; capa existent, no duplicar.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 4,
+      "nom": "Arrels del pensament",
+      "area": "CONTEMPLA",
+      "ruta": "https://animic-protein.github.io/arrels/",
+      "source": "arrels/index.html",
+      "funcio": "Assaig, tractats i diferència perceptible.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 5,
+      "nom": "FRICTIONES",
+      "area": "CONTEMPLA",
+      "ruta": "https://animic-protein.github.io/frictiones/",
+      "source": "frictiones/index.html",
+      "funcio": "Tres lectures que confronten l’experiència.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 6,
+      "nom": "History Tales",
+      "area": "CONTEMPLA",
+      "ruta": "https://animic-protein.github.io/mutatio/history-tales/site/",
+      "source": "mutatio/history-tales/site/index.html",
+      "funcio": "Relats i genealogies artístiques; confirmar drets per peça abans de destacar-ne cap.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 7,
+      "nom": "Còdex Creature",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/codex-creature/",
+      "source": "codex-creature/index.html",
+      "funcio": "Matriu d’assaig musical, líric i audiovisual; arranjaments.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 8,
+      "nom": "Harmonia Viva",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/harmonia-viva/",
+      "source": "harmonia-viva/index.html",
+      "funcio": "Creació i arranjament harmònic.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 9,
+      "nom": "Portal multimèdia",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/portal-multimedia/",
+      "source": "portal-multimedia/index.html",
+      "funcio": "Circulació voluntària de fonts audiovisuals.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 10,
+      "nom": "Looperum / POLYLOOP",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/looperum/",
+      "source": "looperum/index.html",
+      "funcio": "Loops, inversió temporal i polirítmia; POLYLOOP integrat aquí.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 11,
+      "nom": "Videodrome / Videodrum",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/portal-multimedia/",
+      "source": "portal-multimedia/index.html#videodrome",
+      "funcio": "Cambra visual temporal del portal; no crear una còpia.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 12,
+      "nom": "Pulsarium",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/portal-multimedia/",
+      "source": "portal-multimedia/pulsarium.js",
+      "funcio": "Mòdul rítmic del portal multimèdia; accés per portal.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 13,
+      "nom": "LIMEN",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/experiments/limen/",
+      "source": "experiments/limen/index.html",
+      "funcio": "Atenció, retenció, discriminació, quietud i metacognició.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 14,
+      "nom": "DISSENSUS",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/experiments/dissensus/",
+      "source": "experiments/dissensus/index.html",
+      "funcio": "Dret a rebutjar, dissens i no actuar.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 15,
+      "nom": "Cambra Nua del Temps",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/cambra-nua-2/",
+      "source": "cambra-nua-2/index.html",
+      "funcio": "Percepció i estimació del temps.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 16,
+      "nom": "Cartographia Mutabilis",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/cartographia-mutabilis/",
+      "source": "cartographia-mutabilis/index.html",
+      "funcio": "Mapa relacional i constel·lacions.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 17,
+      "nom": "Instrument Z",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/fusio-total/#z",
+      "source": "fusio-total/index.html#z",
+      "funcio": "Diferència perceptible; integrat a Fusió Total, amb accés directe a la pestanya Z.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 18,
+      "nom": "Rosa de l’Escolta",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/fusio-total/",
+      "source": "fusio-total/index.html#rosa",
+      "funcio": "Escolta i pregunta; tria la Rosa dins de Fusió Total.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 19,
+      "nom": "ECO 01",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/experiments/eco-01/",
+      "source": "experiments/eco-01/index.html",
+      "funcio": "Experiment d’observació.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 20,
+      "nom": "Diferència perceptible",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/experiments/diferencia-perceptible/",
+      "source": "experiments/diferencia-perceptible/index.html",
+      "funcio": "Experiment sobre la diferència.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 21,
+      "nom": "Gastronomia descartada",
+      "area": "EXPERIMENTA",
+      "ruta": "https://animic-protein.github.io/experiments/gastronomia-descartada/",
+      "source": "experiments/gastronomia-descartada/index.html",
+      "funcio": "Fer visible una mancança i el seu possible valor.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 22,
+      "nom": "INTER NOS Creative",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/inter-nos-creative/",
+      "source": "inter-nos-creative/index.html",
+      "funcio": "Medul·la relacional transversal; no pas una cambra redundant.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 23,
+      "nom": "KREATOR RPG",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/experiments/kreator-rpg/",
+      "source": "experiments/kreator-rpg/index.html",
+      "funcio": "Partida, decisió i retorn voluntari.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 24,
+      "nom": "CONVIVIUM",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/experiments/kreator-rpg/seguiment/",
+      "source": "experiments/kreator-rpg/seguiment/index.html",
+      "funcio": "Cohort i retorn relacional; no recollir dades noves al portal.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 25,
+      "nom": "T08",
+      "area": "COCREA",
+      "ruta": "https://animic-protein.github.io/t08/",
+      "source": "t08/index.html",
+      "funcio": "Banc local Creature, DISSENSUS i NAVIGATOR amb fixtures.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 26,
+      "nom": "Llenguatge Viu",
+      "area": "CONTEMPLA",
+      "ruta": "https://animic-protein.github.io/universe/llenguatge/",
+      "source": "universe/llenguatge/index.html",
+      "funcio": "Vocabulari, llatinismes i Glossae Viventes.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 27,
+      "nom": "NAVIGATOR",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html",
+      "source": "codex-creature/navigator-0.7-zones.html",
+      "funcio": "Mandats de zona i propostes locals; sense adaptador connectat en aquesta interfície.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 28,
+      "nom": "OBSERVATIO VIVA",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html#observatioViva",
+      "source": "codex-creature/navigator-0.7-zones.html#observatioViva",
+      "funcio": "Observació i diagnòstic d’evidències; no autoritza.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 29,
+      "nom": "MEMORIA EXPERIENTIAE",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html#memoriaExperientiae",
+      "source": "codex-creature/navigator-0.7-zones.html#memoriaExperientiae",
+      "funcio": "Memòria local voluntària de referències; no autoritat.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 30,
+      "nom": "INTERFACE VIVUM",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/experiments/interface-vivum/",
+      "source": "experiments/interface-vivum/index.html",
+      "funcio": "Instantània sintètica sense autoritat operativa.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 31,
+      "nom": "HD-210 · CLAUSURA",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/governanca/HD-210/",
+      "source": "governanca/HD-210/index.html",
+      "funcio": "Cicle clausurat, permisos revocats; no reactivar.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 32,
+      "nom": "OBSERVATORIUM AP",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/observatorium/",
+      "source": "observatorium/index.html",
+      "funcio": "Metadades de PR, no mètriques d’usuaris ni prova de desplegament.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 33,
+      "nom": "RECORDARE",
+      "area": "MEMORIA",
+      "ruta": "https://animic-protein.github.io/recordare/",
+      "source": "recordare/index.html",
+      "funcio": "Captura de fonts per decisió de la persona.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 34,
+      "nom": "STRATUM",
+      "area": "MEMORIA",
+      "ruta": "https://animic-protein.github.io/stratum/",
+      "source": "stratum/index.html",
+      "funcio": "Lectura estratificada de la memòria.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 35,
+      "nom": "ARCHIVUM / Looparium",
+      "area": "MEMORIA",
+      "ruta": "https://animic-protein.github.io/portal-multimedia/",
+      "source": "portal-multimedia/index.html#archivum",
+      "funcio": "Memòria de fonts i transformacions dins del portal.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 36,
+      "nom": "CUSTODIA",
+      "area": "MEMORIA",
+      "ruta": "https://animic-protein.github.io/portal-multimedia/",
+      "source": "portal-multimedia/custodia.js",
+      "funcio": "Custòdia, preservació i procedència; accés pel portal.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 37,
+      "nom": "Compost / Homeòstasi",
+      "area": "MEMORIA",
+      "ruta": "https://animic-protein.github.io/fusio-total/",
+      "source": "fusio-total/index.html#compost",
+      "funcio": "Conservació de l’error i regulació de la novetat.",
+      "tipus": "integrat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 38,
+      "nom": "KREATOR 1",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/kreator1/",
+      "source": "kreator1/index.html",
+      "funcio": "Ordre causal i proposta; distingir de KREATOR RPG.",
+      "tipus": "pagina",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 39,
+      "nom": "GENERATORIUM SONUS",
+      "area": "LAB",
+      "ruta": "https://animic-protein.github.io/looperum/",
+      "source": "governanca/GENERATORIUM_SONUS_1.0.md",
+      "funcio": "Genealogia de fenòmens sonors; sense nou accés autònom.",
+      "tipus": "documentat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 40,
+      "nom": "MUTATIO",
+      "area": "LAB",
+      "ruta": null,
+      "source": "governanca/MUTATIO_GRAMATICA_OPERATIVA_1.0.md",
+      "funcio": "Metabolisme transversal, no portal ni instrument nou.",
+      "tipus": "documentat",
+      "verificacio": "present_main"
+    },
+    {
+      "id": 41,
+      "nom": "PHOENIX",
+      "area": "MEMORIA",
+      "ruta": null,
+      "source": null,
+      "funcio": "Recuperació nativa de staging en projecte separat; estat actual no contrastat aquí. No promocionar com a accés públic.",
+      "tipus": "pendent",
+      "verificacio": "no_contrastat"
+    }
+  ],
+  "proposedArchitecture": {
+    "publicDoors": [
+      "CONTEMPLA",
+      "EXPERIMENTA",
+      "COCREA"
+    ],
+    "transverse": [
+      "HUMANDECISSION",
+      "MEMORIA",
+      "OBSERVATORIUM",
+      "NAVIGATOR",
+      "INTER NOS",
+      "MUTATIO"
+    ],
+    "existingNavigation": [
+      "Llindar",
+      "CONIUNCTIO",
+      "Fusió Total 2.4"
+    ],
+    "decision": "proposal_only"
+  },
+  "guardrails": {
+    "productionChanged": false,
+    "repositoryWritten": true,
+    "executorEnabled": false,
+    "telemetry": false,
+    "credentials": false,
+    "newServices": false,
+    "repositoryScope": "review_branch_only"
+  }
+}
