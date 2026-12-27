@@ -306,7 +306,15 @@ try{
   assert.equal(proposal.scope.maxRequests,2);
   assert.equal(proposal.scope.lifetimeMinutes,15);
   assert.equal(proposal.scope.readOnly,true);
+  assert.equal(Date.parse(proposal.expiresAt)-Date.parse(proposal.preparedAt),15*60*1000);
+  assert.equal(await pilot.locator('[data-total-activation-run]').inputValue(),'52133893682');
+  assert.equal(await pilot.locator('[data-total-prepared-at]').inputValue(),proposal.preparedAt);
+  assert.equal(await pilot.locator('[data-total-activatio-transfer]').isVisible(),true);
+  assert.match(await pilot.locator('[data-total-activatio-link]').getAttribute('href'),/navigator-activatio-read.yml$/);
+
   await runInput.fill('52133893683');
+  assert.equal(await pilot.locator('[data-total-activatio-transfer]').isHidden(),true);
+  assert.equal(await pilot.locator('[data-total-prepared-at]').inputValue(),'');
   assert.equal(await pilot.locator('[data-total-pilot-trace]').textContent(),'{}');
   assert.equal(await pilot.locator('[data-total-export]').isDisabled(),true);
   await prepare.tap();await pilot.locator('[data-total-revoke]').tap();

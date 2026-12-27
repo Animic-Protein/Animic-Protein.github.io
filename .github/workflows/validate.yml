@@ -26,6 +26,8 @@ jobs:
         run: npm ci
       - name: CONSTITUTIO · custòdia sintètica d’ús únic
         run: node --test governanca/navigator-custody-sandbox.test.mjs
+      - name: EXECUTOR ACTIVATIO · contracte de lectura autenticada (fixtures)
+        run: node --test scripts/navigator-activatio-read.test.mjs
       - name: Sintaxi JavaScript recursiva
         shell: bash
         run: |
@@ -117,6 +119,8 @@ jobs:
         run: npm ci
       - name: CONSTITUTIO · custòdia sintètica d’ús únic
         run: node --test governanca/navigator-custody-sandbox.test.mjs
+      - name: EXECUTOR ACTIVATIO · contracte de lectura autenticada (fixtures)
+        run: node --test scripts/navigator-activatio-read.test.mjs
       - name: Instal·la WebKit i dependències
         run: npx playwright install --with-deps webkit
       - name: Looperum · regressions multimèdia WebKit
