@@ -29,6 +29,14 @@ function verify(state){
   const checks={chromium:state.cache==='fresh'&&state.requiredChecks.includes('chromium'),webkit:state.configuration===2&&state.requiredChecks.includes('webkit')};
   return {status:Object.values(checks).every(Boolean)?'pass':'fail',checks};
 }
+// Read-only observation of the existing synthetic verification predicates.
+export function observeAdaptiveNeed(caseId){
+  if(typeof caseId!=='string'||!Object.hasOwn(fixtures,caseId))return {status:'uncertain',reason:'unknown-synthetic-fixture'};
+  const definition=fixtures[caseId],check=verify(definition.initial);
+  if(check.status==='unknown')return {status:'uncertain',reason:'insufficient-fixture-evidence'};
+  if(check.status==='fail')return {status:'need',reason:'synthetic-predicate-failure'};
+  return {status:definition.candidates.some(id=>disposition(id)==='human-required')?'boundary':'no-need',reason:'synthetic-predicates-already-satisfied'};
+}
 function validTime(t){return Number.isFinite(t)&&Math.abs(t)<=8.64e15}
 function readClock(clock){try{return clock()}catch{return null}}
 

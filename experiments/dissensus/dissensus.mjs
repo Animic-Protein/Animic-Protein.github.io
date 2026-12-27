@@ -170,5 +170,5 @@ $('#declineSession').addEventListener('click',()=>{
   declineNote.hidden=false;
 });
 
-initiative=mountInitiative(document.querySelector('[data-initiative-panel=dissensus]'),{scope:'dissensus.contrast',readTarget:()=>$('#evidenceStatus').value,isAllowed:()=>!workbench.hidden&&canInitiateDissensus(state),labels:()=>({title:t('initiativeTitle'),info:t('initiativeInfo'),grant:t('initiativeGrant'),run:t('initiativeRun'),revoke:t('initiativeRevoke'),idle:t('initiativeIdle')})});
+initiative=mountInitiative(document.querySelector('[data-initiative-panel=dissensus]'),{scope:'dissensus.contrast',readTarget:()=>$('#evidenceStatus').value,isAllowed:()=>!workbench.hidden&&canInitiateDissensus(state),labels:()=>({title:t('initiativeTitle'),info:t('initiativeInfo'),grant:t('initiativeGrant'),run:t('initiativeRun'),revoke:t('initiativeRevoke'),idle:t('initiativeIdle'),auto:t('initiativeAuto'),autoInfo:t('initiativeAutoInfo')})});
 render();

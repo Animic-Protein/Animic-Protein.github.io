@@ -339,6 +339,11 @@ Object.assign(messages.ur, {"initiativeTitle": "خود مختار پہل", "init
 Object.assign(messages.tl, {"initiativeTitle": "AWTONOMONG INISYATIBA", "initiativeInfo": "Opsyonal na pahintulot: lokal na pagsusuri ng katayuan ng ebidensya, nang hindi binabasa ang teksto o pinapatunayan ang mga sanggunian. Ikaw ang magpapasya. 15 minuto, 0 €.", "initiativeGrant": "Pahintulutan ang lokal na mandato", "initiativeRun": "Simulan ang inisyatiba", "initiativeRevoke": "Bawiin at burahin", "initiativeIdle": "Walang mandato", "initiativeTrace": "Lokal na tala"});
 Object.assign(messages.hi, {"initiativeTitle": "स्वायत्त पहल", "initiativeInfo": "वैकल्पिक अनुमति: साक्ष्य की स्थिति की स्थानीय समीक्षा, पाठ पढ़े या स्रोत सत्यापित किए बिना। निर्णय आपका है। 15 मिनट, 0 €।", "initiativeGrant": "स्थानीय अनुमति दें", "initiativeRun": "पहल शुरू करें", "initiativeRevoke": "रद्द करें और मिटाएँ", "initiativeIdle": "कोई अनुमति नहीं", "initiativeTrace": "स्थानीय अभिलेख"});
 
+Object.assign(messages.ca, {"initiativeAuto": "Autoritzar autodetecció 0.2", "initiativeAutoInfo": "Opció separada: només si has revisat l’evidència i encara no has pres cap decisió. Un ús local, sense verificar fonts ni modificar la teva decisió."});
+Object.assign(messages.ur, {"initiativeAuto": "خودکار شناخت 0.2 کی اجازت دیں", "initiativeAutoInfo": "الگ اختیار: صرف جب آپ نے شواہد کا جائزہ لیا ہو اور ابھی فیصلہ نہ کیا ہو۔ ایک مقامی عمل؛ ذرائع کی تصدیق یا آپ کے فیصلے میں تبدیلی نہیں۔"});
+Object.assign(messages.tl, {"initiativeAuto": "Pahintulutan ang awtomatikong pagtukoy 0.2", "initiativeAutoInfo": "Hiwalay na opsyon: kung nasuri mo na ang ebidensya at wala ka pang desisyon. Isang lokal na operasyon; walang pagpapatunay ng sanggunian o pagbabago ng pasya."});
+Object.assign(messages.hi, {"initiativeAuto": "स्वचालित पहचान 0.2 की अनुमति दें", "initiativeAutoInfo": "अलग विकल्प: केवल जब आपने साक्ष्य की समीक्षा की हो और अभी कोई निर्णय न लिया हो। एक स्थानीय क्रिया; स्रोतों का सत्यापन या आपके निर्णय में बदलाव नहीं।"});
+
 let current='ca';
 const editedFields=new Set();
 const defaults={support:'supportDefault',objection:'objectionDefault',uncertainty:'uncertaintyDefault'};

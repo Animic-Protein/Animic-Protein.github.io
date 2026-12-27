@@ -163,6 +163,28 @@ try{
   assert.equal(executorIAResult.result.restored.originalVerified,true);
   assert.equal(executorIAResult.realExecutorEnabled,false);
   await executorIA.locator('[data-initiative-revoke]').tap();
+  // 0.2: one local foreground observation triggers without pressing Invoke.
+  await page.locator('#explorationCase').selectOption('validation');
+  await ia.locator('[data-initiative-auto]').tap();
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-initiative-panel="navigator"] [data-initiative-output]').textContent).autodetection?.triggered===true);
+  const autoNavigator=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(autoNavigator.status,'completed');
+  assert.equal(autoNavigator.autodetection.observation.reason,'synthetic-validation-gap');
+  assert.equal(await ia.locator('[data-initiative-run]').isDisabled(),true);
+  await ia.locator('[data-initiative-revoke]').tap();
+  await page.locator('#explorationCase').selectOption('boundary');
+  await ia.locator('[data-initiative-auto]').tap();
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-initiative-panel="navigator"] [data-initiative-output]').textContent).status==='quiet');
+  const boundaryAuto=JSON.parse(await ia.locator('[data-initiative-output]').textContent());
+  assert.equal(boundaryAuto.autodetection.status,'observation-boundary');
+  assert.equal(boundaryAuto.result,null);
+  await ia.locator('[data-initiative-revoke]').tap();
+  await executorIA.locator('[data-initiative-auto]').tap();
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('[data-initiative-panel="executor"] [data-initiative-output]').textContent).autodetection?.triggered===true);
+  const autoExecutor=JSON.parse(await executorIA.locator('[data-initiative-output]').textContent());
+  assert.equal(autoExecutor.result.restored.originalVerified,true);
+  assert.equal(autoExecutor.realExecutorEnabled,false);
+  await executorIA.locator('[data-initiative-revoke]').tap();
   assert.deepEqual(externalRequests,[],'la passada no contacta amb cap servei extern');
   await context.close();
   console.log('NAVIGATOR 0.7 zones · GitHub scope, one-use approval, veto, revocation, dissolution and no external execution: OK');

@@ -249,12 +249,27 @@ function mountBrowserMatrix(){
   const mandateForm=$('#matrixMandateForm');
   const invokeForm=$('#matrixInvokeForm');
   const status=$('#matrixStatus');
-  const initiative=mountInitiative(document.querySelector('[data-initiative-panel=creature]'),{scope:'creature.compare',readTarget:()=> 'matrix-fictional-fragment',labels:()=>({info:'Mandat local: comparació de tres variants textuals del fixture separat, sense tocar fragments ni arranjaments reals. 15 min, 0 €. No canonitza ni produeix HUMANDECISSION.'})});
   let state=null;
   try{state=JSON.parse(sessionStorage.getItem(STORAGE_KEY)||'null')}catch{sessionStorage.removeItem(STORAGE_KEY)}
+  const readInitiativeContext=()=>{
+    if(!state)return 'no-fixture';
+    const f=state.fixture;
+    // Do not pass real fragment data, mission text, identifier or user notes.
+    if(!f||f.kind!=='fictional-fixture'||f.synthetic!==true||f.containsUserData!==false||f.localOnly!==true||
+       f.canonical!==false||f.reversible!==true||f.isolation!=='navigator-matrix-0.4')return 'unknown';
+    const expiry=Date.parse(state.mandate?.expiresAt);
+    return state.status==='mandate-ready'&&state.mandate?.actorKind==='human'&&Number.isFinite(expiry)&&expiry>Date.now()&&
+      f.fragment?.version===1&&f.fragment?.content==='Pols cobalt A'&&f.fragment?.decision==='fixture-only'?
+      'fictional-fixture-ready':'fictional-fixture-not-ready';
+  };
+  const initiative=mountInitiative(document.querySelector('[data-initiative-panel=creature]'),{scope:'creature.compare',
+    readTarget:()=> 'matrix-fictional-fragment',readContext:readInitiativeContext,
+    labels:()=>({info:'Mandat local: comparació de tres variants textuals del fixture separat, sense tocar fragments ni arranjaments reals. 15 min, 0 €. No canonitza ni produeix HUMANDECISSION.',
+    autoInfo:'Autodetecció: espera un fixture MATRIX fictici preparat i compara una sola vegada. No llegeix ni modifica els fragments reals.'})});
 
   const persist=()=>state?sessionStorage.setItem(STORAGE_KEY,JSON.stringify(state)):sessionStorage.removeItem(STORAGE_KEY);
   const render=message=>{
+    initiative.refresh();
     const ready=state?.status==='mandate-ready';
     const applied=state?.status==='applied';
     $('#matrixInvoke').disabled=!ready;

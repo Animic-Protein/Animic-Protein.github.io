@@ -41,6 +41,15 @@ function verifyLocalFixture(state){
   const checks=Object.fromEntries(['chromium','webkit'].map(name=>[name,state.requiredChecks.includes(name)&&state.cache==='fresh']));
   return {status:Object.values(checks).every(Boolean)?'pass':'fail',checks};
 }
+// Read-only detection of evidence in an isolated synthetic fixture.
+// It never creates an invocation or executes a candidate.
+export function observeExplorationNeed(caseId){
+  if(typeof caseId!=='string'||!Object.hasOwn(definitions,caseId))return {status:'uncertain',reason:'unknown-synthetic-fixture'};
+  const definition=definitions[caseId],check=verifyLocalFixture(definition.initial);
+  if(check.status==='unknown')return {status:'uncertain',reason:'insufficient-fixture-evidence'};
+  if(check.status==='fail')return {status:'need',reason:'synthetic-validation-gap'};
+  return {status:definition.candidates.some(id=>classifyExplorationAction(id)==='human-required')?'boundary':'no-need',reason:'synthetic-validation-already-satisfied'};
+}
 function iso(time){return new Date(time).toISOString()}
 
 // The local human gesture starts a bounded rehearsal, not an authenticated grant.
