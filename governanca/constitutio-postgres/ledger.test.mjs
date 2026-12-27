@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {randomUUID,createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 
 const container=process.env.CONSTITUTIO_PG_CONTAINER;
 const schema='constitutio_fixture',repo='Animic-Protein/Animic-Protein.github.io';
 const actor='fixture:owner';
 const q=x=>x===null?'NULL':"'"+String(x).replaceAll("'","''")+"'";
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const psql=(input,{worker=false,intruder=false,onOutput=()=>{}}={})=>new Promise((resolve,reject)=>{
+const psql=(input,{worker=false,intruder=false,onOutput=()=>{},db='constitutio_fixture'}={})=>new Promise((resolve,reject)=>{
+  assert.ok(['constitutio_fixture','constitutio_quarantine'].includes(db),'only the disposable fixture or its archive is permitted');
   assert.match(container??'',/^[0-9a-f]{12,64}$/,'only an isolated CI service container is permitted');
-  const child=spawn('docker',['exec','-i',container,'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-U','fixture','-d','constitutio_fixture'],{stdio:['pipe','pipe','pipe']});
+  const child=spawn('docker',['exec','-i',container,'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-U','fixture','-d',db],{stdio:['pipe','pipe','pipe']});
   let out='',err='';
   child.stdout.on('data',x=>{out+=x;onOutput(out);});
   child.stderr.on('data',x=>err+=x);
@@ -22,8 +24,8 @@ const psql=(input,{worker=false,intruder=false,onOutput=()=>{}}={})=>new Promise
 const worker=sql=>psql(sql,{worker:true});
 const bool=async sql=>(await worker(sql))==='t';
 const selectTransition=(fn,args)=>'SELECT '+schema+'.'+fn+'('+args.map(q).join(',')+');';
-const newFixture=async({max=2,expired=false,one=false}={})=>{
-  const mid=randomUUID(), issued=expired?"clock_timestamp()-interval '16 minutes'":"clock_timestamp()-interval '1 second'",
+const newFixture=async({max=2,expired=false,future=false,one=false}={})=>{
+  const mid=randomUUID(), issued=expired?"clock_timestamp()-interval '16 minutes'":future?"clock_timestamp()+interval '5 minutes'":"clock_timestamp()-interval '1 second'",
     expires=expired?"clock_timestamp()-interval '2 minutes'":"clock_timestamp()+interval '10 minutes'";
   const defs=[['repository.read','.github/workflows/validate.yml'],['workflow.status.read','actions/runs/52136523027']];
   const actions=defs.slice(0,one?1:2).map(([operation,resource])=>{
@@ -169,4 +171,112 @@ test('worker cannot directly mutate or erase custody, intruder cannot use functi
   await assert.rejects(worker('DELETE FROM '+schema+'.events;'),/permission denied/i);
   await assert.rejects(psql(reserveSQL(f,a),{intruder:true}),/permission denied/i);
   assert.equal(await consumed(f),0);
+});
+
+// 0.2: bounded faults and cold recovery; never connect to external databases.
+const docker=(args)=>new Promise((resolve,reject)=>{
+  assert.match(container??'',/^[0-9a-f]{12,64}$/,'only an isolated CI service container is permitted');
+  const child=spawn('docker',args,{stdio:['ignore','pipe','pipe']});
+  let out='',err='';
+  child.stdout.on('data',x=>out+=x);child.stderr.on('data',x=>err+=x);
+  child.on('error',reject);child.on('close',code=>code===0?resolve(out):reject(new Error(err||'docker failed '+code)));
+});
+const until=async(fn,label,maxMs=12000)=>{
+  const deadline=Date.now()+maxMs;
+  while(Date.now()<deadline){
+    const value=await fn();if(value)return value;
+    await delay(100);
+  }
+  throw new Error('timeout: '+label);
+};
+// Only terminate an identified, tagged fixture client while it sleeps.
+const terminateSleeping=async tag=>{
+  const pid=await until(async()=>{
+    const result=await psql("SELECT pid FROM pg_stat_activity WHERE datname=current_database() AND application_name="+q(tag)+" AND wait_event='PgSleep';");
+    return /^\d+$/.test(result)?result:null;
+  },'fixture client sleeping');
+  assert.equal(await psql('SELECT pg_terminate_backend('+pid+',5000);'),'t');
+};
+const interrupted=(sql,tag)=>psql(
+  'SET application_name='+q(tag)+"; SET statement_timeout='30s';\n\\o /dev/null\n"+sql,
+  {worker:true}
+).then(()=>null,error=>error);
+const assertInterrupted=error=>assert.match(error?.message??'',/terminating connection|server closed the connection|connection to server was lost/i);
+
+test('future mandate cannot reserve or dispatch before its start',async()=>{
+  const f=await newFixture({future:true,one:true}),a=f.actions[0];
+  assert.equal(await bool(reserveSQL(f,a)),false);
+  assert.equal(await state(a),'pending');assert.equal(await consumed(f),0);
+  // Artificial fixture-admin clock boundary: previously reserved, now not yet valid.
+  const g=await newFixture({one:true}),b=g.actions[0],r=randomUUID();
+  assert.equal(await bool(reserveSQL(g,b,r)),true);
+  await psql('UPDATE '+schema+".mandates SET issued_at=clock_timestamp()+interval '5 minutes' WHERE id="+q(g.mid)+";");
+  assert.equal(await bool(dispatchSQL(g,b,r)),false);assert.equal(await state(b),'reserved');
+  assert.equal(await count(g,'dispatched'),0);
+});
+test('client terminated before commit rolls back reservation and audit',async()=>{
+  const f=await newFixture({one:true}),a=f.actions[0],r=randomUUID(),tag='fixture-precommit-'+randomUUID();
+  const client=interrupted('BEGIN; '+reserveSQL(f,a,r)+' SELECT pg_sleep(30); COMMIT;',tag);
+  await terminateSleeping(tag);
+  assertInterrupted(await client);
+  assert.equal(await state(a),'pending');assert.equal(await consumed(f),0);assert.equal(await count(f,'reserved'),0);
+  assert.equal(await bool(reserveSQL(f,a,r)),true);
+});
+test('client terminated after commit with suppressed reply cannot redispatch',async()=>{
+  const f=await newFixture({one:true}),a=f.actions[0],r=randomUUID(),tag='fixture-postcommit-'+randomUUID();
+  assert.equal(await bool(reserveSQL(f,a,r)),true);
+  const client=interrupted('BEGIN; '+dispatchSQL(f,a,r)+' COMMIT; SELECT pg_sleep(30);',tag);
+  await terminateSleeping(tag);
+  assertInterrupted(await client);
+  assert.equal(await state(a),'dispatched');assert.equal(await consumed(f),1);
+  assert.equal(await count(f,'dispatched'),1);assert.equal(await bool(dispatchSQL(f,a,r)),false);
+  assert.equal(await bool(settleSQL(f,a,r,'uncertain')),true);
+  assert.equal(await state(a),'uncertain');assert.equal(await bool(dispatchSQL(f,a,r)),false);
+});
+test('controlled service restart preserves consumed budget, revocation and terminal uncertainty',async()=>{
+  const f=await newFixture(),a=f.actions[0],b=f.actions[1],r=randomUUID();
+  assert.equal(await bool(reserveSQL(f,a,r)),true);
+  assert.equal(await bool(dispatchSQL(f,a,r)),true);
+  assert.equal(await bool(settleSQL(f,a,r,'uncertain')),true);
+  assert.equal(await bool(revokeSQL(f)),true);
+  const expected=await count(f,'revoked');
+  await docker(['restart','--time','5',container]);
+  await until(async()=>{
+    try{return await psql('SELECT 1;')==='1';}catch{return false;}
+  },'PG17 fixture restarted',30000);
+  assert.equal(await state(a),'uncertain');assert.equal(await state(b),'revoked');
+  assert.equal(await consumed(f),1);assert.equal(await count(f,'dispatched'),1);
+  assert.equal(await count(f,'uncertain'),1);assert.equal(await count(f,'revoked'),expected);
+  assert.equal(await bool(dispatchSQL(f,a,r)),false);assert.equal(await bool(reserveSQL(f,b)),false);
+});
+test('stale logical snapshot is evidence-only: quarantine forbids all transitions',async()=>{
+  const f=await newFixture({one:true}),g=await newFixture({one:true}),h=await newFixture({one:true});
+  const a=f.actions[0],b=g.actions[0],c=h.actions[0],r=randomUUID(),s=randomUUID(),t=randomUUID();
+  assert.equal(await bool(reserveSQL(g,b,s)),true);
+  assert.equal(await bool(reserveSQL(h,c,t)),true);assert.equal(await bool(dispatchSQL(h,c,t)),true);
+  // Archive only the temporary fixture schema; no actual mandate or external service.
+  const snapshot=await docker(['exec',container,'pg_dump','-U','fixture','-d','constitutio_fixture','--schema=constitutio_fixture','--format=plain']);
+  assert.ok(snapshot.includes('CREATE SCHEMA constitutio_fixture'));
+  // Simulate authority consumed or revoked after the historical backup was taken.
+  assert.equal(await bool(reserveSQL(f,a,r)),true);assert.equal(await bool(dispatchSQL(f,a,r)),true);
+  assert.equal(await bool(revokeSQL(g)),true);
+  assert.equal(await bool(settleSQL(h,c,t,'uncertain')),true);
+  // Restore ONLY into the exact quarantine name, never into the live name.
+  await psql('CREATE DATABASE constitutio_quarantine;');
+  const archive=sql=>psql(sql,{db:'constitutio_quarantine'});
+  const archiveWorker=sql=>psql(sql,{db:'constitutio_quarantine',worker:true});
+  await archive(snapshot);
+  const archivedState=x=>archive('SELECT state FROM '+schema+'.actions WHERE id='+q(x.id)+';');
+  assert.equal(await archivedState(a),'pending');assert.equal(await archivedState(b),'reserved');assert.equal(await archivedState(c),'dispatched');
+  const events=await archive('SELECT count(*) FROM '+schema+'.events;');
+  // Archived functions still exist (including old worker ACLs), but the DB-name fence denies use.
+  for(const sql of [reserveSQL(f,a,r),dispatchSQL(g,b,s),revokeSQL(f),settleSQL(h,c,t,'settled',digest('stale'))]){
+    assert.equal(await archiveWorker(sql),'f');
+  }
+  assert.equal(await archive('SELECT count(*) FROM '+schema+'.events;'),events);
+  assert.equal(await archivedState(a),'pending');assert.equal(await archivedState(b),'reserved');assert.equal(await archivedState(c),'dispatched');
+  // Additional quarantine defense after checking the fence itself.
+  await psql('REVOKE CONNECT ON DATABASE constitutio_quarantine FROM PUBLIC; ALTER DATABASE constitutio_quarantine SET default_transaction_read_only=on;');
+  assert.equal(await state(a),'dispatched');assert.equal(await state(b),'revoked');assert.equal(await state(c),'uncertain');
+  assert.equal(await bool(dispatchSQL(f,a,r)),false);assert.equal(await bool(dispatchSQL(g,b,s)),false);
 });
