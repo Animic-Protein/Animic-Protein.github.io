@@ -14,7 +14,7 @@ const [html,home,sw,inventoryRaw]=await Promise.all([
  readFile(new URL('inventory.json',here),'utf8')
 ]);
 const inventory=JSON.parse(inventoryRaw);
-const resources=['experiments/biglab/','experiments/biglab/index.html','experiments/biglab/portada.jpg','assets/spectrum-vivum.css'];
+const resources=['experiments/biglab/','experiments/biglab/index.html','experiments/biglab/portada.jpg','assets/spectrum-vivum.css','experiments/biglab/fitxa-coautoria-0.1.txt'];
 assert.equal(inventory.entries.length,41);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='present_main').length,40);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='no_contrastat').length,1);
@@ -55,6 +55,27 @@ async function assertCatalogue(page){
  assert.deepEqual(cards,snapshotCards,'static catalogue and JSON must agree');
 }
 
+const contributionTemplate=await readFile(new URL('fitxa-coautoria-0.1.txt',here),'utf8');
+assert.equal((contributionTemplate.match(/\[ \]/g)||[]).length,5);
+assert.ok(!/\[[xX]\]/.test(contributionTemplate),'No selected default decision');
+assert.match(contributionTemplate,/BIGLAB no rep ni conserva aquesta fitxa/);
+assert.match(contributionTemplate,/No cal omplir-la ni retornar-la/);
+async function assertCommunitas(page){
+ const section=page.locator('#coautoria');
+ assert.equal(await section.locator('form,input,textarea,button').count(),0);
+ assert.deepEqual(await section.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+  ['../../codex-creature/','../../inter-nos-creative/','../../t08/','./fitxa-coautoria-0.1.txt']);
+ assert.ok(await section.getByRole('heading',{name:'Retorn voluntari'}).isVisible());
+ assert.ok(await section.getByRole('link',{name:/fitxa en blanc/}).isVisible());
+ assert.ok(await section.locator('a').evaluateAll(links=>links.every(a=>a.getBoundingClientRect().height>=44)));
+}
+async function inspectTemplate(page,base){
+ await page.locator('#coautoria').getByRole('link',{name:/fitxa en blanc/}).click();
+ await page.waitForURL(base+'experiments/biglab/fitxa-coautoria-0.1.txt');
+ assert.equal((await page.locator('body').innerText()).trim(),contributionTemplate.trim());
+ await page.goBack();
+ await page.waitForURL(url=>url.pathname===new URL(base+'experiments/biglab/').pathname);
+}
 assert.ok(html.includes("connect-src 'none'"));
 assert.ok(html.includes("style-src 'self' 'unsafe-inline'"));
 const spectrumCSS=await readFile(path.join(repoRoot,'assets/spectrum-vivum.css'),'utf8');
@@ -93,7 +114,7 @@ for(const route of firstSteps)await readFile(path.join(repoRoot,route,'index.htm
 
 const prefix='/portalis/';
 let networkUnavailable=false,refusedOfflineRequests=0;
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.pdf':'application/pdf'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.pdf':'application/pdf','.txt':'text/plain; charset=utf-8'};
 const server=createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -139,7 +160,7 @@ try {
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.first-step,.door-more')].every(a=>a.getBoundingClientRect().height>=44)));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+viewport.width);
   assert.ok(await page.locator('#controls').isVisible());
-  assert.equal(await page.locator('#coautoria a').first().getAttribute('href'),'../../codex-creature/');
+  await assertCommunitas(page);
   await page.getByRole('searchbox').fill('NAVIGATOR TOTAL');
   assert.ok(await page.locator('[data-id="27"]').isVisible());
   assert.ok(await page.locator('[data-id="28"]').isVisible());
@@ -187,6 +208,8 @@ try {
  assert.equal(await plain.locator('#controls').isVisible(),false);
  assert.equal(await plain.locator('.door .first-step:visible').count(),3);
  assert.deepEqual(await plain.locator('.door .first-step').evaluateAll(links=>links.map(a=>a.href)),firstSteps.map(p=>base+p));
+ await assertCommunitas(plain);
+ await inspectTemplate(plain,base);
  const creative=plain.getByRole('link',{name:/Crear en local/});
  await assertSpectrum(plain,creative);
  await creative.click();
@@ -234,6 +257,8 @@ try {
  await page.reload();
  assert.equal(await page.locator('.item:visible').count(),41);
  await assertCatalogue(page);
+ await assertCommunitas(page);
+ await inspectTemplate(page,base);
  await page.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}).click();
  await page.waitForURL(base);
  assert.ok(await page.getByRole('link',{name:/Primera visita/}).isVisible());
@@ -242,7 +267,7 @@ try {
  assert.deepEqual(external,[]);
  assert.deepEqual(errors,[]);
  await offline.close();
- console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline.');
+ console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline; COMMUNITAS 0.1, fitxa en blanc sense JS i offline.');
 } finally {
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
