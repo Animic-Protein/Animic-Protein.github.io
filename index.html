@@ -19,6 +19,8 @@
       h1{font:400 clamp(3.8rem,8.2vw,7.8rem)/.88 Georgia,serif;letter-spacing:-.055em;margin:.16em 0 .26em;text-wrap:balance}
       h1 em{color:var(--gold);font-weight:400}
       .lead{max-width:34rem;margin:1.4rem 0 1.9rem;color:var(--mist);font-size:clamp(1rem,1.35vw,1.18rem);line-height:1.65}
+      .first-visit{display:inline-flex;align-items:center;min-height:48px;max-width:100%;padding:.68rem 1rem;border:1px solid var(--gold);border-radius:8px;color:var(--gold);background:#0b283b;text-decoration:none;font-weight:700}
+      .first-visit:hover,.first-visit:focus-visible{color:#fff;border-color:var(--cobalt);outline:2px solid var(--cobalt);outline-offset:3px}
       .enter{position:absolute;left:50%;bottom:clamp(30px,6vh,58px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:.6rem;width:132px;height:132px;border:1px solid var(--gold);border-radius:50%;background:radial-gradient(circle at 48% 42%,#2378a5 0,#125072 48%,#0b3048 100%);color:#fff;font:1.08rem Georgia,serif;letter-spacing:.06em;text-decoration:none;box-shadow:0 0 42px #16baf044,0 0 110px #008cff30,inset 0 0 26px #c9f5ff20;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
       .enter:hover,.enter:focus-visible{transform:translate(-50%,-3px) scale(1.035);border-color:var(--green);box-shadow:0 0 52px #16baf077,0 0 120px #008cff55,inset 0 0 32px #c9f5ff35;outline:2px solid var(--green);outline-offset:5px}
       .enter span{font:1.2rem Arial,sans-serif}
@@ -67,6 +69,7 @@
           <p class="ey">ANÍMIC PROTEIN · LÀMINA 02—03 · LLINDAR</p>
           <h1 id="codex-title">Obre l’arxiu.<br /><em>Deixa’l viure.</em></h1>
           <p class="lead">Un artefacte de memòria que només pren forma quan hi entres. No ofereix un mapa complet: obre un llindar, registra la diferència i et retorna la decisió.</p>
+          <a class="first-visit" href="./experiments/biglab/">Primera visita? Descobreix BIGLAB ↗</a>
         </section>
         <div class="artifact" aria-label="Llindar del Còdex Viu">
           <div class="leaf leaf--back" aria-hidden="true"></div><div class="leaf leaf--middle" aria-hidden="true"></div>
