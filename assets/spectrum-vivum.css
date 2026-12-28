@@ -1,0 +1,62 @@
+/* SPECTRUM VIVUM 0.5 — la làmina de BIGLAB com a referència.
+   Només les superfícies que hi opten; no altera controls d'instruments. */
+html[data-ap-spectrum="0.5"] {
+  --ap-obsidian: #081117;
+  --ap-mineral: #101d23;
+  --ap-paper: #f3e9d7;
+  --ap-amber: #ffc385;
+  --ap-cyan: #91ded7;
+  --ap-passage-radius: 8px;
+}
+html[data-ap-spectrum="0.5"] h1 em {
+  color: var(--ap-amber);
+}
+html[data-ap-spectrum="0.5"] .ap-spectrum-header {
+  align-items: center;
+  flex-wrap: wrap;
+}
+html[data-ap-spectrum="0.5"] .ap-spectrum-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  max-width: 100%;
+}
+html[data-ap-spectrum="0.5"] .ap-spectrum-passage {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: .65rem .95rem;
+  color: var(--ap-amber);
+  background: var(--ap-mineral);
+  border: 1px solid var(--ap-amber);
+  border-radius: var(--ap-passage-radius);
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+html[data-ap-spectrum="0.5"] .ap-spectrum-passage.ap-spectrum-primary {
+  background: var(--ap-amber);
+  color: var(--ap-obsidian);
+}
+html[data-ap-spectrum="0.5"] .ap-spectrum-passage:hover {
+  border-color: var(--ap-cyan);
+  color: var(--ap-paper);
+  background: var(--ap-mineral);
+}
+html[data-ap-spectrum="0.5"] .ap-spectrum-passage:focus-visible {
+  outline: 3px solid var(--ap-cyan);
+  outline-offset: 3px;
+  border-color: var(--ap-cyan);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ap-spectrum="0.5"] .ap-spectrum-passage {
+    transition: none;
+  }
+}
