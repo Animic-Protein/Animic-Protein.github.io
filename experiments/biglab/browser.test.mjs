@@ -209,7 +209,6 @@ try {
  assert.equal(await plain.locator('.door .first-step:visible').count(),3);
  assert.deepEqual(await plain.locator('.door .first-step').evaluateAll(links=>links.map(a=>a.href)),firstSteps.map(p=>base+p));
  await assertCommunitas(plain);
- await inspectTemplate(plain,base);
  const creative=plain.getByRole('link',{name:/Crear en local/});
  await assertSpectrum(plain,creative);
  await creative.click();
@@ -225,6 +224,16 @@ try {
  await returnBiglab.click();
  await plain.waitForURL(base+'experiments/biglab/');
  await plain.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}).click();
+ await plain.waitForURL(base);
+ // Keep the pointer traversal through Creature independent of a text-document history restore.
+ // Verify the history return separately, including a real keyboard activation afterwards.
+ await plain.getByRole('link',{name:/Primera visita/}).click();
+ await plain.waitForURL(base+'experiments/biglab/');
+ await inspectTemplate(plain,base);
+ await assertCatalogue(plain);
+ await assertCommunitas(plain);
+ const plainReturn=plain.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/});
+ await plainReturn.focus();await plain.keyboard.press('Enter');
  await plain.waitForURL(base);
  await noJS.close();
 
@@ -258,10 +267,17 @@ try {
  assert.equal(await page.locator('.item:visible').count(),41);
  await assertCatalogue(page);
  await assertCommunitas(page);
- await inspectTemplate(page,base);
  await page.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}).click();
  await page.waitForURL(base);
  assert.ok(await page.getByRole('link',{name:/Primera visita/}).isVisible());
+ await page.getByRole('link',{name:/Primera visita/}).click();
+ await page.waitForURL(base+'experiments/biglab/');
+ await inspectTemplate(page,base);
+ await assertCatalogue(page);
+ await assertCommunitas(page);
+ const offlineReturn=page.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/});
+ await offlineReturn.focus();await page.keyboard.press('Enter');
+ await page.waitForURL(base);
  assert.ok(refusedOfflineRequests>0,'An unavailable origin was actually exercised');
  assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
  assert.deepEqual(external,[]);

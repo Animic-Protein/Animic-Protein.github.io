@@ -21,3 +21,6 @@ Retrodansa: revertir només aquest increment, amb un número de cache nou en llo
 
 ## Horitzó
 OPERAPUS: convertir la relació voluntària en assaigs artístics amb els fragments i arranjaments de Creature, preservant l'autoria, els drets i el retorn. La prova humana de COMMUNITAS haurà d'informar aquesta evolució; no automatitzar participació, publicació ni decisions artístiques.
+
+## Registre de revisió
+Execució de PR #245, #956: WebKit satisfactori; Chromium va excedir 30 s en l'estabilitat del clic a Creature després del retorn d'historial des del document de text en el context sense JS. No es declara una causa del navegador demostrada ni una comprovació superada per això. Es separa la travessa de clics de la prova d'historial, amb comprovació de catàleg i enllaços al retorn i activació nativa amb teclat a Còdex, sense JS i offline. Les proves de clic a Creature, lectura íntegra de la fitxa, retorn i accessibilitat es mantenen; no es canvia cap llindar, temps d'espera, implementació de portal ni workflow. Cal nova validació completa a Chromium i WebKit.
