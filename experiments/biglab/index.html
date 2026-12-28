@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ca">
+<html lang="ca" data-ap-spectrum="0.5">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081117">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>BIGLAB · CÒDEX CREATURE — PORTALIS VIVUM 0.3 · UNICUS 0.4</title>
 <style>
 :root{color-scheme:dark;--bg:#081117;--panel:#101d23;--paper:#f3e9d7;--muted:#bec9c8;--gold:#ffc385;--cyan:#91ded7;--coral:#ee9082;--line:#36484e;--pad:clamp(20px,5vw,76px)}
@@ -14,12 +14,13 @@
 @media(max-width:620px){.mast{padding-block:15px}.mast nav{gap:12px}.hero{grid-template-columns:1fr;gap:22px;padding-top:30px}.hero h1{font-size:clamp(3.1rem,12.7vw,5.5rem);margin-block:12px 18px}.hero .art{max-width:420px;justify-self:center;width:100%}.art img{max-height:360px;object-fit:contain;object-position:center;background:#08151f}.hero-actions{margin-top:18px}.doors,.catalog{grid-template-columns:1fr}.door{min-height:0;padding:20px;gap:10px}.door h3{font-size:1.75rem}.section{padding-block:32px}.section-head{margin-bottom:18px}.filter label:nth-child(2){flex:1 1 140px}.filter button{flex:1 1 auto}.mast nav a{padding-block:7px}.footer{padding-bottom:max(28px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="../../assets/spectrum-vivum.css">
 </head>
 <body>
 <a class="skip" href="#main">Salta al contingut</a>
 <header class="shell mast" id="inici">
 <a href="#inici" class="brand">ANÍMIC PROTEIN</a>
-<nav aria-label="Navegació principal"><a href="#portes">Explora</a><a href="#coautoria">Coautoria</a><a href="#manifest">Manifest</a><a href="../../" rel="noreferrer">Torna al Còdex ↗</a></nav>
+<nav class="ap-spectrum-nav" aria-label="Navegació principal"><a href="#portes">Explora</a><a href="#coautoria">Coautoria</a><a href="#manifest">Manifest</a><a class="ap-spectrum-passage" href="../../" rel="noreferrer">Torna al Còdex ↗</a></nav>
 </header>
 <main id="main" class="shell" tabindex="-1">
 <section class="hero" aria-labelledby="titular">
@@ -36,7 +37,7 @@
 </div>
 <noscript><p class="note" style="margin-top:12px">El mapa complet és accessible sense JavaScript; els filtres només funcionen quan està activat.</p></noscript>
 </section>
-<section id="coautoria" class="section coauthor" aria-labelledby="co-tit"><div><p class="ey">Coautoria humana i agèntica</p><h2 id="co-tit" style="margin-top:12px">La trobada no és submissió.</h2></div><div><p>El Còdex ja disposa d'espais per proposar, contrastar i decidir. No cal crear una nova plataforma per començar a cocrear.</p><ul class="principles"><li>La contribució agèntica ha de ser identificable.</li><li>Les persones poden modificar, rebutjar o esperar.</li><li>Compartir i publicar exigeixen consentiment separat.</li></ul><div class="hero-actions"><a class="solid" href="../../codex-creature/" rel="noreferrer">Crear en local · Creature ↗</a><a class="outline" href="https://animic-protein.github.io/inter-nos-creative/" rel="noreferrer">Entrar a INTER NOS ↗</a></div><p class="note" style="margin-top:12px">Creature desa fragments i arranjaments en aquest dispositiu; exporta’ls per conservar-ne còpies. T08 continua essent un assaig sintètic, no una aportació pública. No es transmet cap dada des d’aquesta portada; cada destinació té el seu propi funcionament.</p></div></section>
+<section id="coautoria" class="section coauthor" aria-labelledby="co-tit"><div><p class="ey">Coautoria humana i agèntica</p><h2 id="co-tit" style="margin-top:12px">La trobada no és submissió.</h2></div><div><p>El Còdex ja disposa d'espais per proposar, contrastar i decidir. No cal crear una nova plataforma per començar a cocrear.</p><ul class="principles"><li>La contribució agèntica ha de ser identificable.</li><li>Les persones poden modificar, rebutjar o esperar.</li><li>Compartir i publicar exigeixen consentiment separat.</li></ul><div class="hero-actions"><a class="solid ap-spectrum-passage ap-spectrum-primary" href="../../codex-creature/" rel="noreferrer">Crear en local · Creature ↗</a><a class="outline" href="https://animic-protein.github.io/inter-nos-creative/" rel="noreferrer">Entrar a INTER NOS ↗</a></div><p class="note" style="margin-top:12px">Creature desa fragments i arranjaments en aquest dispositiu; exporta’ls per conservar-ne còpies. T08 continua essent un assaig sintètic, no una aportació pública. No es transmet cap dada des d’aquesta portada; cada destinació té el seu propi funcionament.</p></div></section>
 <section class="section" id="inventari" aria-labelledby="inv-title"><div class="section-head"><h2 id="inv-title" tabindex="-1">Mapa del Còdex</h2><p>Inventari funcional de BIGLAB. Les entrades presenten fonts del tronc, no un certificat que tots els destins funcionin avui.</p></div>
 <div class="filter" id="controls" hidden><label for="query">Cerca per nom o funció<input id="query" type="search" placeholder="LIMEN, música, memòria…"></label><label for="area">Filtra per porta o àmbit<select id="area"><option value="all">Tot el Còdex</option><option value="CONTEMPLA">Contempla</option><option value="EXPERIMENTA">Experimenta</option><option value="COCREA">Cocrea</option><option value="PORTALIS">Portes existents</option><option value="LAB">Laboratori i governança</option><option value="MEMORIA">Memòria i custòdia</option></select></label><button class="outline" type="button" id="reset">Restableix</button></div>
 <p class="count" id="result" role="status" aria-live="polite">41 entrades · 40 fonts presents a main · 1 pendent de contrast.</p>

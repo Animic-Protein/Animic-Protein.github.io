@@ -14,7 +14,7 @@ const [html,home,sw,inventoryRaw]=await Promise.all([
  readFile(new URL('inventory.json',here),'utf8')
 ]);
 const inventory=JSON.parse(inventoryRaw);
-const resources=['experiments/biglab/','experiments/biglab/index.html','experiments/biglab/portada.jpg'];
+const resources=['experiments/biglab/','experiments/biglab/index.html','experiments/biglab/portada.jpg','assets/spectrum-vivum.css'];
 assert.equal(inventory.entries.length,41);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='present_main').length,40);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='no_contrastat').length,1);
@@ -56,6 +56,31 @@ async function assertCatalogue(page){
 }
 
 assert.ok(html.includes("connect-src 'none'"));
+assert.ok(html.includes("style-src 'self' 'unsafe-inline'"));
+const spectrumCSS=await readFile(path.join(repoRoot,'assets/spectrum-vivum.css'),'utf8');
+assert.ok(!/@import|url\s*\(/i.test(spectrumCSS),'No external style dependencies');
+async function assertSpectrum(page,link,focus=false){
+ const result=await link.evaluate(a=>{
+  const style=getComputedStyle(a),root=getComputedStyle(document.documentElement),rect=a.getBoundingClientRect();
+  return {version:document.documentElement.dataset.apSpectrum,
+   amber:root.getPropertyValue('--ap-amber').trim(),cyan:root.getPropertyValue('--ap-cyan').trim(),
+   title:getComputedStyle(document.querySelector('h1 em')).color,
+   radius:style.borderRadius,height:rect.height,left:rect.left,right:rect.right,width:innerWidth};
+ });
+ assert.equal(result.version,'0.5');
+ assert.equal(result.amber,'#ffc385');
+ assert.equal(result.cyan,'#91ded7');
+ assert.equal(result.title,'rgb(255, 195, 133)');
+ assert.equal(result.radius,'8px');
+ assert.ok(result.height>=48);
+ assert.ok(result.left>=-1&&result.right<=result.width+1,'Passage fits the viewport');
+ if(focus){
+  await page.keyboard.press('Tab');await link.focus();
+  assert.ok(await link.evaluate(a=>a===document.activeElement));
+  assert.deepEqual(await link.evaluate(a=>{const x=getComputedStyle(a);return [x.outlineStyle,x.outlineWidth,x.outlineColor]}),['solid','3px','rgb(145, 222, 215)']);
+ }
+}
+
 assert.ok(!/localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|serviceWorker\.register/.test(html));
 assert.match(home,/href="\.\/experiments\/biglab\/"/);
 assert.match(home,/href="\.\/universe\/"/);
@@ -102,10 +127,11 @@ try {
   assert.ok(await firstVisit.isVisible());
   assert.ok(await firstVisit.evaluate(a=>a.getBoundingClientRect().height>=44));
   assert.ok(await page.locator('a.enter').isVisible(),'Original entry remains');
-  await firstVisit.focus();
+  await assertSpectrum(page,firstVisit,true);
   await page.keyboard.press('Enter');
   await page.waitForURL(base+'experiments/biglab/');
   await page.locator('.art img').evaluate(img=>img.decode());
+  await assertSpectrum(page,page.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}),true);
   assert.equal(await page.locator('.item:visible').count(),41);
   await assertCatalogue(page);
   assert.equal(await page.locator('.door .first-step').count(),3);
@@ -161,6 +187,22 @@ try {
  assert.equal(await plain.locator('#controls').isVisible(),false);
  assert.equal(await plain.locator('.door .first-step:visible').count(),3);
  assert.deepEqual(await plain.locator('.door .first-step').evaluateAll(links=>links.map(a=>a.href)),firstSteps.map(p=>base+p));
+ const creative=plain.getByRole('link',{name:/Crear en local/});
+ await assertSpectrum(plain,creative);
+ await creative.click();
+ await plain.waitForURL(base+'codex-creature/');
+ const passage=plain.getByRole('navigation',{name:'Navegació del Còdex'});
+ const returnBiglab=passage.getByRole('link',{name:/BIGLAB/});
+ const returnHome=passage.getByRole('link',{name:/Tornar al Còdex/});
+ for(const width of [320,390,1440]){
+  await plain.setViewportSize({width,height:844});
+  await assertSpectrum(plain,returnBiglab);
+  await assertSpectrum(plain,returnHome);
+ }
+ await returnBiglab.click();
+ await plain.waitForURL(base+'experiments/biglab/');
+ await plain.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}).click();
+ await plain.waitForURL(base);
  await noJS.close();
 
  // Real service worker, real cache, same origin made unavailable.
@@ -178,11 +220,13 @@ try {
   const cache=await caches.open(cacheName);
   return Promise.all(resources.map(async p=>Boolean(await cache.match(base+p))));
  },{base,resources});
- assert.deepEqual(cached,[true,true,true]);
+ assert.deepEqual(cached,resources.map(()=>true));
  networkUnavailable=true;
  await page.goto(base);
+ await assertSpectrum(page,page.getByRole('link',{name:/Primera visita/}));
  await page.getByRole('link',{name:/Primera visita/}).click();
  await page.waitForURL(base+'experiments/biglab/');
+ await assertSpectrum(page,page.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}));
  await page.locator('.art img').evaluate(img=>img.decode());
  assert.equal(await page.locator('.item:visible').count(),41);
  await page.locator('[data-door="EXPERIMENTA"]').click();
@@ -198,7 +242,7 @@ try {
  assert.deepEqual(external,[]);
  assert.deepEqual(errors,[]);
  await offline.close();
- console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML.');
+ console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline.');
 } finally {
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
