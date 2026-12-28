@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {chromium,webkit} from 'playwright';
@@ -18,6 +18,43 @@ const resources=['experiments/biglab/','experiments/biglab/index.html','experime
 assert.equal(inventory.entries.length,41);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='present_main').length,40);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='no_contrastat').length,1);
+assert.equal(inventory.schema,'biglab.mutatio.inventory/0.4');
+assert.match(inventory.source.ref,/^[0-9a-f]{40}$/);
+assert.equal(inventory.source.truncated,false);
+assert.equal(new Set(inventory.entries.map(e=>e.id)).size,41);
+const sources=inventory.entries.filter(e=>e.source);
+assert.equal(new Set(sources.map(e=>e.source.split('#')[0])).size,33);
+for(const e of sources){
+ assert.match(e.sourceBlob,/^[0-9a-f]{40}$/);
+ const local=path.resolve(repoRoot,e.source.split('#')[0]);
+ assert.ok(local.startsWith(repoRoot+path.sep));
+ assert.ok((await stat(local)).isFile(),e.source);
+}
+const pending=inventory.entries.find(e=>e.id===41);
+assert.equal(pending.ruta,null);
+assert.equal(pending.sourceBlob,null);
+assert.equal(inventory.guardrails.executorEnabled,false);
+const nav=await readFile(path.join(repoRoot,'codex-creature/navigator-0.7-zones.html'),'utf8');
+assert.match(nav,/id="observatioViva"/);
+assert.match(nav,/id="verificatio04"/);
+const related=inventory.entries.find(e=>e.id===28).related;
+assert.equal(related.length,1);
+assert.equal(related[0].sourceBlob,inventory.entries.find(e=>e.id===28).sourceBlob);
+assert.match(related[0].ruta,/#verificatio04$/);
+const snapshotCards=inventory.entries.map(e=>({
+ id:String(e.id),area:e.area,name:e.nom,description:e.funcio,
+ links:[...(e.ruta?[e.ruta]:[]),...(e.related||[]).map(r=>r.ruta),
+ ...(e.source?['https://github.com/'+inventory.source.repository+'/blob/'+inventory.source.ref+'/'+e.source.split('#')[0]]:[])]
+}));
+async function assertCatalogue(page){
+ const cards=await page.locator('#items>.item').evaluateAll(items=>items.map(card=>({
+  id:card.dataset.id,area:card.dataset.area,name:card.querySelector('h3').textContent,
+  description:card.querySelector('p:nth-of-type(2)').textContent,
+  links:[...card.querySelectorAll('a')].map(a=>a.getAttribute('href'))
+ })));
+ assert.deepEqual(cards,snapshotCards,'static catalogue and JSON must agree');
+}
+
 assert.ok(html.includes("connect-src 'none'"));
 assert.ok(!/localStorage|sessionStorage|fetch\(|sendBeacon|XMLHttpRequest|serviceWorker\.register/.test(html));
 assert.match(home,/href="\.\/experiments\/biglab\/"/);
@@ -70,11 +107,21 @@ try {
   await page.waitForURL(base+'experiments/biglab/');
   await page.locator('.art img').evaluate(img=>img.decode());
   assert.equal(await page.locator('.item:visible').count(),41);
+  await assertCatalogue(page);
   assert.equal(await page.locator('.door .first-step').count(),3);
   assert.deepEqual(await page.locator('.door .first-step').evaluateAll(links=>links.map(a=>a.href)),firstSteps.map(p=>base+p));
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.first-step,.door-more')].every(a=>a.getBoundingClientRect().height>=44)));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+viewport.width);
   assert.ok(await page.locator('#controls').isVisible());
+  assert.equal(await page.locator('#coautoria a').first().getAttribute('href'),'../../codex-creature/');
+  await page.getByRole('searchbox').fill('NAVIGATOR TOTAL');
+  assert.ok(await page.locator('[data-id="27"]').isVisible());
+  assert.ok(await page.locator('[data-id="28"]').isVisible());
+  await page.getByRole('searchbox').fill('VERIFICATIO 0.4');
+  assert.ok(await page.locator('[data-id="28"]').isVisible());
+  assert.equal(await page.locator('[data-id="28"] a').nth(1).getAttribute('href'),related[0].ruta);
+  await page.getByRole('button',{name:'Restableix'}).click();
+
   for(const area of ['CONTEMPLA','EXPERIMENTA','COCREA']){
    const more=page.locator('[data-door="'+area+'"]');
    await more.focus();await page.keyboard.press('Enter');
@@ -110,6 +157,7 @@ try {
  await plain.getByRole('link',{name:/Primera visita/}).click();
  await plain.waitForURL(base+'experiments/biglab/');
  assert.equal(await plain.locator('.item:visible').count(),41);
+ await assertCatalogue(plain);
  assert.equal(await plain.locator('#controls').isVisible(),false);
  assert.equal(await plain.locator('.door .first-step:visible').count(),3);
  assert.deepEqual(await plain.locator('.door .first-step').evaluateAll(links=>links.map(a=>a.href)),firstSteps.map(p=>base+p));
@@ -141,6 +189,7 @@ try {
  assert.equal(await page.locator('.item:visible').count(),9);
  await page.reload();
  assert.equal(await page.locator('.item:visible').count(),41);
+ await assertCatalogue(page);
  await page.getByRole('navigation',{name:'Navegació principal'}).getByRole('link',{name:/Torna al Còdex/}).click();
  await page.waitForURL(base);
  assert.ok(await page.getByRole('link',{name:/Primera visita/}).isVisible());
@@ -149,7 +198,7 @@ try {
  assert.deepEqual(external,[]);
  assert.deepEqual(errors,[]);
  await offline.close();
- console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita.');
+ console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML.');
 } finally {
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
