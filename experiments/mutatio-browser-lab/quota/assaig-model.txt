@@ -1,0 +1,5 @@
+{"test":"synthetic quota 2500000 scale 1","state":"demonstrated","capacity":{"state":"bounded","lower":2499584,"upper":2500608,"granularityMax":1024},"scenarios":[{"full":"rolled-back","compact":"committed","differentiates":true},{"full":"rolled-back","compact":"committed","differentiates":true},{"full":"rolled-back","compact":"committed","differentiates":true}],"cleanup":true}
+{"test":"synthetic quota 5242880 scale 2","state":"demonstrated","capacity":{"state":"bounded","lower":2620416,"upper":2621440,"granularityMax":1024},"scenarios":[{"full":"rolled-back","compact":"committed","differentiates":true},{"full":"rolled-back","compact":"committed","differentiates":true},{"full":"rolled-back","compact":"committed","differentiates":true}],"cleanup":true}
+OK probe cap reached without falsely claiming a known quota
+OK foreign data left untouched and isolation required
+OK small capacity: fixture rejected safely, cleanup complete

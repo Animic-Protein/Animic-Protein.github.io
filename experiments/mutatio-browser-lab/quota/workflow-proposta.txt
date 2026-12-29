@@ -1,0 +1,33 @@
+# PROPOSTA INACTIVA — no instal·lar fins HUMANDECISSION específica.
+# Nom proposat: .github/workflows/mutatio-quota-lab.yml
+name: MUTATIO MAGNA 0.9 - quota efectiva
+on:
+  push:
+    branches:
+      - mutatio-browser-lab
+    paths:
+      - .github/workflows/mutatio-quota-lab.yml
+permissions:
+  contents: read
+jobs:
+  quota-validation:
+    if: github.repository == 'Animic-Protein/Animic-Protein.github.io' && github.ref == 'refs/heads/mutatio-browser-lab' && github.event_name == 'push' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '1a25e53d075c87c3dc8c3bb774bf7a9d738c8d94'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/mutatio-browser-lab/quota
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: |
+          sha256sum -c SHA256RUN.txt
+          npm ci --no-audit --no-fund
+          node quota-model.test.mjs
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps webkit
+      - run: node quota-browser.test.mjs
