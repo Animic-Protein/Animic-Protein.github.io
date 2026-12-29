@@ -1,0 +1,298 @@
+{
+  "schema": "biglab.mutatio-magna.quota-evidence/0.9",
+  "date": "2026-12-29",
+  "scope": "synthetic fixtures; actual browser localStorage in exclusive loopback origins; no production migration",
+  "mainBefore": "e16208c58d745cb4ebcd6169c9b46ba4169b53e7",
+  "experimentalBranch": "mutatio-browser-lab",
+  "experimentalCommit": "ab3197667ef57db1806d23085395362f301195b6",
+  "priorEvidence": {
+    "commit": "1a25e53d075c87c3dc8c3bb774bf7a9d738c8d94",
+    "run": 52562942726,
+    "node": 33,
+    "browserChecks": 74
+  },
+  "run": {
+    "id": 52565092143,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "createdAt": "2026-12-29T16:34:49Z",
+    "updatedAt": "2026-12-29T16:35:58Z",
+    "url": "https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/52565092143",
+    "jobId": 162642128340
+  },
+  "results": [
+    {
+      "engine": "Chromium",
+      "launched": true,
+      "version": "153.0.8010.12",
+      "actual": {
+        "state": "demonstrated",
+        "label": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+        "capacity": {
+          "state": "bounded",
+          "lower": 5241856,
+          "upper": 5242880,
+          "granularityMax": 1024
+        },
+        "baseline": {
+          "full": {
+            "state": "committed",
+            "paddingUnits": 0,
+            "initialUnits": 176112,
+            "peakUnits": 1932792,
+            "finalUnits": 877950,
+            "errors": [],
+            "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+          },
+          "compact": {
+            "state": "committed",
+            "paddingUnits": 0,
+            "initialUnits": 176112,
+            "peakUnits": 1054685,
+            "finalUnits": 877950,
+            "errors": [],
+            "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+          }
+        },
+        "scenarios": [
+          {
+            "fraction": 0.35,
+            "paddingUnits": 3879834,
+            "full": {
+              "state": "rolled-back",
+              "paddingUnits": 3879834,
+              "initialUnits": 4055971,
+              "peakUnits": 5110812,
+              "finalUnits": 4055971,
+              "errors": [
+                {
+                  "key": "mutatio07-fixture:codex-creature-fragments-v1",
+                  "error": "QuotaExceededError",
+                  "quota": true,
+                  "attemptedUnits": 5811204,
+                  "previousPreserved": true
+                }
+              ],
+              "sha256": null
+            },
+            "compact": {
+              "state": "committed",
+              "paddingUnits": 3879834,
+              "initialUnits": 4055971,
+              "peakUnits": 4934544,
+              "finalUnits": 4757809,
+              "errors": [],
+              "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+            },
+            "differentiates": true
+          },
+          {
+            "fraction": 0.5,
+            "paddingUnits": 3748117,
+            "full": {
+              "state": "rolled-back",
+              "paddingUnits": 3748117,
+              "initialUnits": 3924254,
+              "peakUnits": 4979095,
+              "finalUnits": 3924254,
+              "errors": [
+                {
+                  "key": "mutatio07-fixture:codex-creature-fragments-v1",
+                  "error": "QuotaExceededError",
+                  "quota": true,
+                  "attemptedUnits": 5679487,
+                  "previousPreserved": true
+                }
+              ],
+              "sha256": null
+            },
+            "compact": {
+              "state": "committed",
+              "paddingUnits": 3748117,
+              "initialUnits": 3924254,
+              "peakUnits": 4802827,
+              "finalUnits": 4626092,
+              "errors": [],
+              "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+            },
+            "differentiates": true
+          },
+          {
+            "fraction": 0.65,
+            "paddingUnits": 3616401,
+            "full": {
+              "state": "rolled-back",
+              "paddingUnits": 3616401,
+              "initialUnits": 3792538,
+              "peakUnits": 4847379,
+              "finalUnits": 3792538,
+              "errors": [
+                {
+                  "key": "mutatio07-fixture:codex-creature-fragments-v1",
+                  "error": "QuotaExceededError",
+                  "quota": true,
+                  "attemptedUnits": 5547771,
+                  "previousPreserved": true
+                }
+              ],
+              "sha256": null
+            },
+            "compact": {
+              "state": "committed",
+              "paddingUnits": 3616401,
+              "initialUnits": 3792538,
+              "peakUnits": 4671111,
+              "finalUnits": 4494376,
+              "errors": [],
+              "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+            },
+            "differentiates": true
+          }
+        ],
+        "cleanup": true
+      },
+      "state": "demonstrated"
+    },
+    {
+      "engine": "WebKit",
+      "launched": true,
+      "version": "26.6",
+      "actual": {
+        "state": "demonstrated",
+        "label": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15",
+        "capacity": {
+          "state": "bounded",
+          "lower": 5241856,
+          "upper": 5242880,
+          "granularityMax": 1024
+        },
+        "baseline": {
+          "full": {
+            "state": "committed",
+            "paddingUnits": 0,
+            "initialUnits": 176112,
+            "peakUnits": 1932792,
+            "finalUnits": 877950,
+            "errors": [],
+            "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+          },
+          "compact": {
+            "state": "committed",
+            "paddingUnits": 0,
+            "initialUnits": 176112,
+            "peakUnits": 1054685,
+            "finalUnits": 877950,
+            "errors": [],
+            "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+          }
+        },
+        "scenarios": [
+          {
+            "fraction": 0.35,
+            "paddingUnits": 3879834,
+            "full": {
+              "state": "rolled-back",
+              "paddingUnits": 3879834,
+              "initialUnits": 4055971,
+              "peakUnits": 5110812,
+              "finalUnits": 4055971,
+              "errors": [
+                {
+                  "key": "mutatio07-fixture:codex-creature-fragments-v1",
+                  "error": "QuotaExceededError",
+                  "quota": true,
+                  "attemptedUnits": 5811204,
+                  "previousPreserved": true
+                }
+              ],
+              "sha256": null
+            },
+            "compact": {
+              "state": "committed",
+              "paddingUnits": 3879834,
+              "initialUnits": 4055971,
+              "peakUnits": 4934544,
+              "finalUnits": 4757809,
+              "errors": [],
+              "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+            },
+            "differentiates": true
+          },
+          {
+            "fraction": 0.5,
+            "paddingUnits": 3748117,
+            "full": {
+              "state": "rolled-back",
+              "paddingUnits": 3748117,
+              "initialUnits": 3924254,
+              "peakUnits": 4979095,
+              "finalUnits": 3924254,
+              "errors": [
+                {
+                  "key": "mutatio07-fixture:codex-creature-fragments-v1",
+                  "error": "QuotaExceededError",
+                  "quota": true,
+                  "attemptedUnits": 5679487,
+                  "previousPreserved": true
+                }
+              ],
+              "sha256": null
+            },
+            "compact": {
+              "state": "committed",
+              "paddingUnits": 3748117,
+              "initialUnits": 3924254,
+              "peakUnits": 4802827,
+              "finalUnits": 4626092,
+              "errors": [],
+              "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+            },
+            "differentiates": true
+          },
+          {
+            "fraction": 0.65,
+            "paddingUnits": 3616401,
+            "full": {
+              "state": "rolled-back",
+              "paddingUnits": 3616401,
+              "initialUnits": 3792538,
+              "peakUnits": 4847379,
+              "finalUnits": 3792538,
+              "errors": [
+                {
+                  "key": "mutatio07-fixture:codex-creature-fragments-v1",
+                  "error": "QuotaExceededError",
+                  "quota": true,
+                  "attemptedUnits": 5547771,
+                  "previousPreserved": true
+                }
+              ],
+              "sha256": null
+            },
+            "compact": {
+              "state": "committed",
+              "paddingUnits": 3616401,
+              "initialUnits": 3792538,
+              "peakUnits": 4671111,
+              "finalUnits": 4494376,
+              "errors": [],
+              "sha256": "d2ece9cb32c525af5307243f9990008c95252e721e9647ca5eff239b074d67cb"
+            },
+            "differentiates": true
+          }
+        ],
+        "cleanup": true
+      },
+      "state": "demonstrated"
+    }
+  ],
+  "source": "Parsed verbatim JSON result objects from GitHub Actions job log; job status and head SHA independently confirmed.",
+  "limits": [
+    "No Safari iPhone test",
+    "No concurrent multi-tab validation",
+    "Logical code units; not physical bytes or universal quota",
+    "The compact restoration prototype remains experimental; no migration or changes to canonical Creature storage.",
+    "No billing detail accessed; public repo standard runner, no new contracted services."
+  ]
+}
