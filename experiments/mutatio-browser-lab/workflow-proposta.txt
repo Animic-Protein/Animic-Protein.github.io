@@ -1,0 +1,41 @@
+# PROPOSTA INACTIVA: NO COPIAR a .github/workflows fins a autorització explícita i verificació de cost 0.
+name: MUTATIO MAGNA 0.8 - prova doble experimental
+on:
+  push:
+    branches:
+      - mutatio-browser-lab
+    paths:
+      - .github/workflows/mutatio-browser-lab.yml
+permissions:
+  contents: read
+concurrency:
+  group: mutatio-magna-08-browser-exp
+  cancel-in-progress: false
+jobs:
+  browser-validation:
+    if: github.repository == 'Animic-Protein/Animic-Protein.github.io' && github.ref == 'refs/heads/mutatio-browser-lab' && github.event_name == 'push' && github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/mutatio-browser-lab
+    steps:
+      - name: Checkout experimental
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Verifica fitxers i instal·la dependències fixades
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          npm ci --no-audit --no-fund
+          node node.test.mjs
+      - name: Instal·la Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Instal·la WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Executa 33 proves i quatre recarregues per motor
+        run: node browser.test.mjs
