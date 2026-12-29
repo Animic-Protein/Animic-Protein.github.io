@@ -28,6 +28,8 @@ jobs:
         run: node --test governanca/navigator-custody-sandbox.test.mjs
       - name: EXECUTOR ACTIVATIO · contracte de lectura autenticada (fixtures)
         run: node --test scripts/navigator-activatio-read.test.mjs
+      - name: TESTIMONIUM 0.3 P5
+        run: node --test governanca/constitutio-postgres/testimonium.test.mjs
       - name: Sintaxi JavaScript recursiva
         shell: bash
         run: |
