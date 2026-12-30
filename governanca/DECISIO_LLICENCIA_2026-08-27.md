@@ -2,7 +2,9 @@
 
 Data: 27 d’agost de 2026  
 Estat: `LICENSE_STATUS: FINAL-RR-1.0`  
-Custodi canònic: Dàrius Balboa
+Custodi canònic: ZARDOZ
+
+Nota de rectificació editorial (30.12.2026): signatura pública actualitzada; la decisió original i els seus efectes es mantenen.
 
 ## Decisió
 
