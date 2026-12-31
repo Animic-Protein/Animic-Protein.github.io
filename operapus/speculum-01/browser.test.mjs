@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {chromium,webkit} from 'playwright';
+const html=await readFile(new URL('./index.html',import.meta.url));
+const server=createServer((req,res)=>{
+ if(req.url!=='/operapus/speculum-01/') {res.writeHead(404);res.end();return;}
+ res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(html);
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const engine=process.env.PLAYWRIGHT_BROWSER==='webkit'?webkit:chromium;
+let browser;
+try{
+ browser=await engine.launch({headless:true});
+ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
+ const page=await ctx.newPage(),errors=[],external=[];
+ const url='http://127.0.0.1:'+server.address().port+'/operapus/speculum-01/';
+ page.on('pageerror',e=>errors.push(e.message));
+ ctx.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:'))external.push(r.url());});
+ await page.goto(url);
+ const text=id=>page.locator('#'+id).textContent();
+ const choice=async(op,dr)=>{assert.equal(await text('op-choice'),op);assert.equal(await text('dr-choice'),dr);};
+ const select=async(id,value)=>{await page.selectOption('#'+id+'-select',value);await page.click('#'+id+'-change');};
+ const exportAll=async()=>{await page.click('#export-all');return page.locator('#exchange').inputValue();};
+ const imp=async(raw)=>{await page.fill('#exchange',raw);await page.click('#import');};
+ await choice('pendent','pendent');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile horizontal overflow');
+ assert.equal(await page.getByRole('combobox',{name:'Variant de prova OPERAPUS'}).count(),1);
+ assert.equal(await page.getByRole('combobox',{name:'Variant de prova INTELART'}).count(),1);
+ assert.equal(await page.getByRole('status').count(),1);
+ await select('op','A'); await page.click('#op-export');const op=await page.locator('#exchange').inputValue();
+ await page.click('#op-restore');await choice('pendent','pendent');assert.match(await text('op-history'),/r2 · retrodansa/);
+ await page.click('#reset');await select('dr','B'); await page.click('#dr-export');const dr=await page.locator('#exchange').inputValue();
+ await imp(op);await choice('A','B');const pair=await exportAll();
+ await select('op','B');await page.click('#op-restore');await choice('pendent','B');assert.match(await text('op-history'),/r3 · retrodansa/);
+ await imp(pair);await choice('pendent','B');assert.match(await text('status'),/antic-ignorat/);
+ await page.click('#reset');await imp(dr);await imp(op);await choice('A','B');
+ await imp(pair);assert.match(await text('status'),/idèntic/);
+ const bad=JSON.parse(pair);bad.automaticPromotion=true;await imp(JSON.stringify(bad));await choice('A','B');assert.match(await text('status'),/Aturat/);
+ await page.click('#reset');await select('dr','A');await imp(pair);await choice('pendent','A');assert.match(await text('status'),/Conflicte/);
+ await page.click('#reset');
+ await page.locator('#file').setInputFiles({name:'parell.json',mimeType:'application/json',buffer:Buffer.from(pair)});
+ await page.waitForFunction(()=>document.querySelector('#exchange').value.length>0);
+ await page.click('#import');await choice('A','B');
+ await exportAll();const downloadPromise=page.waitForEvent('download');await page.click('#download');const download=await downloadPromise;
+ assert.equal(download.suggestedFilename(),'SPECULUM-01-parell.json');const downloaded=await download.path();assert.deepEqual(JSON.parse(await readFile(downloaded,'utf8')),JSON.parse(pair));
+ await ctx.setOffline(true);await select('op','B');await choice('B','B');await exportAll();
+ assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ console.log('SPECULUM-01 · '+engine.name()+' · mobile, labels, live status, independent IDs, immediate restore, import/atomic conflict/replay, picker/download, offline loaded page, no storage/requests: PASS');
+}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
