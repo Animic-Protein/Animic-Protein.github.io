@@ -1,14 +1,15 @@
 {
-  "schema": "biglab.mutatio.inventory/0.2",
-  "date": "2026-12-27",
+  "schema": "biglab.mutatio.inventory/0.4",
+  "date": "2026-12-28",
   "status": "proposal_not_canonical",
   "source": {
     "repository": "Animic-Protein/Animic-Protein.github.io",
-    "ref": "c413006637da41e5149d5c1c05052fdb60238c19",
-    "treeEntries": 538,
+    "ref": "cf867a95e173c4dd31d14e1adcde9a8c968e341f",
+    "treeEntries": 565,
     "truncated": false,
-    "homepageBlob": "741380697736558855f7ba464721c0ecb2292fa4",
-    "scope": "Selecció funcional de portes i òrgans, no cens exhaustiu ni comprovació HTTP. Les entrades integrades poden compartir ruta."
+    "homepageBlob": "f82f798e658cac8b2515574ce2e5e1234c120344",
+    "scope": "Selecció funcional de portes i òrgans, no cens exhaustiu ni comprovació HTTP. Les entrades integrades poden compartir ruta. Empremtes de fitxer del commit fixat, no proves de funcionament ni autoritat.",
+    "previousRef": "c413006637da41e5149d5c1c05052fdb60238c19"
   },
   "entries": [
     {
@@ -19,7 +20,8 @@
       "source": "index.html",
       "funcio": "Portada canònica actual; punt de retorn.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "f82f798e658cac8b2515574ce2e5e1234c120344"
     },
     {
       "id": 2,
@@ -29,7 +31,8 @@
       "source": "universe/index.html",
       "funcio": "Fisiologia i recorregut per gestos.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "5287bc87fd02ea44ce8e85070835797b51c9910f"
     },
     {
       "id": 3,
@@ -39,7 +42,8 @@
       "source": "fusio-total/index.html",
       "funcio": "Mapa, sembra, Z i Rosa; capa existent, no duplicar.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "a8ba805a2e2f1a3707dc2497476c88a502d00ca9"
     },
     {
       "id": 4,
@@ -49,7 +53,8 @@
       "source": "arrels/index.html",
       "funcio": "Assaig, tractats i diferència perceptible.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "52ad64937cff7d4e2d64330847a356a794ecfe3a"
     },
     {
       "id": 5,
@@ -59,7 +64,8 @@
       "source": "frictiones/index.html",
       "funcio": "Tres lectures que confronten l’experiència.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "b396610c8a535d8991e51a9efdd34aac6d073f80"
     },
     {
       "id": 6,
@@ -69,7 +75,8 @@
       "source": "mutatio/history-tales/site/index.html",
       "funcio": "Relats i genealogies artístiques; confirmar drets per peça abans de destacar-ne cap.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "04d52fa3c0a8632ebcb7e5c432ce0a4f840d8815"
     },
     {
       "id": 7,
@@ -77,9 +84,10 @@
       "area": "COCREA",
       "ruta": "https://animic-protein.github.io/codex-creature/",
       "source": "codex-creature/index.html",
-      "funcio": "Matriu d’assaig musical, líric i audiovisual; arranjaments.",
+      "funcio": "Matriu de creació musical, lírica i audiovisual; fragments i arranjaments locals amb exportacions JSON separades i adjunts. No publica automàticament.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "fad3a0cf085d224e09281b05555e09b8417e633c"
     },
     {
       "id": 8,
@@ -89,7 +97,8 @@
       "source": "harmonia-viva/index.html",
       "funcio": "Creació i arranjament harmònic.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "c33a95adbd89f7564409fb3294afaa0c999f7d3a"
     },
     {
       "id": 9,
@@ -99,7 +108,8 @@
       "source": "portal-multimedia/index.html",
       "funcio": "Circulació voluntària de fonts audiovisuals.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "451189b85a5720d8e9d38242fc4efc2249cb6f50"
     },
     {
       "id": 10,
@@ -109,7 +119,8 @@
       "source": "looperum/index.html",
       "funcio": "Loops, inversió temporal i polirítmia; POLYLOOP integrat aquí.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "966e5667e823281f40f66a9978e20bb367c057c3"
     },
     {
       "id": 11,
@@ -119,7 +130,8 @@
       "source": "portal-multimedia/index.html#videodrome",
       "funcio": "Cambra visual temporal del portal; no crear una còpia.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "451189b85a5720d8e9d38242fc4efc2249cb6f50"
     },
     {
       "id": 12,
@@ -129,7 +141,8 @@
       "source": "portal-multimedia/pulsarium.js",
       "funcio": "Mòdul rítmic del portal multimèdia; accés per portal.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "9703ad16c8b91a65ec457f4450b6780cf3f0a6ba"
     },
     {
       "id": 13,
@@ -139,7 +152,8 @@
       "source": "experiments/limen/index.html",
       "funcio": "Atenció, retenció, discriminació, quietud i metacognició.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "9db0517f219c12a14074ec1bc8755fb2ecb02a58"
     },
     {
       "id": 14,
@@ -149,7 +163,8 @@
       "source": "experiments/dissensus/index.html",
       "funcio": "Dret a rebutjar, dissens i no actuar.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "38a807fd152aa34d139882b0716e1d7d4d783b14"
     },
     {
       "id": 15,
@@ -159,7 +174,8 @@
       "source": "cambra-nua-2/index.html",
       "funcio": "Percepció i estimació del temps.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "e7c395030d404a35f9da2888bc748561a54d3286"
     },
     {
       "id": 16,
@@ -169,7 +185,8 @@
       "source": "cartographia-mutabilis/index.html",
       "funcio": "Mapa relacional i constel·lacions.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "2ad1d63fb8df572977940d6f446d5d90d220e4f0"
     },
     {
       "id": 17,
@@ -179,7 +196,8 @@
       "source": "fusio-total/index.html#z",
       "funcio": "Diferència perceptible; integrat a Fusió Total, amb accés directe a la pestanya Z.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "a8ba805a2e2f1a3707dc2497476c88a502d00ca9"
     },
     {
       "id": 18,
@@ -189,7 +207,8 @@
       "source": "fusio-total/index.html#rosa",
       "funcio": "Escolta i pregunta; tria la Rosa dins de Fusió Total.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "a8ba805a2e2f1a3707dc2497476c88a502d00ca9"
     },
     {
       "id": 19,
@@ -199,7 +218,8 @@
       "source": "experiments/eco-01/index.html",
       "funcio": "Experiment d’observació.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "fe03733499bfdb40b67ba964121a8bd326a9dbd5"
     },
     {
       "id": 20,
@@ -209,7 +229,8 @@
       "source": "experiments/diferencia-perceptible/index.html",
       "funcio": "Experiment sobre la diferència.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "efd9d9cf1d9ed14b0a9c49edf3de95376b8edc41"
     },
     {
       "id": 21,
@@ -219,7 +240,8 @@
       "source": "experiments/gastronomia-descartada/index.html",
       "funcio": "Fer visible una mancança i el seu possible valor.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "dfdf6c2d88367d0529bf26936318842ea146c0be"
     },
     {
       "id": 22,
@@ -229,7 +251,8 @@
       "source": "inter-nos-creative/index.html",
       "funcio": "Medul·la relacional transversal; no pas una cambra redundant.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "9b1514801299e2641982ff57879a5e9c65106d85"
     },
     {
       "id": 23,
@@ -239,7 +262,8 @@
       "source": "experiments/kreator-rpg/index.html",
       "funcio": "Partida, decisió i retorn voluntari.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "50032a86762e69f99fe6adbcdc6ad18ec0b56fbe"
     },
     {
       "id": 24,
@@ -249,7 +273,8 @@
       "source": "experiments/kreator-rpg/seguiment/index.html",
       "funcio": "Cohort i retorn relacional; no recollir dades noves al portal.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "139900ac693698c0a980b4bf373d6bf184573175"
     },
     {
       "id": 25,
@@ -259,7 +284,8 @@
       "source": "t08/index.html",
       "funcio": "Banc local Creature, DISSENSUS i NAVIGATOR amb fixtures.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "df23aede0638ecbe535334191b923da5b1f26190"
     },
     {
       "id": 26,
@@ -269,27 +295,38 @@
       "source": "universe/llenguatge/index.html",
       "funcio": "Vocabulari, llatinismes i Glossae Viventes.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "6f1d0e095ab782272393196646f109217eaca46e"
     },
     {
       "id": 27,
-      "nom": "NAVIGATOR",
+      "nom": "NAVIGATOR TOTAL",
       "area": "LAB",
       "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html",
       "source": "codex-creature/navigator-0.7-zones.html",
-      "funcio": "Mandats de zona i propostes locals; sense adaptador connectat en aquesta interfície.",
+      "funcio": "Tauler existent únic: genealogia 0.1–0.9, travessa, verificació i propostes de mandat. Preparar una lectura no concedeix autoritat ni executa cap acció.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "7abd44cdfc7321e5bfc77f47ee29a30a56d1d3d0"
     },
     {
       "id": 28,
-      "nom": "OBSERVATIO VIVA",
+      "nom": "OBSERVATIO VIVA · 0.3 i VERIFICATIO 0.4",
       "area": "LAB",
       "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html#observatioViva",
       "source": "codex-creature/navigator-0.7-zones.html#observatioViva",
-      "funcio": "Observació i diagnòstic d’evidències; no autoritza.",
+      "funcio": "Observació 0.3 i contrast retrospectiu 0.4 dins NAVIGATOR TOTAL; evidència històrica, no diagnòstic del CI en directe ni autoritat.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "7abd44cdfc7321e5bfc77f47ee29a30a56d1d3d0",
+      "related": [
+        {
+          "label": "VERIFICATIO 0.4 ↗",
+          "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html#verificatio04",
+          "source": "codex-creature/navigator-0.7-zones.html#verificatio04",
+          "sourceBlob": "7abd44cdfc7321e5bfc77f47ee29a30a56d1d3d0"
+        }
+      ]
     },
     {
       "id": 29,
@@ -297,9 +334,10 @@
       "area": "LAB",
       "ruta": "https://animic-protein.github.io/codex-creature/navigator-0.7-zones.html#memoriaExperientiae",
       "source": "codex-creature/navigator-0.7-zones.html#memoriaExperientiae",
-      "funcio": "Memòria local voluntària de referències; no autoritat.",
+      "funcio": "Memòria local voluntària de referències i discerniment; no concedir autoritat ni migrar dades des de BIGLAB.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "7abd44cdfc7321e5bfc77f47ee29a30a56d1d3d0"
     },
     {
       "id": 30,
@@ -309,7 +347,8 @@
       "source": "experiments/interface-vivum/index.html",
       "funcio": "Instantània sintètica sense autoritat operativa.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "a0c68ae7442d29397912c39b1ceb8fc5d3bfe057"
     },
     {
       "id": 31,
@@ -319,7 +358,8 @@
       "source": "governanca/HD-210/index.html",
       "funcio": "Cicle clausurat, permisos revocats; no reactivar.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "92d32386ec388a67e9432747af85dd9326ef2b57"
     },
     {
       "id": 32,
@@ -329,7 +369,8 @@
       "source": "observatorium/index.html",
       "funcio": "Metadades de PR, no mètriques d’usuaris ni prova de desplegament.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "314724c8bd1007de034c54a640fc7ef6f3f243aa"
     },
     {
       "id": 33,
@@ -339,7 +380,8 @@
       "source": "recordare/index.html",
       "funcio": "Captura de fonts per decisió de la persona.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "41c4742ec147af3629028079eb9fa14112366746"
     },
     {
       "id": 34,
@@ -349,7 +391,8 @@
       "source": "stratum/index.html",
       "funcio": "Lectura estratificada de la memòria.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "c19ee0c0e5b3fe21c6a1402e2c834f4ec66d0dcb"
     },
     {
       "id": 35,
@@ -359,7 +402,8 @@
       "source": "portal-multimedia/index.html#archivum",
       "funcio": "Memòria de fonts i transformacions dins del portal.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "451189b85a5720d8e9d38242fc4efc2249cb6f50"
     },
     {
       "id": 36,
@@ -369,7 +413,8 @@
       "source": "portal-multimedia/custodia.js",
       "funcio": "Custòdia, preservació i procedència; accés pel portal.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "e29326ed1aac0cdc4cd6fab2c9dd46e37dfe0a11"
     },
     {
       "id": 37,
@@ -379,7 +424,8 @@
       "source": "fusio-total/index.html#compost",
       "funcio": "Conservació de l’error i regulació de la novetat.",
       "tipus": "integrat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "a8ba805a2e2f1a3707dc2497476c88a502d00ca9"
     },
     {
       "id": 38,
@@ -389,7 +435,8 @@
       "source": "kreator1/index.html",
       "funcio": "Ordre causal i proposta; distingir de KREATOR RPG.",
       "tipus": "pagina",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "3abe11b8066112d32b80caa6f35641a17cfb3caa"
     },
     {
       "id": 39,
@@ -399,7 +446,8 @@
       "source": "governanca/GENERATORIUM_SONUS_1.0.md",
       "funcio": "Genealogia de fenòmens sonors; sense nou accés autònom.",
       "tipus": "documentat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "aea326fc18844f74c67fbea740188d25e86f1ed7"
     },
     {
       "id": 40,
@@ -409,7 +457,8 @@
       "source": "governanca/MUTATIO_GRAMATICA_OPERATIVA_1.0.md",
       "funcio": "Metabolisme transversal, no portal ni instrument nou.",
       "tipus": "documentat",
-      "verificacio": "present_main"
+      "verificacio": "present_main",
+      "sourceBlob": "25f28f3c12bb83300fe5e4c00f1c8097aaa54b52"
     },
     {
       "id": 41,
@@ -419,7 +468,8 @@
       "source": null,
       "funcio": "Recuperació nativa de staging en projecte separat; estat actual no contrastat aquí. No promocionar com a accés públic.",
       "tipus": "pendent",
-      "verificacio": "no_contrastat"
+      "verificacio": "no_contrastat",
+      "sourceBlob": null
     }
   ],
   "proposedArchitecture": {
@@ -450,6 +500,7 @@
     "telemetry": false,
     "credentials": false,
     "newServices": false,
-    "repositoryScope": "review_branch_only"
+    "repositoryScope": "review_branch_only",
+    "scopeNote": "Estat del treball de preparació 0.4: cap instrument, dades, servei o mandat modificat."
   }
 }

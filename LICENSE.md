@@ -4,14 +4,15 @@
 
 Vigència: 27 d’agost de 2026
 
-Copyright © 2026 Dàrius Balboa. Tots els drets reservats.
+Rectificació de la signatura pública: 30 de desembre de 2026. ZARDOZ és el pseudònim de l’autor humà; la rectificació no modifica els permisos ni la titularitat preexistent.
+
+Copyright © 2026 ZARDOZ. Tots els drets reservats.
 
 ## 1. Titularitat i custòdia
 
-Dàrius Balboa és l’autor, iniciador editorial i custodi canònic del Còdex Viu
+ZARDOZ és l’autor, iniciador editorial i custodi canònic del Còdex Viu
 d’Anímic Protein. Anímic Protein identifica el projecte i el seu univers
-creatiu. La intervenció de sistemes d’intel·ligència artificial és assistència
-editorial i tècnica; l’aprovació, la selecció i la integració finals són
+creatiu. La intervenció de sistemes d’intel·ligència artificial es reconeix com a cocreació artística i assistència editorial i tècnica, sense atribució automàtica de titularitat jurídica; l’aprovació, la selecció i la integració finals són
 humanes.
 
 ## 2. Abast
