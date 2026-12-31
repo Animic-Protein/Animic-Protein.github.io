@@ -46,6 +46,29 @@ const snapshotCards=inventory.entries.map(e=>({
  links:[...(e.ruta?[e.ruta]:[]),...(e.related||[]).map(r=>r.ruta),
  ...(e.source?['https://github.com/'+inventory.source.repository+'/blob/'+inventory.source.ref+'/'+e.source.split('#')[0]]:[])]
 }));
+async function assertRenascencia(page,base,viewport){
+ const link=page.getByRole('link',{name:/RENASCENTIA · MMXXVII/});
+ assert.equal(await link.count(),1);
+ assert.ok(await link.isVisible());
+ await link.focus();
+ await page.keyboard.press('Enter');
+ await page.waitForURL(base+'governanca/renascentia/');
+ assert.match(await page.locator('h1').innerText(),/RENASCENTIA\s+MMXXVII/);
+ assert.equal(await page.locator('.priorities li').count(),3);
+ assert.equal(await page.locator('.quarters li').count(),4);
+ assert.equal(await page.locator('script,form,input,button,iframe').count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'RENASCENTIA reflow '+viewport.width);
+ const menu=page.getByRole('navigation',{name:'Navegació del Còdex'});
+ assert.ok(await menu.locator('a').evaluateAll(links=>links.every(a=>a.getBoundingClientRect().height>=44)));
+ const priorities=menu.getByRole('link',{name:'Primers passos'});
+ await priorities.focus();
+ await page.keyboard.press('Enter');
+ await page.waitForURL(base+'governanca/renascentia/#primers-passos');
+ assert.ok(await page.getByRole('heading',{name:'Tres prioritats de la primera travessa'}).isVisible());
+ await menu.getByRole('link',{name:'Torna al Còdex Viu'}).click();
+ await page.waitForURL(base);
+}
+
 async function assertCatalogue(page){
  const cards=await page.locator('#items>.item').evaluateAll(items=>items.map(card=>({
   id:card.dataset.id,area:card.dataset.area,name:card.querySelector('h3').textContent,
@@ -143,6 +166,7 @@ try {
   const page=await context.newPage();
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(base);
+  await assertRenascencia(page,base,viewport);
   const firstVisit=page.getByRole('link',{name:/Primera visita/});
   assert.equal(await firstVisit.count(),1);
   assert.ok(await firstVisit.isVisible());
@@ -201,6 +225,7 @@ try {
  const noJS=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844},serviceWorkers:'block'});
  const plain=await noJS.newPage();
  await plain.goto(base);
+ await assertRenascencia(plain,base,{width:390});
  await plain.getByRole('link',{name:/Primera visita/}).click();
  await plain.waitForURL(base+'experiments/biglab/');
  assert.equal(await plain.locator('.item:visible').count(),41);
@@ -283,7 +308,7 @@ try {
  assert.deepEqual(external,[]);
  assert.deepEqual(errors,[]);
  await offline.close();
- console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline; COMMUNITAS 0.1, fitxa en blanc sense JS i offline.');
+ console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline; COMMUNITAS 0.1, fitxa en blanc sense JS i offline; RENASCENTIA MMXXVII, accés i retorn, teclat, tres amplades i sense JS (només en línia).');
 } finally {
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
