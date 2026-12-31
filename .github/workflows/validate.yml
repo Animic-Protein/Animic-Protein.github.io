@@ -104,6 +104,8 @@ jobs:
         run: |
           node operapus/speculum-01/contract.test.cjs
           node operapus/speculum-01/browser.test.mjs
+      - name: INTERROGATIO XII · Chromium
+        run: node operapus/interrogatio-xii/browser.test.mjs
       - name: Coherència del Site
         run: node scripts/validate-site.mjs
       - name: Homeòstasi del Portal
@@ -189,6 +191,10 @@ jobs:
         run: |
           node operapus/speculum-01/contract.test.cjs
           node operapus/speculum-01/browser.test.mjs
+      - name: INTERROGATIO XII · WebKit
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        run: node operapus/interrogatio-xii/browser.test.mjs
 
   deploy:
     needs: [validate, validate-webkit]
