@@ -1,0 +1,146 @@
+{
+  "id": "OPERAPUS-INTERROGATIO-XII",
+  "version": "0.2",
+  "title": "INTERROGATIO XII · Set respostes, dotze preguntes",
+  "humanDecision": {
+    "date": "2026-12-31",
+    "actor": "ZARDOZ",
+    "statement": "HUMANDECISSION: Autoritzo canonitzar INTERROGATIO XII 0.2, integrar-lo a OPERAPUS dins del Còdex Viu i publicar-lo després de les verificacions necessàries. Tots AP!",
+    "canonical_authorized": true,
+    "publish_after_validation": true
+  },
+  "status": "adopció artística autoritzada; publicació condicionada a validació Chromium i WebKit",
+  "voices": [
+    "Baix",
+    "Baríton",
+    "Soprano"
+  ],
+  "meter": "7/8",
+  "grouping": [
+    3,
+    2,
+    2
+  ],
+  "bpm": 90,
+  "bars": 64,
+  "duration_seconds": 149.33333333333334,
+  "voice_notes": 188,
+  "distinct_voiced_answers": 7,
+  "voiced_response_occurrences": 11,
+  "final_silence_seconds": 9.333333333333334,
+  "responses": [
+    {
+      "id": 1,
+      "question": "Qui porta el temps?",
+      "answer": "El Multiverse",
+      "answer_start_seconds": 11.666666666666668,
+      "question_voice": "Baix"
+    },
+    {
+      "id": 2,
+      "question": "Qui escolta qui?",
+      "answer": "Passo",
+      "answer_start_seconds": 23.333333333333332,
+      "question_voice": "Baríton"
+    },
+    {
+      "id": 3,
+      "question": "Coincidir significa estar d'acord?",
+      "answer": "Sí",
+      "answer_start_seconds": 35.0,
+      "question_voice": "Soprano"
+    },
+    {
+      "id": 4,
+      "question": "Pot el silenci contradir-nos?",
+      "answer": "Sí",
+      "answer_start_seconds": 46.666666666666664,
+      "question_voice": "Baix"
+    },
+    {
+      "id": 5,
+      "question": "Qui dirigeix quan ningú dirigeix?",
+      "answer": "Caos",
+      "answer_start_seconds": 58.333333333333336,
+      "question_voice": "Baríton"
+    },
+    {
+      "id": 6,
+      "question": "És l'error una forma de llibertat?",
+      "answer": "Sí",
+      "answer_start_seconds": 70.0,
+      "question_voice": "Soprano"
+    },
+    {
+      "id": 7,
+      "question": "Pot una màquina aprendre a esperar?",
+      "answer": "Sí",
+      "answer_start_seconds": 81.66666666666667,
+      "question_voice": "Baix"
+    },
+    {
+      "id": 8,
+      "question": "Qui recorda allò que hem oblidat?",
+      "answer": "La memòria",
+      "answer_start_seconds": 93.33333333333333,
+      "question_voice": "Baríton"
+    },
+    {
+      "id": 9,
+      "question": "Pot una veu existir sense cos?",
+      "answer": "Sí",
+      "answer_start_seconds": 105.0,
+      "question_voice": "Soprano"
+    },
+    {
+      "id": 10,
+      "question": "Quan acaba l'autor i comença la criatura?",
+      "answer": "Cuando la Criatura está preparada",
+      "answer_start_seconds": 116.66666666666667,
+      "question_voice": "Baix"
+    },
+    {
+      "id": 11,
+      "question": "Som nosaltres qui composem l'obra o és l'obra qui ens compon?",
+      "answer": "Mutament",
+      "answer_start_seconds": 128.33333333333331,
+      "question_voice": "Baríton"
+    },
+    {
+      "id": 12,
+      "question": "Què passa si decidim no respondre?",
+      "answer": "…",
+      "answer_start_seconds": 140.0,
+      "question_voice": "Soprano"
+    }
+  ],
+  "files": {
+    "INTERROGATIO-XII-0.2-7-8.mid": {
+      "bytes": 5383,
+      "sha256": "864228b384770cab4c3db9162780732bec867112907f93d37922a44879eba80e"
+    },
+    "INTERROGATIO-XII-0.2-paquet-integral.zip": {
+      "bytes": 6348723,
+      "sha256": "bf2d0465a62862eca237a9d79268ae2587bb79641fbe1aab10807382376555a0"
+    },
+    "INTERROGATIO-XII-0.2-partitura.pdf": {
+      "bytes": 159623,
+      "sha256": "14fe9872c0f13fa2b82519a7a33d81125415b1ae669b48add200dc7c91fc1819"
+    },
+    "INTERROGATIO-XII-0.2-previs-audiovisual.mp4": {
+      "bytes": 2867798,
+      "sha256": "5be6ca8c6b4781568b0262cec02d8deb23f0c0ebceb6b5ee85b0829d8a3025e2"
+    },
+    "INTERROGATIO-XII-0.2-transport-4-4-iPhone.mid": {
+      "bytes": 5383,
+      "sha256": "d5b389c53ae0f961963d74e3485e30a5a1fd428d209d3582975af8388db4a518"
+    }
+  },
+  "source_labels_preserved": true,
+  "physical_iphone_and_singability": "pendent",
+  "independent_of": [
+    "L’ombra no torna",
+    "Set respostes B"
+  ],
+  "reversible": true
+}
