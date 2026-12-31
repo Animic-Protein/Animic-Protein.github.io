@@ -30,7 +30,14 @@ try{
  browser=await engine.launch({headless:true,...(process.env.IX_CHROMIUM_EXECUTABLE&&engine===chromium?{executablePath:process.env.IX_CHROMIUM_EXECUTABLE}:{})});
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
  const page=await context.newPage(),errors=[],external=[];
- page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>{if(!r.url().startsWith(base+'/'))external.push(r.url())});
+ // WebKit's native media controls may generate same-origin blob URLs. Their
+ // origin is still the loopback server, unlike any actual third-party request.
+ const isExternal=url=>new URL(url).origin!==base;
+ assert.equal(isExternal(base+'/operapus/'),false);
+ assert.equal(isExternal('blob:'+base+'/media-control'),false);
+ assert.equal(isExternal('https://example.invalid/'),true);
+ assert.equal(isExternal('blob:https://example.invalid/media-control'),true);
+ page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>{if(isExternal(r.url()))external.push(r.url())});
  await page.goto(base+'/operapus/');
  await page.getByRole('link',{name:'INTERROGATIO XII · partitura, MIDI i previs audiovisual',exact:true}).click();
  assert.equal(new URL(page.url()).pathname,'/operapus/interrogatio-xii/');
