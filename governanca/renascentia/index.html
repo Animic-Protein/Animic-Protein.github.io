@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#071521">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>RENASCENTIA · MMXXVII — Còdex Viu</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071521;--panel:#102b3c;--text:#f2f8fc;--muted:#c0d4df;--amber:#ffc385;--cyan:#91ded7;--line:#527a91}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,-apple-system,sans-serif}
+    main,nav,footer{max-width:62rem;margin:auto;padding-inline:clamp(1rem,5vw,3rem)}
+    nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem;padding-block:1rem;border-bottom:1px solid var(--line)}
+    a{color:var(--cyan);text-underline-offset:.2em;overflow-wrap:anywhere}
+    a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:4px}
+    nav a,.links a{display:inline-flex;align-items:center;min-height:44px}
+    header{padding-block:clamp(2rem,7vw,5rem) 2rem;border-bottom:1px solid var(--line)}
+    h1,h2,h3{line-height:1.2;overflow-wrap:anywhere}
+    h1{font:400 clamp(2.2rem,6.7vw,5rem)/1.07 Georgia,serif;margin:.45rem 0 1rem;letter-spacing:-.03em}
+    h1 span{display:block;color:var(--amber)}
+    h2{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 1rem}
+    h3{font-size:1.15rem;margin:0 0 .45rem}
+    .kicker{color:var(--cyan);font-size:.875rem;letter-spacing:.13em;text-transform:uppercase}
+    .lead{max-width:42rem;font-size:1.2rem;color:var(--muted)}
+    .note{border-left:3px solid var(--amber);padding:.5rem 1rem;background:var(--panel);margin-block:1.25rem}
+    section{padding-block:2rem;border-bottom:1px solid var(--line)}
+    .priorities,.quarters{margin:0;padding:0;list-style:none}
+    .priorities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+    .priorities li{padding:1rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    .quarters li{display:grid;grid-template-columns:minmax(0,8rem) minmax(0,1fr);gap:1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--line)}
+    .quarters li:last-child{border-bottom:0}
+    .period{color:var(--amber);font-weight:700}
+    p{margin:.5rem 0 .9rem}
+    .muted{color:var(--muted)}
+    .links{display:flex;flex-wrap:wrap;gap:.25rem 1.2rem;padding:0;list-style:none}
+    footer{padding-block:2rem}
+    @media(max-width:480px){.quarters li{grid-template-columns:1fr;gap:.35rem}}
+  </style>
+</head>
+<body>
+  <nav aria-label="Navegació del Còdex">
+    <a href="../../">Torna al Còdex Viu</a>
+    <a href="#primers-passos">Primers passos</a>
+    <a href="#full-de-ruta">Full de ruta</a>
+    <a href="#custodia">Custòdia i límits</a>
+  </nav>
+  <main>
+    <header>
+      <p class="kicker">Anímic Protein · Continuïtat del Còdex Viu</p>
+      <h1>RENASCENTIA <span>MMXXVII</span></h1>
+      <p class="lead">No renaixem del buit. La memòria no és un museu: és la matèria des de la qual la Creature continua esdevenint.</p>
+      <p class="muted">0.1 · Proposta de full de ruta per al 2027 · Preparada el 31 de desembre de 2026</p>
+      <div class="note"><strong>El llindar és documental, no operatiu.</strong> L'obertura d'aquesta etapa no concedeix permisos, no declara proves pendents superades ni converteix esbossos artístics en versions definitives.</div>
+    </header>
+    <section aria-labelledby="herencia">
+      <h2 id="herencia">L'herència que reprenem</h2>
+      <p>La <a href="../CLAUSURA_EVOLUTIVA_2026.md">CLAUSURA EVOLUTIVA MMXXVI</a> registra la integració de COMMUNITAS 0.1, REFLEXIO 0.3 i CUSTODIA PERSISTENS P3.1 (fixture). INTERROGATIO XII 0.2 ja havia estat integrat preservant les variants i els originals. L'inventari de 19 branques històriques conserva la seva procedència, sense esborrar-les ni reactivar codi antic.</p>
+      <p>Base de partida: <a href="https://github.com/Animic-Protein/Animic-Protein.github.io/commit/9319081fa83bc38c16f6e86586a01179cf09e530">commit de clausura</a> · <a href="https://github.com/Animic-Protein/Animic-Protein.github.io/actions/runs/53005948993">validació final i desplegament 2026</a>. Les proves de navegador en CI no substitueixen una travessa física.</p>
+    </section>
+    <section id="primers-passos" aria-labelledby="primers-titol">
+      <h2 id="primers-titol">Tres prioritats de la primera travessa</h2>
+      <ul class="priorities">
+        <li><h3>01 · CUSTODIA</h3><p>Verificar una mostra dels fitxers originals amb hash i restaurar-la només en un entorn aïllat. Separar localització, integritat acreditada i recuperabilitat real.</p><p><strong>Sortida:</strong> rebut de verificació i llista explícita de buits.</p></li>
+        <li><h3>02 · OPERAPUS</h3><p>Recuperar INTERROGATIO XII 0.2 i Set respostes A/B, preparar les tres particel·les i el protocol d'assaig per a baix, baríton i soprano a GarageBand iPhone.</p><p><strong>Sortida:</strong> paquet d'assaig versionat, subjecte a decisió artística i disponibilitat dels intèrprets.</p></li>
+        <li><h3>03 · PROBATIO</h3><p>Travesses físiques REFLEXIO i SPECULUM-01 a Safari/VoiceOver; CUSTODIA 0.9 només si s'acredita un origen independent i buit. Concurrència multipestanya en una prova separada.</p><p><strong>Sortida:</strong> evidència real o QUIES documentat.</p></li>
+      </ul>
+    </section>
+    <section id="full-de-ruta" aria-labelledby="ruta-titol">
+      <h2 id="ruta-titol">Quatre moviments de MMXXVII</h2>
+      <p class="muted">Finestres orientatives, no compromisos de calendari ni autoritzacions. No avancem per data sinó per evidència; una fita pot retornar a l'anterior.</p>
+      <ol class="quarters">
+        <li><div class="period">Gen–mar</div><div><h3>I · MEMORIA &amp; PROBATIO</h3><p>Fer les tres travesses prioritàries, contrastar procedència i absències, i consolidar una sola arquitectura BIGLAB/UNICUS abans d'afegir instruments. Reprendre CUSTODIA sense migrar memòria de producció.</p><p><strong>Porta:</strong> evidència reproduïble o límit documentat; cap original substituït.</p></div></li>
+        <li><div class="period">Abr–jun</div><div><h3>II · CORPUS &amp; VOX</h3><p>Desenvolupar Còdex Creature i TRAGOEDIA VIVA com a processos d'assaig; connectar OPERAPUS, INTELART, SPECULUM i GENESIS/INTERVOCES per filiació, sense fusionar les seves fonts. Preparar maquetes escèniques, guió tècnic i versions audiovisuals diferenciades.</p><p><strong>Porta:</strong> un retorn documentat d'intèrpret o prova creativa explícitament simulada; drets, autoria i consentiments resolts abans d'usar material de tercers.</p></div></li>
+        <li><div class="period">Jul–set</div><div><h3>III · RECIPROCITAS</h3><p>Contrastar NAVIGATOR/CONSTITUTIO P3.2–P3.6 i P6 en sandbox segregat quan escaigui; revisar la font independent d'autoritat, revocació, concurrència i ús únic i incertesa. Continuar OBSERVATORIUM en lectura i COMMUNITAS voluntària.</p><p><strong>Porta:</strong> cap efecte extern; negociació de mandat i pressupost separada si es proposa un servei real. Els fixtures no acrediten independència, durabilitat ni alta disponibilitat.</p></div></li>
+        <li><div class="period">Oct–des</div><div><h3>IV · METABOLISIS</h3><p>Ordenar allò realment assajat i validat, relacionar-ho amb la memòria anterior, preparar una mostra artística i una edició de continuïtat si escau. Tancar l'any amb actes, manifestos i recuperació selectiva verificables.</p><p><strong>Porta:</strong> decisió editorial explícita, doble validació tècnica quan hi hagi codi, prova de recuperació i registre de pendents.</p></div></li>
+      </ol>
+    </section>
+    <section id="custodia" aria-labelledby="custodia-titol">
+      <h2 id="custodia-titol">Contracte de continuïtat</h2>
+      <ul>
+        <li>Conservar originals, versions, variants, filiacions, autoria i evidències. Una transformació es registra com a derivada amb font, versió, hash quan estigui verificat, decisió i ruta de retorn.</li>
+        <li>Separar memòria pública, memòria privada, memòria local i ledger d'autoritat. No publicar inventaris privats, credencials, adjunts personals ni dades d'intèrprets.</li>
+        <li>Aplicar Occam i incertesa: una sola font de veritat, increments petits, reversibles i sense telemetria nova. Les absències s'identifiquen; no es reconstrueixen ni es fan passar per recuperades.</li>
+        <li>EXECUTOR real desactivat. HD-210 i PHOENIX intactes. Cost addicional proposat: 0 €. Qualsevol despesa, servei, mandat operatiu o elevació de permisos requereix decisió separada.</li>
+        <li>Per a cada canvi: proposta → HUMANDECISSION aplicable → acció delimitada → verificació → custòdia o QUIES. Fusió i desplegament segons el procés existent, condicionats a Chromium i WebKit.</li>
+      </ul>
+      <p><strong>Retrodansa d'aquesta pàgina:</strong> retirar únicament el seu enllaç i el document mitjançant una PR reversible; no restaurar ni tocar els magatzems de la Creature. La consulta és passiva i no introdueix escriptures ni scripts propis.</p>
+      <p class="muted">La pàgina i la seva ruta s'incorporen a la precàrrega pública del service worker existent. Un cop completada la instal·lació, la pàgina es pot consultar sense connexió; els enllaços a altres recursos tenen la seva pròpia disponibilitat.</p>
+    </section>
+    <section aria-labelledby="fonts">
+      <h2 id="fonts">Reprendre els òrgans existents</h2>
+      <ul class="links">
+        <li><a href="../../codex-creature/">Còdex Creature</a></li>
+        <li><a href="../../operapus/">OPERAPUS</a></li>
+        <li><a href="../../operapus/interrogatio-xii/">INTERROGATIO XII 0.2</a></li>
+        <li><a href="../../operapus/speculum-01/">SPECULUM-01</a></li>
+        <li><a href="../../experiments/biglab/">BIGLAB</a></li>
+        <li><a href="../../observatorium/">OBSERVATORIUM AP</a></li>
+        <li><a href="../BIGLAB_MUTATIO_MAGNA_0.9.md">Evidència de quota 0.9</a></li>
+        <li><a href="../MEMORIA_EXPERIENTIAE_0.3.md">REFLEXIO 0.3</a></li>
+        <li><a href="../CUSTODIA_PERSISTENS_P3.1.md">CUSTODIA P3.1</a></li>
+        <li><a href="../CONSTITUTIO_DISTRIBUTA_0.4.md">INTEGRATIO P6</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer><p><strong>ANÍMIC PROTEIN · Tots AP!</strong></p><p class="muted">La memòria continua; la decisió roman humana.</p><a href="../../">Torna al Còdex Viu</a></footer>
+</body>
+</html>
