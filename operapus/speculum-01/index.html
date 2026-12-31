@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>SPECULUM-01 · IV-004</title>
+<style>
+:root{color-scheme:dark;--base:#101722;--panel:#192433;--ink:#edf2f7;--muted:#c0ccda;--accent:#b4d8ff;--line:#63758a}
+*{box-sizing:border-box}body{margin:0 auto;padding:1.2rem;max-width:60rem;font:1rem/1.6 system-ui,sans-serif;background:var(--base);color:var(--ink)}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;margin:.4rem 0}h2{font-size:1.25rem;margin:0 0 .4rem}p{margin:.5rem 0}header{margin-bottom:1.2rem}small,.muted{color:var(--muted)}.scope{border-left:3px solid #e6bb65;padding:.5rem .8rem}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}.panel{padding:1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--panel)}.id{font-family:ui-monospace,monospace;font-size:.95rem;color:var(--accent);overflow-wrap:anywhere}.value{font-size:1.4rem;font-weight:700}label{display:block;font-weight:600;margin:.6rem 0 .2rem}select,button,textarea,input{font:inherit;border:1px solid var(--line);border-radius:.35rem;color:var(--ink);background:var(--base);min-height:44px;padding:.45rem .65rem}button{cursor:pointer;background:#24374a}button:hover{background:#36536e}button:disabled{opacity:.5;cursor:default}select{width:100%}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e6bb65;outline-offset:2px}.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.84rem;margin:.5rem 0;color:var(--muted)}textarea{width:100%;height:13rem;font-family:ui-monospace,monospace;font-size:16px;resize:vertical}input[type=file]{width:100%}#status{padding:.8rem;border:1px solid var(--line);border-radius:.4rem;min-height:3rem;margin:1rem 0}section.exchange{margin-top:1rem}footer{margin-top:1.2rem;border-top:1px solid var(--line);padding:.6rem 0}
+</style></head>
+<body><header><p class="muted">Anímic Protein · IV-004 · Preproducció</p><h1>SPECULUM-01</h1><p>Un reflex que discrepa pot ser una resposta, no un error.</p><p class="scope">Prototip local de metadades. Les decisions són simulades; no adopta variants, no accedeix a la memòria creativa del Còdex i no fa cap transferència externa. En tancar la pàgina es perd l’estat no exportat.</p></header>
+<main><div class="pair">
+<section class="panel" aria-labelledby="op-title"><p class="id">OP-LLINDAR-05</p><h2 id="op-title">OPERAPUS · L’ombra no torna</h2><p>08:00–08:40 · dins l’obra de 10 minuts</p><p>A: gest invertit · B: mà immòbil. Mateixa projecció, MIDI i durada.</p><p>Decisió simulada actual: <span class="value" id="op-choice">pendent</span></p><label for="op-select">Variant de prova OPERAPUS</label><select id="op-select"><option value="pendent">Pendent</option><option>A</option><option>B</option><option value="rebuig">Rebuig</option></select><div class="actions"><button id="op-change">Simular decisió OPERAPUS</button><button id="op-restore">Retrodansa a origen OPERAPUS</button><button id="op-export">Exportar OP</button></div><details><summary>Historial OPERAPUS</summary><pre id="op-history"></pre></details></section>
+<section class="panel" aria-labelledby="dr-title"><p class="id">DR-XVII-01-05</p><h2 id="dr-title">INTELART · Acte XVII, escena I</h2><p>20–30 s · sense vídeo ni música</p><p>A: CREATURE obre la mà (variant principal del fragment) · B: no la mou, pausa de quatre segons.</p><p>Decisió simulada actual: <span class="value" id="dr-choice">pendent</span></p><label for="dr-select">Variant de prova INTELART</label><select id="dr-select"><option value="pendent">Pendent</option><option>A</option><option>B</option><option value="rebuig">Rebuig</option></select><div class="actions"><button id="dr-change">Simular decisió INTELART</button><button id="dr-restore">Retrodansa a origen INTELART</button><button id="dr-export">Exportar DR</button></div><details><summary>Historial INTELART</summary><pre id="dr-history"></pre></details></section></div>
+<p id="status" role="status" aria-live="polite"></p>
+<section class="panel exchange" aria-labelledby="exchange-title"><h2 id="exchange-title">Intercanvi reversible</h2><p>Exporta un registre o els dos. Enganxa un paquet JSON de l’altra còpia, o selecciona un fitxer; després importa. Un conflicte atura tota la importació.</p><div class="actions"><button id="export-all">Exportar parell</button><button id="download">Desar JSON</button></div><label for="exchange">Paquet JSON</label><textarea id="exchange" spellcheck="false" autocapitalize="off"></textarea><label for="file">Llegir un fitxer JSON local</label><input id="file" type="file" accept=".json,application/json"><div class="actions"><button id="import">Importar JSON</button><button id="reset">Reiniciar còpia de prova</button></div></section>
+<noscript>Cal JavaScript local per provar l’intercanvi. El protocol i les proves Node.js són al paquet.</noscript></main><footer><small>SPECULUM-01 0.1.1 · Candidat experimental · Publicació artística 0.5 preservada. Cap nova decisió humana ni prova física atribuïda.</small></footer>
+<script>/* SPECULUM-01 0.1 · candidate, sandbox only. No authority, no external effects. */
+"use strict";
+const Speculum = (() => {
+  const format = "ap.speculum-01.sandbox/0.1";
+  const motif = "SPECULUM-01";
+  const source = "https://github.com/Animic-Protein/Animic-Protein.github.io/blob/9703ba06716af8d2b9f3f0fa3eac8bca6d03a278/operapus/index.html";
+  const shared = {motif, source, sourceGitBlob:"71cc1ef41e97a2545824fca0cd1c79faf2e47ea1", sourceSha256:"37544645f0fbd4992d890628e2bad25059be1d511d62dd72140ee630b38e1b02", privateAddendaSha256:"e3419244ea7e72969fd802d67cf6ea233228e16699b59c6be4e98f7c11428e06", editorial:"publicacio-adoptada-variants-obertes"};
+  const definitions = Object.freeze({
+    "OP-LLINDAR-05": Object.freeze({...shared,id:"OP-LLINDAR-05",domain:"OPERAPUS",title:"L’ombra no torna",window:"08:00–08:40 (40 s); obra 10:00",antecedent:"PROBATIO SCENICA 0.4"}),
+    "DR-XVII-01-05": Object.freeze({...shared,id:"DR-XVII-01-05",domain:"INTELART",title:"Acte XVII, escena I",window:"20–30 s; sense música ni vídeo",antecedent:"XVII.1; addendes 0.3/0.4"})
+  });
+  const ids = Object.keys(definitions);
+  const variants = ["pendent","A","B","rebuig"];
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const canonical = x => Array.isArray(x) ? x.map(canonical) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])) : x;
+  const eq = (a,b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+  const keys = (o,k) => o !== null && typeof o === "object" && !Array.isArray(o) && eq(Object.keys(o).sort(),[...k].sort());
+  const require = (cond,msg) => {if(!cond) throw new Error(msg);};
+  const base = id => ({identity:clone(definitions[id]),history:[{revision:0,previous:null,choice:"pendent",kind:"origen",restores:null}]});
+  const initial = () => Object.fromEntries(ids.map(id=>[id,base(id)]));
+  const current = r => r.history[r.history.length-1];
+  function validateRecord(r) {
+    require(keys(r,["identity","history"]),"Estructura de registre no vàlida");
+    const id=r.identity?.id;
+    require(ids.includes(id)&&eq(r.identity,definitions[id]),"ID, motiu, procedència o àmbit alterat");
+    require(Array.isArray(r.history)&&r.history.length>=1&&r.history.length<=256,"Historial no vàlid");
+    require(eq(r.history[0],base(id).history[0]),"Origen modificat");
+    for(let i=1;i<r.history.length;i++){
+      const h=r.history[i];
+      require(keys(h,["revision","previous","choice","kind","restores"])&&h.revision===i&&h.previous===i-1&&variants.includes(h.choice),"Revisió no vàlida");
+      if(h.kind==="simulacio") require(h.restores===null&&h.choice!==r.history[i-1].choice,"Decisió simulada no vàlida");
+      else if(h.kind==="retrodansa") require(Number.isInteger(h.restores)&&h.restores>=0&&h.restores<i&&h.choice===r.history[h.restores].choice,"Retrodansa no vàlida");
+      else throw new Error("Cap decisió real o promoció admesa");
+    }
+    return clone(r);
+  }
+  function validateState(state) {
+    require(keys(state,ids),"Calen dos registres independents");
+    for(const id of ids) require(validateRecord(state[id]).identity.id===id,"Clau i ID no concorden");
+  }
+  function change(state,id,choice) {
+    validateState(state);
+    require(ids.includes(id)&&variants.includes(choice),"ID o variant no vàlids");
+    const next=clone(state),r=next[id],old=current(r);
+    if(old.choice===choice) return next;
+    r.history.push({revision:old.revision+1,previous:old.revision,choice,kind:"simulacio",restores:null});
+    validateState(next);
+    return next;
+  }
+  function restore(state,id,revision=0) {
+    validateState(state);require(ids.includes(id),"ID desconegut");
+    const next=clone(state),r=next[id],old=current(r);
+    require(Number.isInteger(revision)&&revision>=0&&revision<old.revision,"Revisió anterior no disponible");
+    r.history.push({revision:old.revision+1,previous:old.revision,choice:r.history[revision].choice,kind:"retrodansa",restores:revision});
+    validateState(next);return next;
+  }
+  function packet(state,selection=ids) {
+    validateState(state);require(Array.isArray(selection)&&selection.length>0&&selection.every(id=>ids.includes(id))&&new Set(selection).size===selection.length,"Selecció no vàlida");
+    return {format,motif,scope:"sandbox-only",automaticPromotion:false,binaryTransferred:false,records:selection.map(id=>clone(state[id]))};
+  }
+  function load(state,raw) {
+    validateState(state);
+    require(typeof raw==="string"&&raw.length<=250000,"Fitxer buit o massa gran");
+    const p=JSON.parse(raw);
+    require(keys(p,["format","motif","scope","automaticPromotion","binaryTransferred","records"])&&p.format===format&&p.motif===motif&&p.scope==="sandbox-only"&&p.automaticPromotion===false&&p.binaryTransferred===false,"Contracte de paquet no vàlid");
+    require(Array.isArray(p.records)&&p.records.length>=1&&p.records.length<=2,"Nombre de registres no vàlid");
+    const incoming=p.records.map(validateRecord);
+    require(new Set(incoming.map(r=>r.identity.id)).size===incoming.length,"ID duplicat");
+    const next=clone(state),actions=[];
+    for(const r of incoming){
+      const id=r.identity.id,local=state[id];
+      const min=Math.min(r.history.length,local.history.length);
+      require(eq(r.history.slice(0,min),local.history.slice(0,min)),"Conflicte d'historial: "+id+"; no s'ha importat res");
+      if(r.history.length>local.history.length){next[id]=r;actions.push({id,action:"avanç"});}
+      else actions.push({id,action:r.history.length===local.history.length?"idèntic":"antic-ignorat"});
+    }
+    validateState(next);return {state:next,actions};
+  }
+  return Object.freeze({ids:Object.freeze(ids),definitions,initial,current,change,restore,packet,load,eq});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Speculum;
+
+
+"use strict";
+let state=Speculum.initial();
+const by=id=>document.getElementById(id);
+let status=by("status");
+function display(message){
+  for(const [id,n] of [[Speculum.ids[0],"op"],[Speculum.ids[1],"dr"]]){
+    const r=state[id],c=Speculum.current(r);
+    by(n+"-choice").textContent=c.choice;
+    by(n+"-history").textContent=r.history.map(h=>"r"+h.revision+" · "+h.kind+" · "+h.choice+(h.restores===null?"":" (r"+h.restores+")")).join("\n");
+    by(n+"-restore").disabled=c.revision===0;
+    by(n+"-select").value=c.choice;
+  }
+  status.textContent=message;
+}
+function attempt(fn){try{fn()}catch(e){status.textContent="Aturat: "+e.message;}}
+for(const [id,n] of [[Speculum.ids[0],"op"],[Speculum.ids[1],"dr"]]){
+  by(n+"-change").addEventListener("click",()=>attempt(()=>{state=Speculum.change(state,id,by(n+"-select").value);display("Decisió simulada: "+id+"; l’altre no ha canviat.");}));
+  by(n+"-restore").addEventListener("click",()=>attempt(()=>{state=Speculum.restore(state,id);display("Retrodansa local: "+id+"; historial conservat.");}));
+  by(n+"-export").addEventListener("click",()=>exportTo([id]));
+}
+let exportedName="SPECULUM-01-parell.json";
+function exportTo(ids){by("exchange").value=JSON.stringify(Speculum.packet(state,ids),null,2)+"\n";exportedName=(ids.length===1?ids[0]:"SPECULUM-01-parell")+".json";status.textContent="Metadades preparades al camp JSON. No s’ha enviat res."}
+by("export-all").addEventListener("click",()=>exportTo(Speculum.ids));
+by("import").addEventListener("click",()=>attempt(()=>{const r=Speculum.load(state,by("exchange").value);state=r.state;display("Importació: "+r.actions.map(a=>a.id+" · "+a.action).join("; "));}));
+by("file").addEventListener("change",async()=>{try{const file=by("file").files[0];if(!file)return;if(file.size>250000)throw Error("Fitxer massa gran");by("exchange").value=await file.text();status.textContent="Fitxer llegit. Revisa’l i prem Importar JSON.";}catch(e){status.textContent="Aturat: "+e.message;}finally{by("file").value="";}});
+by("download").addEventListener("click",()=>attempt(()=>{const raw=by("exchange").value;Speculum.load(Speculum.initial(),raw);const url=URL.createObjectURL(new Blob([raw],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=exportedName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent="Descàrrega sol·licitada al navegador; comprova Fitxers.";}));
+by("reset").addEventListener("click",()=>{state=Speculum.initial();by("exchange").value="";display("Còpia nova en memòria; les exportacions guardades no canvien.")});
+display("Còpia local inicial. Cap variant adoptada.");
+</script></body></html>
