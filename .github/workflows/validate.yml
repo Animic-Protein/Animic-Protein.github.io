@@ -30,6 +30,8 @@ jobs:
         run: node --test scripts/navigator-activatio-read.test.mjs
       - name: TESTIMONIUM 0.3 P5
         run: node --test governanca/constitutio-postgres/testimonium.test.mjs
+      - name: INTEGRATIO 0.4 P6 · evidència sense EXECUTOR
+        run: node --test governanca/constitutio-postgres/integratio.test.mjs
       - name: Sintaxi JavaScript recursiva
         shell: bash
         run: |
