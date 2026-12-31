@@ -88,7 +88,7 @@ jobs:
         run: node codex-creature/navigator-0.6-rehearsal.browser.test.mjs
       - name: Permisos NAVIGATOR 0.7 · zones i peticions delimitades
         run: |
-          node --test governanca/navigator-zones.test.mjs
+          node --test governanca/navigator-zones.test.mjs governanca/memoria-experientiae.test.mjs
           node codex-creature/navigator-0.7-zones.browser.test.mjs
       - name: NAV-R01 · transferència segura Chromium
         run: node codex-creature/navigator-r01-transfer.browser.test.mjs

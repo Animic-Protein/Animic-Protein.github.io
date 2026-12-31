@@ -122,3 +122,96 @@ test('DISCERNIMENTUM: different job/step contexts and duplicate run identity can
  assert.deepEqual(r.comparisons.map(c=>c.relation),['different-context']);
  assert.equal(s.getItem(MEMORY_KEY),before);
 });
+
+function reflectionBoundary(r){
+ boundary(r);
+ assert.equal(r.disposition,'quiet');
+ assert.equal(r.causality,'not-established');
+ assert.equal(r.contradiction,'not-established');
+ assert.equal(r.judgmentError,'not-established');
+}
+test('REFLEXIO: explicit anchor and review are read-only, scoped to the same observation and non-persistent',async()=>{
+ const s=storage(),m=await create(s);
+ const original=JSON.stringify({schema:MEMORY_SCHEMA,entries:[ids[0]]},null,2);
+ s.setItem(MEMORY_KEY,original);
+ assert.equal(m.reflectionState(undefined).canReview,false);
+ assert.equal(m.reviewReflection(ids[3]).reason,'no-anchor');
+ assert.equal(m.anchorReflection('unknown').reason,'unknown-observation');
+ const a=m.anchorReflection(ids[3]);reflectionBoundary(a);
+ assert.equal(a.status,'anchored');
+ assert.deepEqual(a.current,{status:'comparison',check:'inspect-wait-condition',comparableCount:1});
+ assert.equal(m.reflectionState(ids[3]).canReview,true);
+ assert.equal(m.reflectionState(ids[0]).canReview,false);
+ const wrong=m.reviewReflection(ids[0]);reflectionBoundary(wrong);
+ assert.equal(wrong.reason,'different-observation');assert.equal(Object.hasOwn(wrong,'previous'),false);
+ const r=m.reviewReflection(ids[3]);reflectionBoundary(r);
+ assert.equal(r.status,'stable');assert.deepEqual(r.previous,r.current);
+ a.current.check='tampered';r.previous.check='tampered';
+ assert.equal(m.reviewReflection(ids[3]).previous.check,'inspect-wait-condition');
+ assert.equal(s.getItem(MEMORY_KEY),original);assert.equal(m.snapshot().armed,false);
+ const reloaded=await create(s);assert.equal(reloaded.reviewReflection(ids[3]).reason,'no-anchor');
+ assert.equal(m.releaseReflection().status,'released');
+ assert.equal(m.reviewReflection(ids[3]).reason,'no-anchor');
+ assert.equal(s.getItem(MEMORY_KEY),original);
+});
+test('REFLEXIO: newly retained contrasting evidence revises a suggestion, not a judgment of fault',async()=>{
+ const s=storage(),m=await create(s);
+ assert.equal(m.anchorReflection(ids[3]).current.check,null);
+ assert.equal(m.reviewReflection(ids[3]).status,'stable');
+ m.arm();assert.equal(m.remember(ids[0]).status,'remembered');m.disarm();
+ const raw1=s.getItem(MEMORY_KEY),first=m.reviewReflection(ids[3]);reflectionBoundary(first);
+ assert.equal(first.status,'revised');assert.equal(first.previous.check,null);
+ assert.equal(first.current.check,'inspect-wait-condition');
+ assert.equal(s.getItem(MEMORY_KEY),raw1);
+ m.anchorReflection(ids[3]);m.arm();m.remember(ids[2]);m.disarm();
+ const raw2=s.getItem(MEMORY_KEY),r=m.reviewReflection(ids[3]);reflectionBoundary(r);
+ assert.equal(r.status,'revised');assert.equal(r.previous.check,'inspect-wait-condition');
+ assert.equal(r.current.check,'review-historical-context');
+ assert.equal(r.previous.comparableCount,1);assert.equal(r.current.comparableCount,2);
+ assert.equal(m.reviewReflection(ids[3]).previous.check,'inspect-wait-condition','review never silently replaces the anchor');
+ assert.equal(s.getItem(MEMORY_KEY),raw2);assert.equal(m.snapshot().armed,false);
+});
+test('REFLEXIO: comparable evidence can expand without changing a suggestion; order and own observation do not revise',async()=>{
+ const s=storage(),m=await create(s);
+ assert.equal(m.restore(json([ids[0],ids[2]])).status,'restored');
+ m.anchorReflection(ids[3]);
+ assert.equal(m.restore(json([ids[2],ids[0],ids[3]])).status,'restored');
+ assert.equal(m.reviewReflection(ids[3]).status,'stable');
+ m.arm();m.remember(ids[1]);m.disarm();
+ const before=s.getItem(MEMORY_KEY),r=m.reviewReflection(ids[3]);reflectionBoundary(r);
+ assert.equal(r.status,'expanded');
+ assert.equal(r.previous.check,r.current.check);
+ assert.equal(r.previous.comparableCount,2);assert.equal(r.current.comparableCount,3);
+ assert.equal(s.getItem(MEMORY_KEY),before);
+});
+test('REFLEXIO: forgetting, external removal and restoring a smaller fixture invalidate and release the prior reading',async()=>{
+ const s=storage(),m=await create(s);
+ m.restore(json([ids[0],ids[2]]));m.anchorReflection(ids[3]);
+ assert.equal(m.forget(ids[0]).status,'forgotten');
+ let r=m.reviewReflection(ids[3]);reflectionBoundary(r);
+ assert.equal(r.reason,'basis-withdrawn');assert.equal(Object.hasOwn(r,'previous'),false);
+ m.anchorReflection(ids[3]);s.setItem(MEMORY_KEY,json([]));
+ assert.equal(m.reflectionState(ids[3]).reason,'basis-withdrawn');
+ r=m.reviewReflection(ids[3]);assert.equal(r.reason,'basis-withdrawn');assert.equal(Object.hasOwn(r,'previous'),false);
+ m.restore(json([ids[0],ids[2]]));m.anchorReflection(ids[3]);
+ m.restore(json([ids[0]]));assert.equal(m.reviewReflection(ids[3]).reason,'basis-withdrawn');
+ m.anchorReflection(ids[3]);m.clear();
+ assert.equal(m.reviewReflection(ids[3]).reason,'basis-withdrawn');
+ assert.equal(s.getItem(MEMORY_KEY),null);
+});
+test('REFLEXIO: invalid or unavailable state fails closed without retaining a prior summary or repairing data',async()=>{
+ const s=storage(),m=await create(s);
+ m.restore(json([ids[0]]));m.anchorReflection(ids[3]);
+ const corrupt=JSON.stringify({schema:MEMORY_SCHEMA,entries:[ids[0]],authority:'merge'});
+ s.setItem(MEMORY_KEY,corrupt);
+ const r=m.reviewReflection(ids[3]);reflectionBoundary(r);
+ assert.equal(r.status,'quiet');assert.equal(r.reason,'invalid');assert.equal(Object.hasOwn(r,'previous'),false);
+ assert.equal(s.getItem(MEMORY_KEY),corrupt);
+ assert.equal(m.reflectionState(ids[3]).canAnchor,false);
+ s.setItem(MEMORY_KEY,json([ids[0]]));assert.equal(m.reviewReflection(ids[3]).reason,'basis-withdrawn');
+ let available=true;const source=storage();
+ const wrapped={getItem:k=>{if(!available)throw Error('denied');return source.getItem(k)},setItem:source.setItem,removeItem:source.removeItem};
+ const x=await create(wrapped);x.anchorReflection(ids[3]);available=false;
+ assert.equal(x.reviewReflection(ids[3]).reason,'unavailable');
+ available=true;assert.equal(x.reviewReflection(ids[3]).reason,'basis-withdrawn');
+});

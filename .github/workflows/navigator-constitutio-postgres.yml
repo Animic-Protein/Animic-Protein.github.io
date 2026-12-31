@@ -34,3 +34,7 @@ jobs:
         env:
           CONSTITUTIO_PG_CONTAINER: ${{ job.services.postgres.id }}
         run: node --test governanca/constitutio-postgres/ledger.test.mjs
+      - name: P3.1 custòdia persistent sintètica en una base segregada
+        env:
+          CONSTITUTIO_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: node --test governanca/constitutio-postgres/custodia-p3.test.mjs

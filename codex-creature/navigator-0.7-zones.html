@@ -99,7 +99,7 @@
 <div class="actions"><button type="button" class="secondary" data-observatio-clear disabled>Dissoldre observació</button></div>
 </section>
 <section class="card" id="memoriaExperientiae" aria-labelledby="memoriaHeading">
-<h2 id="memoriaHeading">MEMORIA EXPERIENTIAE · 0.2</h2>
+<h2 id="memoriaHeading">MEMORIA EXPERIENTIAE · 0.3</h2>
 <p>Conserva referències verificades d’OBSERVATIO VIVA i recupera precedents de la mateixa família diagnòstica. La memòria viu només en aquest navegador; no s’envia a cap servei.</p>
 <p class="notice">Per defecte, només lectura. Armar permet desar automàticament les observacions seleccionades durant aquesta pestanya. En recarregar, queda desarmada; els precedents continuen disponibles. L’experiència no és autoritat ni prova d’una causa comuna. EXECUTOR real desactivat.</p>
 <p class="status" data-memoria-status role="status" aria-live="polite">Verificant el catàleg…</p>
@@ -111,6 +111,11 @@
 <p class="status" data-memoria-discern role="status" aria-live="polite">Selecciona una observació per contrastar-la amb la memòria.</p>
 <ul data-memoria-comparisons></ul>
 <p data-memoria-check>Cap comprovació proposada.</p>
+<h3>REFLEXIO · revisar una lectura</h3>
+<p>Fixa una lectura de l’observació actual i revisa-la després amb la memòria disponible. La lectura provisional caduca en abandonar la pàgina o retirar-ne la base. REFLEXIO no desa dades ni executa accions; la captura de memòria continua subjecta a armament.</p>
+<p class="status" data-memoria-reflection-status role="status" aria-live="polite">Sense lectura provisional fixada.</p>
+<div class="actions"><button type="button" class="secondary" data-memoria-reflection-anchor disabled>Fixar lectura provisional</button><button type="button" class="secondary" data-memoria-reflection-review disabled>Revisar lectura fixada</button><button type="button" class="secondary" data-memoria-reflection-release disabled>Tancar reflexió temporal</button></div>
+<p data-memoria-reflection-detail></p>
 <details><summary>Experiències conservades</summary><ul data-memoria-list></ul></details>
 <div class="actions"><button type="button" class="secondary" data-memoria-export disabled>Exportar memòria JSON</button><button type="button" class="danger" data-memoria-forget disabled>Oblidar observació seleccionada</button><button type="button" class="danger" data-memoria-clear disabled>Dissoldre tota la memòria</button></div>
 <label for="memoriaImport">Restaurar una còpia JSON (substitueix la memòria existent)</label><input id="memoriaImport" type="file" accept=".json,application/json" data-memoria-file disabled>
