@@ -14,7 +14,7 @@ const [html,home,sw,inventoryRaw]=await Promise.all([
  readFile(new URL('inventory.json',here),'utf8')
 ]);
 const inventory=JSON.parse(inventoryRaw);
-const resources=['experiments/biglab/','experiments/biglab/index.html','experiments/biglab/portada.jpg','assets/spectrum-vivum.css','experiments/biglab/fitxa-coautoria-0.1.txt'];
+const resources=['experiments/biglab/','experiments/biglab/index.html','experiments/biglab/portada.jpg','assets/spectrum-vivum.css','experiments/biglab/fitxa-coautoria-0.1.txt','governanca/renascentia/','governanca/renascentia/index.html'];
 assert.equal(inventory.entries.length,41);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='present_main').length,40);
 assert.equal(inventory.entries.filter(x=>x.verificacio==='no_contrastat').length,1);
@@ -280,6 +280,7 @@ try {
  assert.deepEqual(cached,resources.map(()=>true));
  networkUnavailable=true;
  await page.goto(base);
+ await assertRenascencia(page,base,{width:390});
  await assertSpectrum(page,page.getByRole('link',{name:/Primera visita/}));
  await page.getByRole('link',{name:/Primera visita/}).click();
  await page.waitForURL(base+'experiments/biglab/');
@@ -308,7 +309,7 @@ try {
  assert.deepEqual(external,[]);
  assert.deepEqual(errors,[]);
  await offline.close();
- console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline; COMMUNITAS 0.1, fitxa en blanc sense JS i offline; RENASCENTIA MMXXVII, accés i retorn, teclat, tres amplades i sense JS (només en línia).');
+ console.log('PORTALIS VIVUM · '+type.name()+': accés i retorn canònic, tres gestos, teclat, filtres, tres amplades, sense JS, cache offline i absència de rastre de visita; concordança UNICUS 0.4 JSON/HTML i SPECTRUM VIVUM 0.5 — tres superfícies, focus, reflow, full d’estil offline; COMMUNITAS 0.1, fitxa en blanc sense JS i offline; RENASCENTIA MMXXVII, accés i retorn, teclat, tres amplades, sense JS i travessa offline real.');
 } finally {
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
